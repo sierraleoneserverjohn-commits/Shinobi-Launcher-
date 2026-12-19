@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sage_bg_deep">#FF0A0B0E</color>
+    <color name="sage_bg_mid">#FF15171C</color>
+    <color name="sage_vermilion">#FFE05226</color>
+    <color name="sage_gold">#FFF0B342</color>
+    <color name="sage_moss">#FF6B8E6E</color>
+    <color name="sage_ivory">#FFF5EFE3</color>
+</resources>

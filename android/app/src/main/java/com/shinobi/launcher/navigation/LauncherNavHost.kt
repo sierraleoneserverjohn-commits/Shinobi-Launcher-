@@ -1,0 +1,169 @@
+package com.shinobi.launcher.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.shinobi.launcher.core.model.AppEntry
+import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.ResolvedShortcut
+import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.ui.home.HomeScreen
+import com.shinobi.launcher.ui.hub.MainHubScaffold
+import com.shinobi.launcher.ui.hub.ThemeDetailScreen
+import com.shinobi.launcher.ui.onboarding.DefaultHomePromptScreen
+import com.shinobi.launcher.ui.preview.ThemePreviewScreen
+import com.shinobi.launcher.ui.settings.SettingsScreen
+import com.shinobi.launcher.ui.splash.SplashScreen
+import com.shinobi.launcher.ui.state.LauncherUiState
+
+private object Routes {
+    const val SPLASH = "splash"
+    const val HUB = "hub"
+    const val THEME_DETAIL = "theme_detail"
+    const val THEME_PREVIEW = "theme_preview"
+    const val DEFAULT_HOME_PROMPT = "default_home_prompt"
+    const val HOME = "home"
+    const val SETTINGS = "settings"
+}
+
+@Composable
+fun LauncherNavHost(
+    uiState: LauncherUiState,
+    launchedAsSystemHome: Boolean,
+    onApplyTheme: (String) -> Unit,
+    onCompleteOnboarding: () -> Unit,
+    onToggleSaveTheme: (String) -> Unit,
+    onRecordThemeViewed: (String) -> Unit,
+    onRequestDefaultHome: () -> Unit,
+    onOpenHomeSettings: () -> Unit,
+    onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    onLaunchShortcut: (ResolvedShortcut) -> Unit,
+    onLaunchApp: (AppEntry) -> Boolean,
+    onSearchChange: (String) -> Unit,
+    onClearSearch: () -> Unit,
+    onRefreshCaches: () -> Unit,
+    onClearFeedback: () -> Unit
+) {
+    val navController = rememberNavController()
+    var activeDetailThemeId by remember { mutableStateOf(uiState.activeTheme.themeId) }
+
+    // System HOME button skips splash immediately so returning home stays instant.
+    val startDestination = if (launchedAsSystemHome) Routes.HOME else Routes.SPLASH
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination
+    ) {
+        composable(Routes.SPLASH) {
+            SplashScreen(
+                animationIntensity = uiState.settings.animationIntensity,
+                allowParticles = uiState.settings.performanceMode.allowAmbientParticles,
+                onFinished = {
+                    navController.navigate(Routes.HUB) {
+                        popUpTo(Routes.SPLASH) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.HUB) {
+            MainHubScaffold(
+                uiState = uiState,
+                onOpenThemeDetail = { pack ->
+                    activeDetailThemeId = pack.themeId
+                    onRecordThemeViewed(pack.themeId)
+                    navController.navigate(Routes.THEME_DETAIL)
+                },
+                onToggleSave = onToggleSaveTheme,
+                onOpenHomeLauncher = {
+                    onCompleteOnboarding()
+                    navController.navigate(Routes.HOME)
+                },
+                onRequestDefaultHome = onRequestDefaultHome,
+                onUpdateSettings = onUpdateSettings,
+                onClearCaches = onRefreshCaches,
+                onClearFeedback = onClearFeedback
+            )
+        }
+
+        composable(Routes.THEME_DETAIL) {
+            val detailPack = ThemePackRegistry.findById(activeDetailThemeId)
+            val isActive = detailPack.themeId == uiState.activeTheme.themeId
+            ThemeDetailScreen(
+                pack = detailPack,
+                isActive = isActive,
+                isSaved = uiState.settings.savedThemeIds.contains(detailPack.themeId),
+                onBack = { navController.popBackStack() },
+                onToggleSave = { onToggleSaveTheme(detailPack.themeId) },
+                onPreview = { navController.navigate(Routes.THEME_PREVIEW) },
+                onApplyAndOpenHome = {
+                    onApplyTheme(detailPack.themeId)
+                    onCompleteOnboarding()
+                    if (!uiState.isDefaultHome) {
+                        navController.navigate(Routes.DEFAULT_HOME_PROMPT)
+                    } else {
+                        navController.navigate(Routes.HOME)
+                    }
+                }
+            )
+        }
+
+        composable(Routes.THEME_PREVIEW) {
+            val previewPack = ThemePackRegistry.findById(activeDetailThemeId)
+            ThemePreviewScreen(
+                pack = previewPack,
+                settings = uiState.settings,
+                deviceStatus = uiState.deviceStatus,
+                onBack = { navController.popBackStack() },
+                onApply = {
+                    onApplyTheme(previewPack.themeId)
+                    onCompleteOnboarding()
+                    navController.navigate(Routes.DEFAULT_HOME_PROMPT)
+                }
+            )
+        }
+
+        composable(Routes.DEFAULT_HOME_PROMPT) {
+            DefaultHomePromptScreen(
+                isDefaultHome = uiState.isDefaultHome,
+                onRequestDefaultHome = onRequestDefaultHome,
+                onOpenHomeSettings = onOpenHomeSettings,
+                onContinueToHome = {
+                    onCompleteOnboarding()
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.HUB) { inclusive = false }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.HOME) {
+            HomeScreen(
+                uiState = uiState,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onSearchChange = onSearchChange,
+                onClearSearch = onClearSearch,
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenThemeGallery = { navController.navigate(Routes.HUB) },
+                onClearFeedback = onClearFeedback
+            )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                uiState = uiState,
+                onUpdateSettings = onUpdateSettings,
+                onRequestDefaultHome = onRequestDefaultHome,
+                onOpenThemeGallery = { navController.navigate(Routes.HUB) },
+                onRefreshCaches = onRefreshCaches,
+                onBack = { navController.popBackStack() }
+            )
+        }
+    }
+}

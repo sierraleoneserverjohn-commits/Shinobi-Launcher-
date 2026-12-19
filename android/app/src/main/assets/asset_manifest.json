@@ -1,0 +1,138 @@
+{
+  "packId": "naruto_sage_mode",
+  "version": "1.0.0",
+  "licensingNotice": "No copyrighted Naruto character images are bundled. Supply properly licensed artwork for each slot below; missing slots render explicit labeled placeholders in the native Android UI.",
+  "targetDisplays": [
+    {
+      "device": "TECNO Spark 20",
+      "resolution": "720x1612",
+      "aspectRatio": "20:9",
+      "androidVersion": "Android 13 (HiOS 13)"
+    },
+    {
+      "device": "Standard FHD+ Portrait Android",
+      "resolution": "1080x2400",
+      "aspectRatio": "20:9",
+      "androidVersion": "Android 8.0–15 (API 26–35)"
+    }
+  ],
+  "assets": [
+    {
+      "id": "discover_hero_banner",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/hero_discover_banner.jpg",
+      "dimensions": "1080x1200 px",
+      "format": "JPG (WebP acceptable, < 700 KB)",
+      "purpose": "Cinematic hero banner behind the Shinobi Launcher Discover header.",
+      "safeZone": "Keep lower 42% dark for tagline and Explore Themes button contrast.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "home_wallpaper",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_wallpaper_home.jpg",
+      "dimensions": "1080x2400 px (scales cleanly to 720x1612)",
+      "format": "JPG (WebP acceptable, < 900 KB)",
+      "purpose": "Full-screen portrait Naruto Sage Mode wallpaper behind clock and dock.",
+      "safeZone": "Keep top 14% and bottom 28% dark/low-detail for crisp widget and dock contrast.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "hero_character_cutout",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_character_cutout.png",
+      "dimensions": "900x900 px",
+      "format": "PNG with transparent alpha",
+      "purpose": "Centerpiece Naruto Sage Mode illustration shown during preview and fallback wallpaper mode.",
+      "safeZone": "Center subject with 8% outer padding.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "preview_hero",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_hero.jpg",
+      "dimensions": "1080x1350 px (4:5)",
+      "format": "JPG (< 500 KB)",
+      "purpose": "Onboarding Theme Gallery primary card artwork for Naruto — Sage Mode Edition.",
+      "safeZone": "Head/shoulders centered in upper 60% of frame.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "preview_wallpaper",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_wallpaper.jpg",
+      "dimensions": "540x960 px (9:16)",
+      "format": "JPG (< 250 KB)",
+      "purpose": "Thumbnail wallpaper preview inside the Theme Gallery card.",
+      "safeZone": "Vertical crop matching home_wallpaper.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "preview_icons",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_icons.jpg",
+      "dimensions": "960x360 px",
+      "format": "JPG or PNG",
+      "purpose": "Optional composite icon strip preview for future pack store views.",
+      "safeZone": "Evenly spaced margins.",
+      "status": "OPTIONAL_MISSING"
+    },
+    {
+      "id": "shortcut_phone",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_phone_sage.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique mini illustration integrated behind the Phone / Signal emblem tile.",
+      "safeZone": "Keep central 50% dark enough for the overlaid vector emblem.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_messages",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_messages_scroll.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique summoning-scroll Sage motif behind the Messages shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_camera",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_camera_eye.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique Sage-eye close-up motif behind the Camera / Lens shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_gallery",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_gallery_cloak.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique Sage cloak vermilion motif behind the Gallery / Archive shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_music",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_music_myoboku.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique Mount Myoboku dusk-stone motif behind the Music / Pulse shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_browser",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_browser_horizon.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique horizon/scout motif behind the Browser / Scout shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    },
+    {
+      "id": "shortcut_settings",
+      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_settings_seal.png",
+      "dimensions": "256x256 px",
+      "format": "PNG",
+      "purpose": "Unique seal/forge motif behind the Settings shortcut tile.",
+      "safeZone": "Keep central 50% subtle for emblem legibility.",
+      "status": "MISSING_AWAITING_LICENSED_ASSET"
+    }
+  ]
+}

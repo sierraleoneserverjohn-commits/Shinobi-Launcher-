@@ -1,0 +1,134 @@
+package com.shinobi.launcher.core.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.shinobi.launcher.core.model.AnimationIntensity
+import com.shinobi.launcher.core.model.ClockStyle
+import com.shinobi.launcher.core.model.DrawerAppearance
+import com.shinobi.launcher.core.model.IconSizeScale
+import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.PerformanceMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.shinobiDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "shinobi_launcher_prefs"
+)
+
+/**
+ * Local persistent storage backed by Jetpack DataStore.
+ * Survives app restarts and device reboots.
+ */
+class LauncherPreferences(private val context: Context) {
+
+    private object Keys {
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val ACTIVE_THEME_ID = stringPreferencesKey("active_theme_id")
+        val CUSTOM_WALLPAPER_URI = stringPreferencesKey("custom_wallpaper_uri")
+        val CLOCK_STYLE = stringPreferencesKey("clock_style")
+        val USE_24_HOUR_CLOCK = booleanPreferencesKey("use_24_hour_clock")
+        val SHOW_DATE_WIDGET = booleanPreferencesKey("show_date_widget")
+        val SHOW_WEATHER_WIDGET = booleanPreferencesKey("show_weather_widget")
+        val SHOW_BATTERY_WIDGET = booleanPreferencesKey("show_battery_widget")
+        val SHOW_MUSIC_WIDGET = booleanPreferencesKey("show_music_widget")
+        val SHOW_GREETING = booleanPreferencesKey("show_greeting")
+        val ICON_SIZE_SCALE = stringPreferencesKey("icon_size_scale")
+        val DRAWER_COLUMNS = intPreferencesKey("drawer_columns")
+        val DRAWER_APPEARANCE = stringPreferencesKey("drawer_appearance")
+        val SHOW_DRAWER_LABELS = booleanPreferencesKey("show_drawer_labels")
+        val SHOW_SYSTEM_APPS = booleanPreferencesKey("show_system_apps")
+        val ANIMATION_INTENSITY = stringPreferencesKey("animation_intensity")
+        val PERFORMANCE_MODE = stringPreferencesKey("performance_mode")
+        val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
+        val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
+        val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
+        val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
+        val NOTIFY_NEW_PACKS = booleanPreferencesKey("notify_new_packs")
+    }
+
+    val settingsFlow: Flow<LauncherSettings> = context.shinobiDataStore.data.map { prefs ->
+        prefs.toLauncherSettings()
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.shinobiDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    suspend fun setActiveThemeId(themeId: String) {
+        context.shinobiDataStore.edit { it[Keys.ACTIVE_THEME_ID] = themeId }
+    }
+
+    suspend fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) {
+        context.shinobiDataStore.edit { prefs ->
+            val next = transform(prefs.toLauncherSettings())
+            prefs[Keys.ONBOARDING_COMPLETED] = next.onboardingCompleted
+            prefs[Keys.ACTIVE_THEME_ID] = next.activeThemeId
+            if (next.customWallpaperUri.isNullOrBlank()) {
+                prefs.remove(Keys.CUSTOM_WALLPAPER_URI)
+            } else {
+                prefs[Keys.CUSTOM_WALLPAPER_URI] = next.customWallpaperUri
+            }
+            prefs[Keys.CLOCK_STYLE] = next.clockStyle.name
+            prefs[Keys.USE_24_HOUR_CLOCK] = next.use24HourClock
+            prefs[Keys.SHOW_DATE_WIDGET] = next.showDateWidget
+            prefs[Keys.SHOW_WEATHER_WIDGET] = next.showWeatherWidget
+            prefs[Keys.SHOW_BATTERY_WIDGET] = next.showBatteryWidget
+            prefs[Keys.SHOW_MUSIC_WIDGET] = next.showMusicWidget
+            prefs[Keys.SHOW_GREETING] = next.showGreeting
+            prefs[Keys.ICON_SIZE_SCALE] = next.iconSizeScale.name
+            prefs[Keys.DRAWER_COLUMNS] = next.drawerColumns.coerceIn(3, 5)
+            prefs[Keys.DRAWER_APPEARANCE] = next.drawerAppearance.name
+            prefs[Keys.SHOW_DRAWER_LABELS] = next.showDrawerLabels
+            prefs[Keys.SHOW_SYSTEM_APPS] = next.showSystemAppsInDrawer
+            prefs[Keys.ANIMATION_INTENSITY] = next.animationIntensity.name
+            prefs[Keys.PERFORMANCE_MODE] = next.performanceMode.name
+            prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
+            prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
+            prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
+            prefs[Keys.AUTO_CHECK_UPDATES] = next.autoCheckUpdates
+            prefs[Keys.NOTIFY_NEW_PACKS] = next.notifyNewPacks
+        }
+    }
+
+    private fun Preferences.toLauncherSettings(): LauncherSettings {
+        val recentRaw = this[Keys.RECENTLY_VIEWED_CSV].orEmpty()
+        val recentList = recentRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+        return LauncherSettings(
+            onboardingCompleted = this[Keys.ONBOARDING_COMPLETED] ?: false,
+            activeThemeId = this[Keys.ACTIVE_THEME_ID] ?: "naruto_sage_mode",
+            customWallpaperUri = this[Keys.CUSTOM_WALLPAPER_URI],
+            clockStyle = enumOrDefault(this[Keys.CLOCK_STYLE], ClockStyle.EDITORIAL_STACK),
+            use24HourClock = this[Keys.USE_24_HOUR_CLOCK] ?: false,
+            showDateWidget = this[Keys.SHOW_DATE_WIDGET] ?: true,
+            showWeatherWidget = this[Keys.SHOW_WEATHER_WIDGET] ?: true,
+            showBatteryWidget = this[Keys.SHOW_BATTERY_WIDGET] ?: true,
+            showMusicWidget = this[Keys.SHOW_MUSIC_WIDGET] ?: true,
+            showGreeting = this[Keys.SHOW_GREETING] ?: true,
+            iconSizeScale = enumOrDefault(this[Keys.ICON_SIZE_SCALE], IconSizeScale.STANDARD),
+            drawerColumns = (this[Keys.DRAWER_COLUMNS] ?: 4).coerceIn(3, 5),
+            drawerAppearance = enumOrDefault(this[Keys.DRAWER_APPEARANCE], DrawerAppearance.DARK_GLASS),
+            showDrawerLabels = this[Keys.SHOW_DRAWER_LABELS] ?: true,
+            showSystemAppsInDrawer = this[Keys.SHOW_SYSTEM_APPS] ?: true,
+            animationIntensity = enumOrDefault(this[Keys.ANIMATION_INTENSITY], AnimationIntensity.BALANCED),
+            performanceMode = enumOrDefault(this[Keys.PERFORMANCE_MODE], PerformanceMode.STANDARD),
+            savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
+            recentlyViewedThemeIds = recentList,
+            wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,
+            autoCheckUpdates = this[Keys.AUTO_CHECK_UPDATES] ?: false,
+            notifyNewPacks = this[Keys.NOTIFY_NEW_PACKS] ?: true
+        )
+    }
+
+    private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, fallback: T): T {
+        if (raw.isNullOrBlank()) return fallback
+        return runCatching { enumValueOf<T>(raw) }.getOrDefault(fallback)
+    }
+}

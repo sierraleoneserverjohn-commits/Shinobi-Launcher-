@@ -1,0 +1,60 @@
+package com.shinobi.launcher.core.model
+
+/**
+ * User-configurable launcher and hub preferences persisted via Jetpack DataStore.
+ */
+data class LauncherSettings(
+    val onboardingCompleted: Boolean = false,
+    val activeThemeId: String = "naruto_sage_mode",
+    val customWallpaperUri: String? = null,
+    val clockStyle: ClockStyle = ClockStyle.EDITORIAL_STACK,
+    val use24HourClock: Boolean = false,
+    val showDateWidget: Boolean = true,
+    val showWeatherWidget: Boolean = true,
+    val showBatteryWidget: Boolean = true,
+    val showMusicWidget: Boolean = true,
+    val showGreeting: Boolean = true,
+    val iconSizeScale: IconSizeScale = IconSizeScale.STANDARD,
+    val drawerColumns: Int = 4,
+    val drawerAppearance: DrawerAppearance = DrawerAppearance.DARK_GLASS,
+    val showDrawerLabels: Boolean = true,
+    val showSystemAppsInDrawer: Boolean = true,
+    val animationIntensity: AnimationIntensity = AnimationIntensity.BALANCED,
+    val performanceMode: PerformanceMode = PerformanceMode.STANDARD,
+    // Hub collection & preference state
+    val savedThemeIds: Set<String> = emptySet(),
+    val recentlyViewedThemeIds: List<String> = emptyList(),
+    val wifiOnlyDownloads: Boolean = true,
+    val autoCheckUpdates: Boolean = false,
+    val notifyNewPacks: Boolean = true
+)
+
+enum class ClockStyle(val displayName: String, val description: String) {
+    EDITORIAL_STACK("Stacked Sage", "Large centered hours above warm gold minutes"),
+    CLASSIC_INLINE("Inline Digital", "Clean single-line clock with balanced spacing"),
+    MINIMAL_COMPACT("Compact Bar", "Smaller clock giving maximum space to wallpaper")
+}
+
+enum class IconSizeScale(val displayName: String, val dpValue: Float) {
+    COMPACT("Compact", 44f),
+    STANDARD("Standard", 52f),
+    LARGE("Large", 60f)
+}
+
+enum class DrawerAppearance(val displayName: String, val backdropAlpha: Float, val tintWarmth: Float) {
+    DARK_GLASS("Dark Glass", 0.84f, 0.0f),
+    TRANSLUCENT_SAGE("Translucent Sage", 0.72f, 0.14f),
+    HIGH_CONTRAST("Solid Obsidian", 0.96f, 0.0f)
+}
+
+enum class AnimationIntensity(val displayName: String, val particleCount: Int, val motionMultiplier: Float) {
+    OFF("Off", 0, 0f),
+    SUBTLE("Subtle", 10, 0.5f),
+    BALANCED("Balanced", 18, 1.0f),
+    CINEMATIC("Cinematic", 28, 1.25f)
+}
+
+enum class PerformanceMode(val displayName: String, val allowGlassBlur: Boolean, val allowAmbientParticles: Boolean) {
+    BATTERY_SAVER("Battery Saver", false, false),
+    STANDARD("Balanced", true, true)
+}

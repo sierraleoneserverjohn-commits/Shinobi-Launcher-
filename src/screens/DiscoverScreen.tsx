@@ -158,11 +158,11 @@ export default function DiscoverScreen({
             className="group relative w-full h-[200px] sm:h-[230px] rounded-[22px] overflow-hidden border border-white/10 text-left cursor-pointer"
           >
             <CharacterArtworkSlot
-              src={featuredPack.artworkUrls.previewWallpaper}
+              src={featuredPack.artworkUrls.detailHero}
               alt="Naruto Uzumaki Sage Mode new release artwork"
               character={featuredPack.character}
               transformation={featuredPack.transformation}
-              expectedFilename={featuredPack.expectedAssets.previewWallpaper}
+              expectedFilename={featuredPack.expectedAssets.detailHero}
               variant="banner"
               className="absolute inset-0"
             />

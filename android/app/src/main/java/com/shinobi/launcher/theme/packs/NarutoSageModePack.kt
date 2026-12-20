@@ -87,11 +87,11 @@ object NarutoSageModePack : ShinobiThemePack {
     )
 
     override val assets: ShinobiAssetSpec = ShinobiAssetSpec(
-        homeWallpaperAssetPath = "$ASSET_ROOT/sage_wallpaper_home.jpg",
-        heroCharacterCutoutAssetPath = "$ASSET_ROOT/sage_character_cutout.png",
-        themePreviewHeroAssetPath = "$ASSET_ROOT/sage_preview_hero.jpg",
-        themePreviewWallpaperAssetPath = "$ASSET_ROOT/sage_preview_wallpaper.jpg",
-        themePreviewIconsAssetPath = "$ASSET_ROOT/sage_preview_icons.jpg",
+        homeWallpaperAssetPath = "$ASSET_ROOT/naruto_sage_home.webp",
+        heroCharacterCutoutAssetPath = "$ASSET_ROOT/naruto_sage_portrait.webp",
+        themePreviewHeroAssetPath = "$ASSET_ROOT/naruto_sage_banner.webp",
+        themePreviewWallpaperAssetPath = "$ASSET_ROOT/naruto_sage_hero.webp",
+        themePreviewIconsAssetPath = "$ASSET_ROOT/naruto_sage_banner.webp",
         fallbackWallpaperDrawable = R.drawable.placeholder_sage_wallpaper,
         brandEmblemDrawable = R.drawable.ic_emblem_sage_eye
     )

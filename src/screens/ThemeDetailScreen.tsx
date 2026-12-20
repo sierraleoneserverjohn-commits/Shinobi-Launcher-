@@ -183,7 +183,7 @@ export default function ThemeDetailScreen({
                 Verified Original Vectors
               </span>
               <span className="text-xs text-[#C7BFB0]">
-                Composite showcase slot awaiting authorized artwork
+                Sage Mode Edition · Custom launcher emblems
               </span>
             </div>
           </div>

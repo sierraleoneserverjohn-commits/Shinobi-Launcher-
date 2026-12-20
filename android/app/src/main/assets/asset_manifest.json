@@ -1,7 +1,7 @@
 {
   "manifestVersion": "2.0.0",
   "projectName": "Shinobi Launcher",
-  "licensingNotice": "No copyrighted Naruto Shippuden character artwork is bundled or scraped in this repository. AI-generated stand-ins are NOT placed in Android assets. Supply properly licensed or owner-created artwork for each slot below.",
+  "licensingNotice": "No scraped official Shueisha/Pierrot assets are bundled. Four user-requested generated Naruto Sage Mode fan artworks (naruto_sage_hero.webp, naruto_sage_home.webp, naruto_sage_portrait.webp, naruto_sage_banner.webp) are bundled for V1; all 10 future character editions remain unbundled.",
   "targetDisplays": [
     {
       "device": "TECNO Spark 20",
@@ -18,64 +18,44 @@
   ],
   "v1CompleteThemeAssets": [
     {
-      "assetId": "naruto_sage_discover_hero",
+      "assetId": "naruto_sage_hero",
       "character": "Naruto Uzumaki",
       "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/hero_discover_banner.jpg",
-      "dimensions": "1080x1200 px (JPG/WebP, < 700 KB)",
-      "assetPurpose": "Cinematic hero banner behind the Discover top header.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/naruto_sage_hero.webp",
+      "dimensions": "1280x720 px (WebP, 67 KB)",
+      "assetPurpose": "Discover hero landscape artwork and Theme Detail Wallpaper preview.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART"
     },
     {
-      "assetId": "naruto_sage_home_wallpaper",
+      "assetId": "naruto_sage_home",
       "character": "Naruto Uzumaki",
       "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_wallpaper_home.jpg",
-      "dimensions": "1080x2400 px (JPG/WebP, < 900 KB)",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/naruto_sage_home.webp",
+      "dimensions": "1080x1920 px (WebP, 102 KB)",
       "assetPurpose": "Full-screen portrait Naruto Sage Mode wallpaper behind clock, widgets, and dock.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART"
     },
     {
-      "assetId": "naruto_sage_character_cutout",
+      "assetId": "naruto_sage_portrait",
       "character": "Naruto Uzumaki",
       "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_character_cutout.png",
-      "dimensions": "900x900 px (transparent PNG)",
-      "assetPurpose": "Centerpiece Naruto Sage Mode portrait on the Home screen and Theme Preview.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/naruto_sage_portrait.webp",
+      "dimensions": "900x1200 px (WebP, 84 KB)",
+      "assetPurpose": "Featured Shinobi card, Theme Gallery card, Downloads, Saved, Recently Viewed, and Home portrait slot.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART"
     },
     {
-      "assetId": "naruto_sage_preview_hero",
+      "assetId": "naruto_sage_banner",
       "character": "Naruto Uzumaki",
       "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_hero.jpg",
-      "dimensions": "1080x1350 px (4:5 JPG, < 500 KB)",
-      "assetPurpose": "Primary card artwork in Themes, Saved, and Theme Detail hero.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
-    },
-    {
-      "assetId": "naruto_sage_preview_wallpaper",
-      "character": "Naruto Uzumaki",
-      "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_wallpaper.jpg",
-      "dimensions": "540x960 px (9:16 JPG, < 250 KB)",
-      "assetPurpose": "Wallpaper preview tile inside Theme Detail and New Releases.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
-    },
-    {
-      "assetId": "naruto_sage_preview_icons",
-      "character": "Naruto Uzumaki",
-      "transformation": "Sage Mode",
-      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_icons.jpg",
-      "dimensions": "960x360 px (JPG/PNG)",
-      "assetPurpose": "Composite icon pack strip shown inside Featured Theme Packs.",
-      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
-      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/naruto_sage_banner.webp",
+      "dimensions": "1280x720 px (WebP, 82 KB)",
+      "assetPurpose": "New Releases wide banner, Theme Detail hero, and Featured Theme Packs strip.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART"
     },
     {
       "assetId": "naruto_sage_shortcut_phone",

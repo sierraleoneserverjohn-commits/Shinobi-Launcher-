@@ -78,7 +78,7 @@ import com.shinobi.launcher.ui.state.LauncherUiState
 fun HomeScreen(
     uiState: LauncherUiState,
     onLaunchShortcut: (ResolvedShortcut) -> Unit,
-    onLaunchApp: (AppEntry) -> Unit,
+    onLaunchApp: (AppEntry) -> Boolean,
     onSearchChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onOpenSettings: () -> Unit,

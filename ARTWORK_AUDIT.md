@@ -18,17 +18,19 @@ Because Naruto Shippuden characters are copyrighted (Masashi Kishimoto / Shueish
 | Discover Featured Theme Packs | Naruto Uzumaki | Sage Mode | `card_valley_dusk_1797720663484.jpg` | AI-generated (prior turn) | Empty misty canyon with wooden rope bridge. No character. | `REJECTED & DELETED` |
 | Unused (leftover on disk) | Naruto Uzumaki | Sage Mode | `theme_sage_wallpaper_1797720661847.jpg` | AI-generated (prior turn) | Pine forest landscape with baked-in fake clock (`12:02`) and fake dock icons. | `REJECTED & DELETED` |
 
-## 2. Active Artwork Slots Awaiting Owner-Supplied Authorized Assets
+## 2. Active Naruto Sage Mode Artwork (Bundled & Verified Visually)
+
+| Screen | Character | Transformation | Android WebP Asset | React Preview Asset | Dimensions / Size | Verification Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Discover Hero & Theme Detail Wallpaper | Naruto Uzumaki | Sage Mode | `naruto_sage_hero.webp` | `src/assets/images/naruto_sage_hero_1797729110830.jpg` | 1280×720 WebP (67 KB) | `BUNDLED_GENERATED_FAN_ART` — verified Naruto Sage Mode |
+| Active Home Screen, Theme Preview & Home Layout Tile | Naruto Uzumaki | Sage Mode | `naruto_sage_home.webp` | `src/assets/images/naruto_sage_home_1797729113666.jpg` | 1080×1920 WebP (102 KB) | `BUNDLED_GENERATED_FAN_ART` — verified Naruto Sage Mode |
+| Featured Shinobi, Theme Gallery, Downloads, Saved, Recently Viewed | Naruto Uzumaki | Sage Mode | `naruto_sage_portrait.webp` | `src/assets/images/naruto_sage_portrait_1797729114133.jpg` | 900×1200 WebP (84 KB) | `BUNDLED_GENERATED_FAN_ART` — verified Naruto Sage Mode |
+| New Releases, Theme Detail Hero & Featured Packs Strip | Naruto Uzumaki | Sage Mode | `naruto_sage_banner.webp` | `src/assets/images/naruto_sage_banner_1797729113643.jpg` | 1280×720 WebP (82 KB) | `BUNDLED_GENERATED_FAN_ART` — verified Naruto Sage Mode |
+
+## 3. Remaining Unbundled Slots (Shortcuts & Planned Future Editions)
 
 | Screen | Character | Transformation | Expected Image Filename | Image Source | Verification Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Discover Hero | Naruto Uzumaki | Sage Mode | `hero_discover_banner.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| Featured Shinobi, Themes Gallery, Downloads, Saved, Recently Viewed | Naruto Uzumaki | Sage Mode | `sage_preview_hero.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| Theme Detail Hero | Naruto Uzumaki | Sage Mode | `sage_preview_hero.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| New Releases & Theme Detail Wallpaper | Naruto Uzumaki | Sage Mode | `sage_preview_wallpaper.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| Featured Theme Packs & Theme Detail Icon Strip | Naruto Uzumaki | Sage Mode | `sage_preview_icons.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| Launcher Home Preview, Android Home & Theme Detail Home Layout | Naruto Uzumaki | Sage Mode | `sage_wallpaper_home.jpg` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
-| Featured Theme Packs & Android Home Centerpiece | Naruto Uzumaki | Sage Mode | `sage_character_cutout.png` | Unsupplied (owner must provide licensed art) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
 | Android Shortcut Icons (7 slots) | Naruto Uzumaki | Sage Mode | `shortcuts/art_*.png` (7 unique files) | Unsupplied (original vector fallbacks active) | `MISSING_AWAITING_AUTHORIZED_ASSET` |
 | Discover / Themes Planned Cards | Naruto Uzumaki | Six Paths Sage Mode | `themes/naruto_six_paths/*` | Unsupplied | `MISSING_PLANNED_EDITION` |
 | Discover / Themes Planned Cards | Naruto Uzumaki | Nine-Tails / Kurama Mode | `themes/naruto_kurama/*` | Unsupplied | `MISSING_PLANNED_EDITION` |

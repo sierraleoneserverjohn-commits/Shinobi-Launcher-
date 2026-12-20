@@ -2,6 +2,7 @@ package com.shinobi.launcher.core.data
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.util.concurrent.ConcurrentHashMap
@@ -10,12 +11,22 @@ import java.util.concurrent.ConcurrentHashMap
  * Checks whether licensed character artwork files have been placed inside
  * app/src/main/assets/themes/<themeId>/... and loads them safely into memory.
  *
- * Returns null if the real asset is absent so the UI can explicitly display
- * an honest placeholder frame instead of pretending generic art is Naruto.
+ * Supports JPG, PNG, and WebP offline directly from APK assets with power-of-two
+ * downsampling and a bounded 12 MB LRU bitmap cache tuned for TECNO Spark 20.
+ * Returns null if no authorized asset exists so the UI never pretends generic art is Naruto.
  */
 object AssetPresenceChecker {
 
+    private const val BITMAP_CACHE_MAX_KB = 12 * 1024
+
     private val existenceCache = ConcurrentHashMap<String, Boolean>()
+    private val bitmapCache = object : LruCache<String, ImageBitmap>(BITMAP_CACHE_MAX_KB) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int {
+            return ((value.width.toLong() * value.height.toLong() * 4L) / 1024L)
+                .coerceAtLeast(1L)
+                .toInt()
+        }
+    }
 
     fun exists(context: Context, assetPath: String): Boolean {
         return existenceCache.getOrPut(assetPath) {
@@ -25,15 +36,35 @@ object AssetPresenceChecker {
         }
     }
 
+    /**
+     * Resolves an exact asset path or a matching `.webp` sibling when optimized
+     * WebP files are supplied inside `android/app/src/main/assets/themes/`.
+     */
+    fun resolveAssetOrWebp(context: Context, assetPath: String): String? {
+        if (exists(context, assetPath)) return assetPath
+        val dotIdx = assetPath.lastIndexOf('.')
+        if (dotIdx > 0) {
+            val ext = assetPath.substring(dotIdx).lowercase()
+            if (ext != ".webp") {
+                val webpSibling = assetPath.substring(0, dotIdx) + ".webp"
+                if (exists(context, webpSibling)) return webpSibling
+            }
+        }
+        return null
+    }
+
     fun loadBitmapOrNull(
         context: Context,
         assetPath: String,
         maxDimensionPx: Int = 1600
     ): ImageBitmap? {
-        if (!exists(context, assetPath)) return null
+        val resolvedPath = resolveAssetOrWebp(context, assetPath) ?: return null
+        val cacheKey = "$resolvedPath@$maxDimensionPx"
+        bitmapCache.get(cacheKey)?.let { return it }
+
         return runCatching {
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.assets.open(assetPath).use { stream ->
+            context.assets.open(resolvedPath).use { stream ->
                 BitmapFactory.decodeStream(stream, null, boundsOpts)
             }
 
@@ -48,9 +79,13 @@ object AssetPresenceChecker {
             val decodeOpts = BitmapFactory.Options().apply {
                 this.inSampleSize = inSampleSize
             }
-            context.assets.open(assetPath).use { stream ->
+            val decoded = context.assets.open(resolvedPath).use { stream ->
                 BitmapFactory.decodeStream(stream, null, decodeOpts)?.asImageBitmap()
             }
+            if (decoded != null) {
+                bitmapCache.put(cacheKey, decoded)
+            }
+            decoded
         }.getOrNull()
     }
 
@@ -94,5 +129,6 @@ object AssetPresenceChecker {
 
     fun clearCache() {
         existenceCache.clear()
+        bitmapCache.evictAll()
     }
 }

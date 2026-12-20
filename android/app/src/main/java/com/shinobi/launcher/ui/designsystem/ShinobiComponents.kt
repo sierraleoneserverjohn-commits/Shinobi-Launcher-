@@ -347,7 +347,7 @@ fun ShinobiPosterCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             ShinobiArtworkContainer(
-                assetPath = assetPathOverride ?: pack.assets.themePreviewHeroAssetPath,
+                assetPath = assetPathOverride ?: pack.assets.heroCharacterCutoutAssetPath,
                 slotLabel = pack.characterName,
                 dimensionsHint = pack.transformationName,
                 contentDescription = pack.editionTitle,

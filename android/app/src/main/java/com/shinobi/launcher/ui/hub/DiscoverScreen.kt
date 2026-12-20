@@ -99,10 +99,10 @@ fun DiscoverScreen(
                     .height(396.dp)
             ) {
                 ShinobiArtworkContainer(
-                    assetPath = "themes/naruto_sage_mode/hero_discover_banner.jpg",
-                    slotLabel = "Naruto — Sage Mode",
-                    dimensionsHint = "hero_discover_banner.jpg",
-                    contentDescription = "Shinobi Launcher hero artwork",
+                    assetPath = "themes/naruto_sage_mode/naruto_sage_hero.webp",
+                    slotLabel = "Naruto Uzumaki — Sage Mode",
+                    dimensionsHint = "naruto_sage_hero.webp",
+                    contentDescription = "Naruto Uzumaki in Sage Mode hero artwork",
                     accentColor = ShinobiTokens.ChakraOrange,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -270,10 +270,10 @@ fun DiscoverScreen(
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         ShinobiArtworkContainer(
-                            assetPath = featuredPack.assets.themePreviewWallpaperAssetPath,
-                            slotLabel = "Sage Mode Collection",
-                            dimensionsHint = "sage_preview_wallpaper.jpg",
-                            contentDescription = "New release Sage Mode",
+                            assetPath = "themes/naruto_sage_mode/naruto_sage_banner.webp",
+                            slotLabel = "Naruto Uzumaki — Sage Mode",
+                            dimensionsHint = "naruto_sage_banner.webp",
+                            contentDescription = "New release Naruto Uzumaki Sage Mode",
                             accentColor = featuredPack.palette.secondaryAccent,
                             modifier = Modifier.fillMaxSize()
                         )

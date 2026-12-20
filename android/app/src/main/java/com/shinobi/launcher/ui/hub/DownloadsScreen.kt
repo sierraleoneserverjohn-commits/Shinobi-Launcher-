@@ -19,10 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ChevronRight
+import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,7 +99,7 @@ fun DownloadsScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = Icons.Outlined.CloudDownload,
+                                    painter = painterResource(id = R.drawable.ic_ui_cloud_download),
                                     contentDescription = null,
                                     tint = ShinobiTokens.TextMuted,
                                     modifier = Modifier.size(20.dp)
@@ -227,7 +225,7 @@ fun DownloadsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
+                                    painter = painterResource(id = R.drawable.ic_ui_check_circle),
                                     contentDescription = null,
                                     tint = ShinobiTokens.StatusSuccess,
                                     modifier = Modifier.size(13.dp)
@@ -240,7 +238,7 @@ fun DownloadsScreen(
                             }
                         }
                         Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
+                            painter = painterResource(id = R.drawable.ic_ui_chevron_right),
                             contentDescription = "Open details",
                             tint = ShinobiTokens.TextMuted,
                             modifier = Modifier.size(20.dp)

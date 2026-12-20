@@ -21,13 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import com.shinobi.launcher.R
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -44,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -126,7 +121,7 @@ fun SettingsScreen(
         ) {
             IconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    painter = painterResource(id = R.drawable.ic_ui_arrow_back),
                     contentDescription = "Back to home",
                     tint = palette.textPrimary
                 )
@@ -272,7 +267,7 @@ fun SettingsScreen(
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Add,
+                                painter = painterResource(id = R.drawable.ic_ui_add),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -332,7 +327,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(34.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.Home,
+                                            painter = painterResource(id = R.drawable.ic_ui_home),
                                             contentDescription = "Set ${page.title} as default page",
                                             tint = if (isDefault) palette.secondaryAccent else palette.textSecondary,
                                             modifier = Modifier.size(18.dp)
@@ -344,7 +339,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(34.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.KeyboardArrowUp,
+                                            painter = painterResource(id = R.drawable.ic_ui_keyboard_arrow_up),
                                             contentDescription = "Move ${page.title} earlier",
                                             tint = if (index > 0) palette.textPrimary else palette.textMuted.copy(alpha = 0.4f),
                                             modifier = Modifier.size(20.dp)
@@ -356,7 +351,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(34.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.KeyboardArrowDown,
+                                            painter = painterResource(id = R.drawable.ic_ui_keyboard_arrow_down),
                                             contentDescription = "Move ${page.title} later",
                                             tint = if (index < pages.lastIndex) palette.textPrimary else palette.textMuted.copy(alpha = 0.4f),
                                             modifier = Modifier.size(20.dp)
@@ -368,7 +363,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(34.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.DeleteOutline,
+                                            painter = painterResource(id = R.drawable.ic_ui_delete_outline),
                                             contentDescription = "Delete empty page ${page.title}",
                                             tint = if (canDelete) palette.primaryAccent else palette.textMuted.copy(alpha = 0.35f),
                                             modifier = Modifier.size(18.dp)

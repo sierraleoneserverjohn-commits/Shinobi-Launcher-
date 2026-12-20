@@ -25,19 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Settings
+import androidx.annotation.DrawableRes
+import com.shinobi.launcher.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -59,9 +48,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,14 +65,14 @@ import com.shinobi.launcher.theme.ShinobiThemePack
 enum class MainTab(
     val route: String,
     val label: String,
-    val iconSelected: ImageVector,
-    val iconUnselected: ImageVector
+    @DrawableRes val iconSelectedRes: Int,
+    @DrawableRes val iconUnselectedRes: Int
 ) {
-    DISCOVER("hub_discover", "Discover", Icons.Rounded.Explore, Icons.Outlined.Explore),
-    THEMES("hub_themes", "Themes", Icons.Rounded.Palette, Icons.Outlined.Palette),
-    DOWNLOADS("hub_downloads", "Downloads", Icons.Rounded.Download, Icons.Outlined.Download),
-    SAVED("hub_saved", "Saved", Icons.Rounded.Bookmark, Icons.Outlined.BookmarkBorder),
-    SETTINGS("hub_settings", "Settings", Icons.Rounded.Settings, Icons.Outlined.Settings)
+    DISCOVER("hub_discover", "Discover", R.drawable.ic_ui_explore_filled, R.drawable.ic_ui_explore),
+    THEMES("hub_themes", "Themes", R.drawable.ic_ui_palette_filled, R.drawable.ic_ui_palette),
+    DOWNLOADS("hub_downloads", "Downloads", R.drawable.ic_ui_download_filled, R.drawable.ic_ui_download),
+    SAVED("hub_saved", "Saved", R.drawable.ic_ui_bookmark_filled, R.drawable.ic_ui_bookmark_border),
+    SETTINGS("hub_settings", "Settings", R.drawable.ic_ui_settings_filled, R.drawable.ic_ui_settings)
 }
 
 @Composable
@@ -142,7 +131,9 @@ fun ShinobiBottomBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (selected) tab.iconSelected else tab.iconUnselected,
+                            painter = painterResource(
+                                id = if (selected) tab.iconSelectedRes else tab.iconUnselectedRes
+                            ),
                             contentDescription = tab.label,
                             tint = contentColor,
                             modifier = Modifier.size(20.dp)
@@ -382,7 +373,7 @@ fun ShinobiPosterCard(
                 ) {
                     if (isActive) {
                         Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
+                            painter = painterResource(id = R.drawable.ic_ui_check_circle),
                             contentDescription = "Installed",
                             tint = ShinobiTokens.StatusSuccess,
                             modifier = Modifier.size(13.dp)
@@ -404,7 +395,9 @@ fun ShinobiPosterCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (isSaved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                        painter = painterResource(
+                            id = if (isSaved) R.drawable.ic_ui_bookmark_filled else R.drawable.ic_ui_bookmark_border
+                        ),
                         contentDescription = if (isSaved) "Remove from saved" else "Save theme",
                         tint = if (isSaved) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary,
                         modifier = Modifier.size(17.dp)

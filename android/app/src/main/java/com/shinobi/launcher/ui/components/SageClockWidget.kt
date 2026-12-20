@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.BatteryStd
-import androidx.compose.material.icons.outlined.CloudOff
+import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,7 +82,7 @@ fun TopStatusWidgetBar(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.CloudOff,
+                        painter = painterResource(id = R.drawable.ic_ui_cloud_off),
                         contentDescription = "Weather status",
                         tint = pack.palette.textSecondary,
                         modifier = Modifier.size(14.dp)
@@ -104,11 +101,13 @@ fun TopStatusWidgetBar(
                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Icon(
-                        imageVector = if (deviceStatus.isCharging) {
-                            Icons.Outlined.BatteryChargingFull
-                        } else {
-                            Icons.Outlined.BatteryStd
-                        },
+                        painter = painterResource(
+                            id = if (deviceStatus.isCharging) {
+                                R.drawable.ic_ui_battery_charging
+                            } else {
+                                R.drawable.ic_ui_battery_std
+                            }
+                        ),
                         contentDescription = "Battery level",
                         tint = if (deviceStatus.isCharging) {
                             pack.palette.secondaryAccent

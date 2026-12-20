@@ -109,6 +109,21 @@ jobs:
           fi
           echo "--- Largest entries inside APK (top 20) ---"
           unzip -l "$APK_PATH" | sort -k1 -n -r | head -n 20 || true
+          echo "--- DEX count, uncompressed size & method reference counts ---"
+          python3 - "$APK_PATH" <<'PY'
+          import struct, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              dexes = sorted([n for n in zf.namelist() if n.endswith(".dex")])
+              print(f"Total DEX files: {len(dexes)}")
+              total_bytes = 0
+              for name in dexes:
+                  data = zf.read(name)
+                  total_bytes += len(data)
+                  # DEX header offset 88: method_ids_size (uint32 LE)
+                  method_count = struct.unpack_from("<I", data, 88)[0] if len(data) >= 92 else 0
+                  print(f"  {name}: {len(data):,} bytes uncompressed | {method_count:,} method refs")
+              print(f"Total uncompressed DEX size: {total_bytes:,} bytes ({total_bytes / (1024*1024):.2f} MB)")
+          PY
           echo "--- Native library check (.so files) ---"
           unzip -l "$APK_PATH" | grep '\.so$' || echo "No native .so libraries bundled (pure Kotlin/Compose APK)."
           APKSIGNER=$(command -v apksigner || find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)

@@ -27,10 +27,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Search
+import com.shinobi.launcher.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -48,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -126,7 +124,7 @@ fun AppDrawerSheet(
 
                 IconButton(onClick = onClose) {
                     Icon(
-                        imageVector = Icons.Outlined.KeyboardArrowDown,
+                        painter = painterResource(id = R.drawable.ic_ui_keyboard_arrow_down),
                         contentDescription = "Close app drawer",
                         tint = palette.textPrimary
                     )
@@ -150,7 +148,7 @@ fun AppDrawerSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Search,
+                        painter = painterResource(id = R.drawable.ic_ui_search),
                         contentDescription = null,
                         tint = palette.secondaryAccent,
                         modifier = Modifier.size(18.dp)
@@ -178,7 +176,7 @@ fun AppDrawerSheet(
 
                     if (searchQuery.isNotEmpty()) {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            painter = painterResource(id = R.drawable.ic_ui_close),
                             contentDescription = "Clear search",
                             tint = palette.textSecondary,
                             modifier = Modifier

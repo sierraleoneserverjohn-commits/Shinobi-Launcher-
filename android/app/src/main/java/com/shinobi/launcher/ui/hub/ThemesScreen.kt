@@ -22,9 +22,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
+import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +40,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.theme.ShinobiThemePack
@@ -173,7 +172,7 @@ fun ThemesScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Search,
+                        painter = painterResource(id = R.drawable.ic_ui_search),
                         contentDescription = null,
                         tint = ShinobiTokens.MutedGold,
                         modifier = Modifier.size(18.dp)
@@ -199,7 +198,7 @@ fun ThemesScreen(
                     }
                     if (searchQuery.isNotEmpty()) {
                         Icon(
-                            imageVector = Icons.Outlined.Close,
+                            painter = painterResource(id = R.drawable.ic_ui_close),
                             contentDescription = "Clear search",
                             tint = ShinobiTokens.TextSecondary,
                             modifier = Modifier

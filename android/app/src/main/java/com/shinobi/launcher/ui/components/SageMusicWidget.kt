@@ -11,12 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.SkipPrevious
+import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import kotlinx.coroutines.delay
@@ -94,7 +90,7 @@ fun SageMusicWidget(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.GraphicEq,
+                    painter = painterResource(id = R.drawable.ic_ui_graphic_eq),
                     contentDescription = "Audio playback",
                     tint = if (isPlaying) palette.secondaryAccent else palette.textMuted,
                     modifier = Modifier.size(20.dp)
@@ -119,7 +115,7 @@ fun SageMusicWidget(
                     modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.SkipPrevious,
+                        painter = painterResource(id = R.drawable.ic_ui_skip_previous),
                         contentDescription = "Previous track",
                         tint = palette.textSecondary,
                         modifier = Modifier.size(20.dp)
@@ -130,7 +126,9 @@ fun SageMusicWidget(
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
-                        imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                        painter = painterResource(
+                            id = if (isPlaying) R.drawable.ic_ui_pause else R.drawable.ic_ui_play_arrow
+                        ),
                         contentDescription = if (isPlaying) "Pause" else "Play",
                         tint = palette.secondaryAccent,
                         modifier = Modifier.size(24.dp)
@@ -141,7 +139,7 @@ fun SageMusicWidget(
                     modifier = Modifier.size(38.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.SkipNext,
+                        painter = painterResource(id = R.drawable.ic_ui_skip_next),
                         contentDescription = "Next track",
                         tint = palette.textSecondary,
                         modifier = Modifier.size(20.dp)

@@ -18,17 +18,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Animation
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Wallpaper
-import androidx.compose.material.icons.outlined.Wifi
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.annotation.DrawableRes
+import com.shinobi.launcher.R
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.model.AnimationIntensity
@@ -112,19 +103,19 @@ fun SettingsHubScreen(
         item { SectionHeading("Appearance") }
         item {
             ActionSettingRow(
-                icon = Icons.Outlined.Home,
+                iconRes = R.drawable.ic_ui_home,
                 title = if (uiState.isDefaultHome) "Open Home Screen" else "Set as Default Home",
                 subtitle = if (uiState.isDefaultHome) "Active launcher" else "Tap to assign home role",
                 onClick = { if (uiState.isDefaultHome) onOpenHomeLauncher() else onRequestDefaultHome() }
             )
             ActionSettingRow(
-                icon = Icons.Outlined.Home,
+                iconRes = R.drawable.ic_ui_home,
                 title = "Home-Screen Layout & All Settings",
                 subtitle = "${settings.homePages.size} pages · ${settings.homeGridColumns}×${settings.homeGridRows} grid · ${settings.pageTransitionStyle.displayName}",
                 onClick = onOpenLauncherSettings
             )
             ActionSettingRow(
-                icon = Icons.Outlined.Wallpaper,
+                iconRes = R.drawable.ic_ui_wallpaper,
                 title = "Wallpaper",
                 subtitle = if (settings.customWallpaperUri.isNullOrBlank()) "Using theme default" else "Custom image selected",
                 onClick = { wallpaperPicker.launch(arrayOf("image/*")) }
@@ -160,13 +151,13 @@ fun SettingsHubScreen(
                 onSelect = { ap -> onUpdateSettings { it.copy(drawerAppearance = ap) } }
             )
             CompactSwitchRow(
-                icon = Icons.Outlined.Schedule,
+                iconRes = R.drawable.ic_ui_schedule,
                 title = "24-hour clock",
                 checked = settings.use24HourClock,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
             )
             CompactSwitchRow(
-                icon = Icons.Outlined.AutoAwesome,
+                iconRes = R.drawable.ic_ui_auto_awesome,
                 title = "Music controls on Home",
                 checked = settings.showMusicWidget,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(showMusicWidget = c) } }
@@ -196,13 +187,13 @@ fun SettingsHubScreen(
         item { SectionHeading("Downloads") }
         item {
             CompactSwitchRow(
-                icon = Icons.Outlined.Wifi,
+                iconRes = R.drawable.ic_ui_wifi,
                 title = "Wi-Fi only downloads",
                 checked = settings.wifiOnlyDownloads,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(wifiOnlyDownloads = c) } }
             )
             CompactSwitchRow(
-                icon = Icons.Outlined.Animation,
+                iconRes = R.drawable.ic_ui_animation,
                 title = "Auto-check pack updates",
                 checked = settings.autoCheckUpdates,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(autoCheckUpdates = c) } }
@@ -214,7 +205,7 @@ fun SettingsHubScreen(
         item { SectionHeading("Storage") }
         item {
             ActionSettingRow(
-                icon = Icons.Outlined.DeleteSweep,
+                iconRes = R.drawable.ic_ui_delete_sweep,
                 title = "Clear icon & artwork cache",
                 subtitle = "Frees decoded thumbnails",
                 onClick = { showClearCacheDialog = true }
@@ -226,7 +217,7 @@ fun SettingsHubScreen(
         item { SectionHeading("Notifications") }
         item {
             CompactSwitchRow(
-                icon = Icons.Outlined.Notifications,
+                iconRes = R.drawable.ic_ui_notifications,
                 title = "New theme pack alerts",
                 checked = settings.notifyNewPacks,
                 onCheckedChange = { c -> onUpdateSettings { it.copy(notifyNewPacks = c) } }
@@ -249,7 +240,7 @@ fun SettingsHubScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        painter = painterResource(id = R.drawable.ic_ui_info),
                         contentDescription = null,
                         tint = ShinobiTokens.TextMuted,
                         modifier = Modifier.size(16.dp)
@@ -303,7 +294,7 @@ private fun RowDivider() {
 
 @Composable
 private fun ActionSettingRow(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     onClick: () -> Unit
@@ -317,7 +308,7 @@ private fun ActionSettingRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Icon(
-            imageVector = icon,
+            painter = painterResource(id = iconRes),
             contentDescription = null,
             tint = ShinobiTokens.TextSecondary,
             modifier = Modifier.size(20.dp)
@@ -335,7 +326,7 @@ private fun ActionSettingRow(
             )
         }
         Icon(
-            imageVector = Icons.Rounded.ChevronRight,
+            painter = painterResource(id = R.drawable.ic_ui_chevron_right),
             contentDescription = null,
             tint = ShinobiTokens.TextMuted,
             modifier = Modifier.size(18.dp)
@@ -345,7 +336,7 @@ private fun ActionSettingRow(
 
 @Composable
 private fun CompactSwitchRow(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
@@ -359,7 +350,7 @@ private fun CompactSwitchRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Icon(
-            imageVector = icon,
+            painter = painterResource(id = iconRes),
             contentDescription = null,
             tint = ShinobiTokens.TextSecondary,
             modifier = Modifier.size(20.dp)

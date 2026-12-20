@@ -41,10 +41,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -284,7 +280,7 @@ fun HomeScreen(
                     modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Tune,
+                        painter = painterResource(id = R.drawable.ic_ui_tune),
                         contentDescription = "Launcher settings",
                         tint = palette.textPrimary,
                         modifier = Modifier.size(20.dp)
@@ -822,7 +818,7 @@ private fun CustomAppsHomePage(
                 ) {
                     if (isDefaultPage) {
                         Icon(
-                            imageVector = Icons.Outlined.Home,
+                            painter = painterResource(id = R.drawable.ic_ui_home),
                             contentDescription = "Default home page",
                             tint = palette.secondaryAccent,
                             modifier = Modifier.size(16.dp)
@@ -867,7 +863,7 @@ private fun CustomAppsHomePage(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Add,
+                                    painter = painterResource(id = R.drawable.ic_ui_add),
                                     contentDescription = null,
                                     tint = palette.secondaryAccent,
                                     modifier = Modifier.size(24.dp)

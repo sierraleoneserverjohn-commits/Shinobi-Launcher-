@@ -22,11 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.rounded.CheckCircle
+import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -122,7 +118,7 @@ fun ThemeDetailScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                            painter = painterResource(id = R.drawable.ic_ui_arrow_back),
                             contentDescription = "Back",
                             tint = ShinobiTokens.TextPrimary,
                             modifier = Modifier.size(20.dp)
@@ -138,7 +134,9 @@ fun ThemeDetailScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = if (isSaved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                            painter = painterResource(
+                                id = if (isSaved) R.drawable.ic_ui_bookmark_filled else R.drawable.ic_ui_bookmark_border
+                            ),
                             contentDescription = if (isSaved) "Remove from Saved" else "Save theme",
                             tint = if (isSaved) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary,
                             modifier = Modifier.size(20.dp)
@@ -159,7 +157,7 @@ fun ThemeDetailScreen(
                     ) {
                         if (isActive) {
                             Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
+                                painter = painterResource(id = R.drawable.ic_ui_check_circle),
                                 contentDescription = null,
                                 tint = ShinobiTokens.StatusSuccess,
                                 modifier = Modifier.size(15.dp)

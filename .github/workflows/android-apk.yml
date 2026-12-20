@@ -221,9 +221,37 @@ jobs:
             TEST_ALIGNED="app/build/outputs/apk/release/app-release-TEST-ONLY-aligned.apk"
             TEST_SIGNED="app/build/outputs/apk/release/app-release-TEST-ONLY-debug-signed.apk"
 
-            DEBUG_KS="$HOME/.android/debug.keystore"
-            if [ ! -f "$DEBUG_KS" ]; then
-              echo "ERROR: Expected Android debug keystore at $DEBUG_KS after assembleDebug."
+            ANDROID_DIR="$HOME/.android"
+            DEBUG_KS="$ANDROID_DIR/debug.keystore"
+            mkdir -p "$ANDROID_DIR"
+
+            if [ -f "$DEBUG_KS" ] && keytool -list -keystore "$DEBUG_KS" -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              echo "Using existing valid Android debug keystore at $DEBUG_KS."
+            else
+              if [ -f "$DEBUG_KS" ]; then
+                echo "Existing Android debug keystore at $DEBUG_KS is invalid or unreadable; regenerating with keytool."
+                rm -f "$DEBUG_KS"
+              else
+                echo "Android debug keystore not found at $DEBUG_KS; generating temporary Android debug keystore with keytool."
+              fi
+              command -v keytool >/dev/null 2>&1 || {
+                echo "ERROR: keytool not found on PATH; cannot generate temporary Android debug keystore."
+                exit 1
+              }
+              keytool -genkeypair -v \
+                -keystore "$DEBUG_KS" \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+
+            if [ ! -f "$DEBUG_KS" ] || [ ! -s "$DEBUG_KS" ] || [ ! -r "$DEBUG_KS" ] || \
+               ! keytool -list -keystore "$DEBUG_KS" -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              echo "ERROR: Android debug keystore at $DEBUG_KS is missing, unreadable, or invalid."
               exit 1
             fi
 

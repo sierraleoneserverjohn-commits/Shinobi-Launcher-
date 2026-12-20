@@ -104,13 +104,21 @@ export default function ThemeDetailScreen({
 
           {/* Side-by-side Live Home Layout (shared component!) & Wallpaper */}
           <section className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={`Preview ${pack.character} live home layout`}
               onClick={onPreview}
-              className="group relative h-[215px] rounded-[18px] overflow-hidden border text-left cursor-pointer"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onPreview();
+                }
+              }}
+              className="group relative h-[215px] rounded-[18px] overflow-hidden border text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F0B342]"
               style={{ borderColor: `${pack.secondaryAccent}58` }}
             >
-              <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute inset-0 pointer-events-none" aria-hidden="true" inert>
                 {pack.layoutVariant === 'kurama_orbit' ? (
                   <KuramaHomeContent
                     pack={pack}
@@ -144,7 +152,7 @@ export default function ThemeDetailScreen({
                   Open
                 </span>
               </div>
-            </button>
+            </div>
 
             <button
               type="button"

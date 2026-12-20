@@ -2,7 +2,7 @@ name: Android APK Build & Verify
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, development ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: android-apk-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 jobs:
   verify-and-build:
@@ -179,7 +179,14 @@ jobs:
           }
           trap cleanup EXIT
 
-          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && \
+          IS_PRODUCTION_RELEASE_REF="false"
+          if { [ "${GITHUB_EVENT_NAME:-}" = "push" ] || [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; } && \
+             { [ "${GITHUB_REF:-}" = "refs/heads/main" ] || [ "${GITHUB_REF:-}" = "refs/heads/master" ]; }; then
+            IS_PRODUCTION_RELEASE_REF="true"
+          fi
+
+          if [ "$IS_PRODUCTION_RELEASE_REF" = "true" ] && \
+             [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && \
              [ -n "${KEYSTORE_PASSWORD:-}" ] && \
              [ -n "${KEY_ALIAS:-}" ] && \
              [ -n "${KEY_PASSWORD:-}" ]; then
@@ -187,13 +194,16 @@ jobs:
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$TEMP_KEYSTORE"
             export KEYSTORE_PATH="$TEMP_KEYSTORE"
             RELEASE_SIGNED_BY_SECRETS="true"
-            echo "Release signing secrets detected; building production-signed release APK."
-          else
+            echo "Production ref ($GITHUB_REF) with release signing secrets detected; building production-signed release APK."
+          elif [ "$IS_PRODUCTION_RELEASE_REF" = "true" ]; then
             echo "::warning::Release signing secrets (ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are not configured. Building unsigned release APK for verification and creating a separate debug-signed TEST-ONLY copy for device install-speed testing."
+            unset KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          else
+            echo "Non-production ref (${GITHUB_EVENT_NAME:-unknown} on ${GITHUB_REF:-unknown}): verifying R8/resource-shrunk release build without production signing secrets."
             unset KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
           fi
 
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain
 
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/35.0.0"
@@ -243,7 +253,7 @@ jobs:
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew :installtest:assembleDebug --no-daemon --stacktrace
+          ./gradlew :installtest:assembleDebug --no-daemon --stacktrace --console=plain
 
       - name: Verify, inspect & compare all APKs (Debug vs Release vs InstallTest)
         working-directory: android
@@ -468,7 +478,7 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
 
       - name: Upload Production-Signed Release APK artifact
-        if: steps.build_release.outputs.release_mode == 'production_signed'
+        if: steps.build_release.outputs.release_mode == 'production_signed' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: actions/upload-artifact@v4
         with:
           name: shinobi-launcher-release-apk

@@ -364,52 +364,78 @@ function PermanentShortcutCard({
         />
       )}
 
-      <button
-        type="button"
-        onClick={onTap}
-        onContextMenu={(e) => {
-          if (onAssignRequest) {
-            e.preventDefault();
-            onAssignRequest();
-          }
-        }}
-        className="relative z-10 w-full h-full px-2.5 flex items-center gap-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F0B342]"
-      >
-        {slot.slotId === 'rasengan' && (
-          <RasenganOrb size={compactMode ? 24 : 34} animate={allowAnimation} />
-        )}
-        {slot.slotId === 'gallery' && (
-          <div className="w-8 h-8 rounded-[10px] border border-[#F0B342]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
-            <span className="text-[11px] font-bold text-[#F0B342]">⊞</span>
-          </div>
-        )}
-        {slot.slotId === 'music' && (
-          <div className="w-8 h-8 rounded-[10px] border border-[#E05226]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
-            <MusicEqualizer active={isPlaying && allowAnimation} height={15} />
-          </div>
-        )}
-        {slot.slotId === 'customize' && (
-          <div className="w-8 h-8 rounded-[10px] border border-[#6B8E6E]/50 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
-            <span
-              className="w-3.5 h-3.5 rotate-45 rounded-[2px] border-[1.7px] border-[#F0B342] bg-[#E05226]/35"
-              aria-hidden="true"
-            />
-          </div>
-        )}
-
-        <div className="min-w-0 flex-1 leading-tight">
-          <div
-            className={`font-display font-semibold text-[#F5EFE3] truncate ${
-              compactMode ? 'text-[10px]' : 'text-[12px]'
-            }`}
-          >
-            {title}
-          </div>
-          {!compactMode && (
-            <div className="text-[9.5px] text-[#CBBFA9]/80 truncate mt-0.5">{subtitle}</div>
+      {compactMode ? (
+        <div className="relative z-10 w-full h-full px-2.5 flex items-center gap-2 text-left">
+          {slot.slotId === 'rasengan' && (
+            <RasenganOrb size={24} animate={allowAnimation} />
           )}
+          {slot.slotId === 'gallery' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#F0B342]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <span className="text-[11px] font-bold text-[#F0B342]">⊞</span>
+            </div>
+          )}
+          {slot.slotId === 'music' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#E05226]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <MusicEqualizer active={isPlaying && allowAnimation} height={15} />
+            </div>
+          )}
+          {slot.slotId === 'customize' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#6B8E6E]/50 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <span
+                className="w-3.5 h-3.5 rotate-45 rounded-[2px] border-[1.7px] border-[#F0B342] bg-[#E05226]/35"
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="font-display font-semibold text-[#F5EFE3] truncate text-[10px]">
+              {title}
+            </div>
+          </div>
         </div>
-      </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onTap}
+          onContextMenu={(e) => {
+            if (onAssignRequest) {
+              e.preventDefault();
+              onAssignRequest();
+            }
+          }}
+          className="relative z-10 w-full h-full px-2.5 flex items-center gap-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#F0B342]"
+        >
+          {slot.slotId === 'rasengan' && (
+            <RasenganOrb size={34} animate={allowAnimation} />
+          )}
+          {slot.slotId === 'gallery' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#F0B342]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <span className="text-[11px] font-bold text-[#F0B342]">⊞</span>
+            </div>
+          )}
+          {slot.slotId === 'music' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#E05226]/45 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <MusicEqualizer active={isPlaying && allowAnimation} height={15} />
+            </div>
+          )}
+          {slot.slotId === 'customize' && (
+            <div className="w-8 h-8 rounded-[10px] border border-[#6B8E6E]/50 bg-[#090A0D]/75 flex items-center justify-center shrink-0">
+              <span
+                className="w-3.5 h-3.5 rotate-45 rounded-[2px] border-[1.7px] border-[#F0B342] bg-[#E05226]/35"
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="font-display font-semibold text-[#F5EFE3] truncate text-[12px]">
+              {title}
+            </div>
+            <div className="text-[9.5px] text-[#CBBFA9]/80 truncate mt-0.5">{subtitle}</div>
+          </div>
+        </button>
+      )}
 
       {/* Small discrete customize-slot trigger for desktop mouse users (mirrors Android long-press) */}
       {onAssignRequest && !compactMode && (

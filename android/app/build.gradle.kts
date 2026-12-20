@@ -47,11 +47,6 @@ android {
         }
     }
 
-    androidResources {
-        // Ship English resources only to drop unused AndroidX/Material locale tables safely.
-        localeFilters += listOf("en")
-    }
-
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {

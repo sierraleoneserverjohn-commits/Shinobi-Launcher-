@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ShinobiLauncher"
-include(":app")
+include(":app", ":installtest")

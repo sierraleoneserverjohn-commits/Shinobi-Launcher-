@@ -72,25 +72,25 @@ jobs:
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew testDebugUnitTest --no-daemon --stacktrace
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run Android Lint
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew lintDebug --no-daemon --stacktrace
+          ./gradlew :app:lintDebug --no-daemon --stacktrace
 
       - name: Build Debug APK
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Validate release build configuration (dry-run)
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew assembleRelease --dry-run --no-daemon --warning-mode=summary
+          ./gradlew :app:assembleRelease --dry-run --no-daemon --warning-mode=summary
 
       - name: Verify APK exists, is non-empty, and inspect contents
         working-directory: android
@@ -141,6 +141,92 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Build Installation Test APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          ./gradlew :installtest:assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Installation Test APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          TEST_APK="installtest/build/outputs/apk/debug/installtest-debug.apk"
+          if [ ! -f "$TEST_APK" ]; then
+            echo "ERROR: Expected installation-test APK not found at android/$TEST_APK"
+            exit 1
+          fi
+          TEST_APK_SIZE=$(stat -c%s "$TEST_APK")
+          echo "Built installation-test APK: android/$TEST_APK ($TEST_APK_SIZE bytes)"
+          if [ "$TEST_APK_SIZE" -lt 10000 ]; then
+            echo "ERROR: Installation-test APK appears unexpectedly small or empty ($TEST_APK_SIZE bytes)"
+            exit 1
+          fi
+
+          echo "--- ZIP/archive integrity check (unzip -t) ---"
+          unzip -t "$TEST_APK"
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/35.0.0"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            BUILD_TOOLS_DIR=$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
+          fi
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          AAPT2="$BUILD_TOOLS_DIR/aapt2"
+          test -x "$ZIPALIGN"
+          test -x "$APKSIGNER"
+          test -x "$AAPT2"
+
+          echo "--- APK alignment check (zipalign -c -v 4) ---"
+          "$ZIPALIGN" -c -v 4 "$TEST_APK"
+
+          echo "--- APK signature verification (apksigner) ---"
+          "$APKSIGNER" verify --verbose --print-certs "$TEST_APK"
+
+          echo "--- Application ID & SDK verification (aapt2 dump badging) ---"
+          BADGING=$("$AAPT2" dump badging "$TEST_APK")
+          echo "$BADGING" | grep -E '^(package:|sdkVersion:|targetSdkVersion:|application-label:)'
+          if ! echo "$BADGING" | grep -q "package: name='com.shinobi.launcher.installtest'"; then
+            echo "ERROR: Application ID did not match com.shinobi.launcher.installtest"
+            exit 1
+          fi
+
+          echo "--- DEX count, uncompressed size & method reference counts ---"
+          python3 - "$TEST_APK" <<'PY'
+          import struct, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              dexes = sorted([n for n in zf.namelist() if n.endswith(".dex")])
+              print(f"Total DEX files: {len(dexes)}")
+              total_bytes = 0
+              for name in dexes:
+                  data = zf.read(name)
+                  total_bytes += len(data)
+                  method_count = struct.unpack_from("<I", data, 88)[0] if len(data) >= 92 else 0
+                  print(f"  {name}: {len(data):,} bytes uncompressed | {method_count:,} method refs")
+              print(f"Total uncompressed DEX size: {total_bytes:,} bytes ({total_bytes / (1024*1024):.2f} MB)")
+          PY
+
+          echo "--- Native library check (.so files) ---"
+          SO_FILES=$(unzip -l "$TEST_APK" | awk '/\.so$/ {print $4}')
+          if [ -n "$SO_FILES" ]; then
+            echo "$SO_FILES"
+          else
+            echo "No native .so libraries bundled (pure Kotlin/Compose APK)."
+          fi
+
+          sha256sum "$TEST_APK" > "$TEST_APK.sha256"
+          cat "$TEST_APK.sha256"
+
+      - name: Upload Installation Test APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-installation-test
+          if-no-files-found: error
+          path: |
+            android/installtest/build/outputs/apk/debug/installtest-debug.apk
+            android/installtest/build/outputs/apk/debug/installtest-debug.apk.sha256
 
       - name: Upload generated Gradle 8.9 wrapper artifact
         if: steps.wrapper.outputs.generated == 'true'

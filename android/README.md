@@ -5,7 +5,7 @@ A native Android home launcher built with **Kotlin**, **Jetpack Compose**, **Mat
 ## What Is Included in Version 1
 - **Onboarding Flow**: Cinematic entrance (`OnboardingScreen1`), Theme Gallery showing only Naruto — Sage Mode Edition (`ThemeGalleryScreen`), Full-screen interactive Theme Preview (`ThemePreviewScreen`), and `RoleManager.ROLE_HOME` default-home prompt (`DefaultHomePromptScreen`).
 - **Naruto Sage Mode Home Screen**: Wallpaper layer (custom user photo picker, bundled licensed asset, or honest obsidian/vermilion/sage placeholder), live date, honest weather slot, real battery percentage, 3 clock styles, greeting, lightweight **Media Controls Widget** (`SageMusicWidget` via `AudioManager`), character-integrated shortcut tiles with distinct vector emblems, and bottom dock.
-- **Native App Drawer**: Real installed launchable apps via `PackageManager` (`QUERY_ALL_PACKAGES`), real app icons with bounded LRU cache, live search, configurable 3–5 columns, labels toggle, system-app filter, and 3 appearance modes (`Dark Glass`, `Translucent Sage`, `Solid Obsidian`).
+- **Native App Drawer**: Real installed launchable apps via `PackageManager` (`<queries>` with `MAIN` + `LAUNCHER`), real app icons with bounded LRU cache, live search, configurable 3–5 columns, labels toggle, system-app filter, and 3 appearance modes (`Dark Glass`, `Translucent Sage`, `Solid Obsidian`).
 - **Modular Theme Engine**: Add future Shinobi Theme Packs by implementing `ShinobiThemePack` and adding them to `ThemePackRegistry` without rewriting launcher screens.
 - **GitHub Actions Ready**: Root `.github/workflows/android-apk.yml` builds `android/app/build/outputs/apk/debug/app-debug.apk` automatically on push or manual dispatch.
 

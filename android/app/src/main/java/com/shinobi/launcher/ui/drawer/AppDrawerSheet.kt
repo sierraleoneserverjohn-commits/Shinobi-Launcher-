@@ -211,7 +211,7 @@ fun AppDrawerSheet(
                             )
                             Text(
                                 text = if (searchQuery.isBlank()) {
-                                    "Ensure QUERY_ALL_PACKAGES permission is granted in your Android manifest."
+                                    "Ensure the MAIN + LAUNCHER <queries> declaration is present in your Android manifest."
                                 } else {
                                     "Try a different search keyword."
                                 },

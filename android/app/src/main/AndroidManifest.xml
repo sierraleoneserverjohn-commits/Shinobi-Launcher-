@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Required on Android 11+ (API 30+) so a home launcher can discover installed launchable apps. -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-
     <!-- Optional: only needed if you later wire a live weather provider. Not used to transmit data in V1. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -23,8 +20,15 @@
             <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
         </intent>
         <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="image/*" />
         </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -33,6 +37,9 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.APP_MUSIC" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MUSIC_PLAYER" />
         </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.theme.packs.ItachiUchihaPack

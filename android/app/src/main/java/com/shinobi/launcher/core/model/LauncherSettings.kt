@@ -32,6 +32,7 @@ data class LauncherSettings(
     val homeGridRows: Int = 4,
     val showPageIndicator: Boolean = true,
     val pageTransitionStyle: PageTransitionStyle = PageTransitionStyle.SMOOTH_SLIDE,
+    val homeCardSlots: List<HomeCardSlotConfig> = HomeLayoutLogic.defaultCardSlots(),
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),

@@ -28,8 +28,13 @@ import com.shinobi.launcher.ui.state.LauncherViewModel
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        const val EXTRA_OPEN_HUB = "com.shinobi.launcher.EXTRA_OPEN_HUB"
+    }
+
     private val viewModel: LauncherViewModel by viewModels()
     private var homePressPulse by mutableIntStateOf(0)
+    private var openHubPulse by mutableIntStateOf(0)
 
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -54,7 +59,8 @@ class MainActivity : ComponentActivity() {
 
         registerPackageReceiver()
 
-        val launchedAsSystemHome = intent?.hasCategory(Intent.CATEGORY_HOME) == true
+        val launchedToHub = intent?.getBooleanExtra(EXTRA_OPEN_HUB, false) == true
+        val launchedAsSystemHome = !launchedToHub && intent?.hasCategory(Intent.CATEGORY_HOME) == true
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,8 +75,11 @@ class MainActivity : ComponentActivity() {
                 } else {
                     LauncherNavHost(
                         uiState = uiState,
+                        appPackageName = packageName,
                         launchedAsSystemHome = launchedAsSystemHome,
+                        launchedToHub = launchedToHub,
                         homePressPulse = homePressPulse,
+                        openHubPulse = openHubPulse,
                         onApplyTheme = viewModel::applyTheme,
                         onCompleteOnboarding = viewModel::completeOnboarding,
                         onToggleSaveTheme = viewModel::toggleSavedTheme,
@@ -83,12 +92,17 @@ class MainActivity : ComponentActivity() {
                         onSetDefaultHomePage = viewModel::setDefaultHomePage,
                         onMoveHomePage = viewModel::moveHomePage,
                         onPinAppToHomePage = viewModel::placeAppOnHomePage,
-                        onMoveShortcutBetweenPages = viewModel::moveShortcutBetweenPages,
+                        onPlaceAppOnPageAt = viewModel::placeAppOnPageAt,
+                        onReorderShortcutOnPage = viewModel::reorderShortcutOnPage,
+                        onMoveShortcutBetweenPagesAt = viewModel::moveShortcutBetweenPagesAt,
                         onRemoveShortcutFromHomePage = viewModel::removeShortcutFromHomePage,
+                        onAssignHomeCardSlot = viewModel::assignHomeCardSlot,
+                        onResetHomeCardSlot = viewModel::resetHomeCardSlot,
                         onSetHomeGrid = viewModel::setHomeGrid,
                         onSetPageTransitionStyle = viewModel::setPageTransitionStyle,
                         onLaunchShortcut = viewModel::launchShortcut,
                         onLaunchApp = viewModel::launchApp,
+                        onOpenAppInfo = viewModel::openAppInfo,
                         onSearchChange = viewModel::updateSearchQuery,
                         onClearSearch = viewModel::clearSearchQuery,
                         onRefreshCaches = viewModel::clearIconCache,
@@ -100,13 +114,15 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * With launchMode="singleTask", pressing the Android Home button while Shinobi Launcher's
-     * hub/settings is open invokes onNewIntent instead of onCreate. Signal NavHost to jump to HOME.
+     * With launchMode="singleTask", pressing the Android Home button or tapping the
+     * Shinobi Hub launcher shortcut invokes onNewIntent instead of onCreate.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+        if (intent.getBooleanExtra(EXTRA_OPEN_HUB, false)) {
+            openHubPulse++
+        } else if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             homePressPulse++
         }
     }
@@ -127,6 +143,7 @@ class MainActivity : ComponentActivity() {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

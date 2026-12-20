@@ -58,6 +58,7 @@ class LauncherPreferences(private val context: Context) {
         val HOME_GRID_ROWS = intPreferencesKey("home_grid_rows")
         val SHOW_PAGE_INDICATOR = booleanPreferencesKey("show_page_indicator")
         val PAGE_TRANSITION_STYLE = stringPreferencesKey("page_transition_style")
+        val HOME_CARD_SLOTS_DATA = stringPreferencesKey("home_card_slots_data")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -113,6 +114,7 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.HOME_GRID_ROWS] = HomeLayoutLogic.clampGridRows(next.homeGridRows)
             prefs[Keys.SHOW_PAGE_INDICATOR] = next.showPageIndicator
             prefs[Keys.PAGE_TRANSITION_STYLE] = next.pageTransitionStyle.name
+            prefs[Keys.HOME_CARD_SLOTS_DATA] = HomeLayoutLogic.encodeCardSlots(next.homeCardSlots)
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -159,6 +161,7 @@ class LauncherPreferences(private val context: Context) {
                 this[Keys.PAGE_TRANSITION_STYLE],
                 PageTransitionStyle.SMOOTH_SLIDE
             ),
+            homeCardSlots = HomeLayoutLogic.decodeCardSlots(this[Keys.HOME_CARD_SLOTS_DATA]),
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

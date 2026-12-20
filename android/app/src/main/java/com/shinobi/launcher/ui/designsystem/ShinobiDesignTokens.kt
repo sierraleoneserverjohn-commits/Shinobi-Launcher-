@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Shared Shinobi Launcher design system tokens.
- * Consistent across Discover, Themes, Downloads, Saved, Settings, and Splash.
+ * Consistent across Discover, Themes, Saved, Settings, and Splash.
  */
 object ShinobiTokens {
     val BgObsidian = Color(0xFF090A0D)

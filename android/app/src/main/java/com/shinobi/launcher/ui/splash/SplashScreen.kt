@@ -126,7 +126,7 @@ fun SplashScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Awaken Your Shinobi World.",
+                    text = "Your Home. Your Shinobi World.",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         letterSpacing = 0.5.sp
                     ),

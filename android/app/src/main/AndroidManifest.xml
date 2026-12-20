@@ -3,8 +3,6 @@
 
     <!-- Optional: only needed if you later wire a live weather provider. Not used to transmit data in V1. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Normal install-time permission used to reflect real Wi-Fi/mobile connectivity in the Quick Control Centre. -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <queries>
         <intent>

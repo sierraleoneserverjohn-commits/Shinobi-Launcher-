@@ -3,27 +3,28 @@ package com.shinobi.launcher.ui.settings
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import com.shinobi.launcher.R
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,16 +34,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shinobi.launcher.R
 import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.core.model.ClockStyle
@@ -54,22 +62,18 @@ import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.PerformanceMode
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
-import com.shinobi.launcher.ui.components.GlassSurface
-import com.shinobi.launcher.ui.components.ThemeArtworkSlot
+import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
+import com.shinobi.launcher.ui.designsystem.ShinobiConfirmDialog
+import com.shinobi.launcher.ui.designsystem.ShinobiFullLogo
+import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
+import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
+import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.state.LauncherUiState
 
 /**
- * Fully functional customization settings screen backed by Jetpack DataStore.
- * Organized into 9 clear sections covering every launcher capability:
- *   1. Theme and wallpaper
- *   2. Home-screen layout
- *   3. Clock appearance
- *   4. Widgets
- *   5. App icons
- *   6. App drawer
- *   7. Animations
- *   8. Performance
- *   9. Default launcher
+ * Standalone Settings route reached from the live Home screen (e.g., Customize card).
+ * Delegates all content to the single unified [ShinobiSettingsContent] composable so
+ * there is only one consistent Settings experience across the entire app.
  */
 @Composable
 fun SettingsScreen(
@@ -82,14 +86,71 @@ fun SettingsScreen(
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onRequestDefaultHome: () -> Unit,
+    onOpenHomeSettings: () -> Unit,
+    onOpenHomeLauncher: () -> Unit,
     onOpenThemeGallery: () -> Unit,
     onRefreshCaches: () -> Unit,
     onBack: () -> Unit
 ) {
+    ShinobiSettingsContent(
+        uiState = uiState,
+        showBackButton = true,
+        onBack = onBack,
+        onUpdateSettings = onUpdateSettings,
+        onAddHomePage = onAddHomePage,
+        onRemoveHomePage = onRemoveHomePage,
+        onSetDefaultHomePage = onSetDefaultHomePage,
+        onMoveHomePage = onMoveHomePage,
+        onSetHomeGrid = onSetHomeGrid,
+        onSetPageTransitionStyle = onSetPageTransitionStyle,
+        onRequestDefaultHome = onRequestDefaultHome,
+        onOpenHomeSettings = onOpenHomeSettings,
+        onOpenHomeLauncher = onOpenHomeLauncher,
+        onOpenThemes = onOpenThemeGallery,
+        onOpenHub = onOpenThemeGallery,
+        onRefreshCaches = onRefreshCaches
+    )
+}
+
+/**
+ * Unified Shinobi Launcher Settings backed by Jetpack DataStore.
+ *
+ * Organized into 8 clear, Play-Store-ready sections:
+ *   A. Launcher
+ *   B. Appearance
+ *   C. Home Screen
+ *   D. Widgets
+ *   E. App Drawer
+ *   F. Animation & Effects
+ *   G. Performance
+ *   H. About Shinobi Launcher
+ */
+@Composable
+fun ShinobiSettingsContent(
+    uiState: LauncherUiState,
+    showBackButton: Boolean,
+    onBack: (() -> Unit)? = null,
+    onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    onAddHomePage: () -> Unit,
+    onRemoveHomePage: (Int) -> Unit,
+    onSetDefaultHomePage: (Int) -> Unit,
+    onMoveHomePage: (Int, Int) -> Unit,
+    onSetHomeGrid: (Int, Int) -> Unit,
+    onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
+    onRequestDefaultHome: () -> Unit,
+    onOpenHomeSettings: () -> Unit,
+    onOpenHomeLauncher: () -> Unit,
+    onOpenThemes: () -> Unit,
+    onOpenHub: (() -> Unit)? = null,
+    onRefreshCaches: () -> Unit
+) {
     val pack = LocalShinobiThemePack.current
-    val palette = pack.palette
     val settings = uiState.settings
     val context = LocalContext.current
+
+    var showClearCacheDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showLicensesDialog by remember { mutableStateOf(false) }
 
     val pages = HomeLayoutLogic.normalize(settings.homePages, settings.defaultHomePageIndex).first
     val safeDefaultIndex = HomeLayoutLogic.clampDefaultPageIndex(settings.defaultHomePageIndex, pages.size)
@@ -111,92 +172,205 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.backgroundDeep)
-            .safeDrawingPadding()
+            .background(ShinobiTokens.BgObsidian)
+            .windowInsetsPadding(WindowInsets.statusBars)
     ) {
-        // Header
+        // Unified header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(
+                    start = if (showBackButton) 6.dp else ShinobiTokens.ScreenHorizontalPadding,
+                    end = ShinobiTokens.ScreenHorizontalPadding,
+                    top = 12.dp,
+                    bottom = 10.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_ui_arrow_back),
-                    contentDescription = "Back to home",
-                    tint = palette.textPrimary
-                )
+            if (showBackButton && onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_ui_arrow_back),
+                        contentDescription = "Back",
+                        tint = ShinobiTokens.TextPrimary
+                    )
+                }
             }
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Launcher Settings",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = palette.textPrimary
+                    text = "Settings",
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    color = ShinobiTokens.TextPrimary
                 )
                 Text(
-                    text = "${pack.characterName} · ${pack.transformationName}",
+                    text = "Shinobi Launcher · ${pack.collectionName} (${pack.transformationName})",
                     style = MaterialTheme.typography.labelSmall,
-                    color = palette.secondaryAccent
+                    color = ShinobiTokens.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 6.dp),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = ShinobiTokens.ScreenHorizontalPadding,
+                end = ShinobiTokens.ScreenHorizontalPadding,
+                top = 6.dp,
+                bottom = 32.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // 1. Theme and wallpaper
-            SectionTitle("1 · Theme & Wallpaper")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // A. LAUNCHER
+            item(key = "sec_launcher") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_home,
+                    title = "Launcher",
+                    subtitle = "Default Home status, quick access, and system Home settings"
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ThemeArtworkSlot(
-                            assetPath = pack.assets.homeWallpaperAssetPath,
-                            slotTitle = "Wallpaper",
-                            dimensionsHint = "720×1612",
-                            contentDescription = "Current wallpaper preview",
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth(0.28f)
+                                .weight(1f)
+                                .padding(end = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = "Default launcher status",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.TextPrimary
+                            )
+                            Text(
+                                text = if (uiState.isDefaultHome) {
+                                    "Shinobi Launcher is active as your default Android Home app."
+                                } else {
+                                    "Not currently set as your default Android Home app."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (uiState.isDefaultHome) ShinobiTokens.StatusSuccess else ShinobiTokens.TextSecondary
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (uiState.isDefaultHome) {
+                                ShinobiTokens.StatusSuccess.copy(alpha = 0.16f)
+                            } else {
+                                ShinobiTokens.BgCharcoal
+                            },
+                            border = BorderStroke(
+                                1.dp,
+                                if (uiState.isDefaultHome) ShinobiTokens.StatusSuccess.copy(alpha = 0.45f)
+                                else ShinobiTokens.BorderHairline
+                            )
+                        ) {
+                            Text(
+                                text = if (uiState.isDefaultHome) "Active" else "Optional",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = if (uiState.isDefaultHome) ShinobiTokens.StatusSuccess else ShinobiTokens.TextMuted,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        ShinobiPrimaryButton(
+                            label = "Open Home Screen",
+                            onClick = onOpenHomeLauncher,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (onOpenHub != null) {
+                            ShinobiSecondaryButton(
+                                label = "Shinobi Hub",
+                                onClick = onOpenHub,
+                                modifier = Modifier.weight(0.95f)
+                            )
+                        }
+                    }
+
+                    if (!uiState.isDefaultHome) {
+                        ShinobiSecondaryButton(
+                            label = "Set Shinobi Launcher as Default",
+                            onClick = onRequestDefaultHome,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    SettingsDivider()
+
+                    ActionRow(
+                        iconRes = R.drawable.ic_ui_settings,
+                        title = "Manage default Home app",
+                        subtitle = "Open Android's Default Home App settings to switch or return to your previous launcher anytime.",
+                        onClick = onOpenHomeSettings
+                    )
+                    Text(
+                        text = "Tip: When Shinobi Launcher is your default Home app, you can reopen Shinobi Hub anytime from the App Drawer or the Customize card.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ShinobiTokens.TextMuted
+                    )
+                }
+            }
+
+            // B. APPEARANCE
+            item(key = "sec_appearance") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_palette,
+                    title = "Appearance",
+                    subtitle = "Active anime theme, wallpaper, clock, icons, and dock style"
+                ) {
+                    // Active anime theme card row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ShinobiArtworkContainer(
+                            assetPath = pack.assets.homeWallpaperAssetPath,
+                            slotLabel = pack.collectionName,
+                            dimensionsHint = pack.transformationName,
+                            contentDescription = "Active theme wallpaper",
+                            accentColor = pack.palette.primaryAccent,
+                            modifier = Modifier
+                                .fillMaxWidth(0.24f)
                                 .aspectRatio(9f / 16f)
-                                .clip(RoundedCornerShape(12.dp)),
-                            showMissingLabel = false
+                                .clip(RoundedCornerShape(10.dp))
                         )
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = "${pack.characterName} — ${pack.transformationName}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = palette.textPrimary
+                                text = "Current anime theme",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ShinobiTokens.MutedGold
                             )
                             Text(
-                                text = pack.editionTitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.secondaryAccent
+                                text = "${pack.characterName} — ${pack.transformationName}",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.TextPrimary
+                            )
+                            Text(
+                                text = "Collection: ${pack.collectionName}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ShinobiTokens.TextSecondary
                             )
                             Text(
                                 text = when {
-                                    !settings.customWallpaperUri.isNullOrBlank() ->
-                                        "Using custom wallpaper from device storage."
-                                    uiState.hasRealHomeWallpaper ->
-                                        "Bundled Naruto Sage Mode wallpaper active."
-                                    else ->
-                                        "Fallback backdrop active. Pick a custom photo below."
+                                    !settings.customWallpaperUri.isNullOrBlank() -> "Custom photo wallpaper active."
+                                    uiState.hasRealHomeWallpaper -> "Theme wallpaper active."
+                                    else -> "Fallback dark wallpaper active."
                                 },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textSecondary
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ShinobiTokens.TextMuted
                             )
                         }
                     }
@@ -206,39 +380,78 @@ fun SettingsScreen(
                             onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, palette.borderHairline)
+                            border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
                         ) {
-                            Text("Choose Photo", color = palette.textPrimary)
+                            Text("Choose Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
                         }
                         if (!settings.customWallpaperUri.isNullOrBlank()) {
                             OutlinedButton(
                                 onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
-                                modifier = Modifier.weight(0.85f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, palette.borderHairline)
+                                border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
                             ) {
-                                Text("Reset", color = palette.secondaryAccent)
+                                Text("Reset", color = ShinobiTokens.MutedGold)
                             }
                         }
                     }
 
-                    OutlinedButton(
-                        onClick = onOpenThemeGallery,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.secondaryAccent.copy(alpha = 0.5f))
-                    ) {
-                        Text("Open Theme Gallery", color = palette.secondaryAccent)
+                    ActionRow(
+                        iconRes = R.drawable.ic_ui_explore,
+                        title = "Browse Anime Themes",
+                        subtitle = "Explore collections, preview layouts, or switch theme editions",
+                        onClick = onOpenThemes
+                    )
+
+                    SettingsDivider()
+
+                    Text(
+                        text = "Clock style",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = ShinobiTokens.TextPrimary
+                    )
+                    ClockStyle.entries.forEach { style ->
+                        SelectableRow(
+                            title = style.displayName,
+                            subtitle = style.description,
+                            selected = settings.clockStyle == style,
+                            onClick = { onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
                     }
+                    SwitchRow(
+                        title = "24-hour clock format",
+                        subtitle = "Display hours as 00–23",
+                        checked = settings.use24HourClock,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                    )
+
+                    SettingsDivider()
+
+                    SegmentRow(
+                        label = "Icon size",
+                        options = IconSizeScale.entries.map { it to it.displayName },
+                        selected = settings.iconSizeScale,
+                        onSelect = { size -> onUpdateSettings { it.copy(iconSizeScale = size) } }
+                    )
+                    SegmentRow(
+                        label = "Home dock appearance",
+                        options = DockStyle.entries.map { it to it.displayName },
+                        selected = settings.dockStyle,
+                        onSelect = { style -> onUpdateSettings { it.copy(dockStyle = style) } }
+                    )
+                    Text(
+                        text = "App drawer glass style is configurable under App Drawer below (currently ${settings.drawerAppearance.displayName}).",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ShinobiTokens.TextMuted
+                    )
                 }
             }
 
-            // 2. Home-screen layout
-            SectionTitle("2 · Home-Screen Layout")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // C. HOME SCREEN
+            item(key = "sec_home") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_tune,
+                    title = "Home Screen",
+                    subtitle = "Pages, grid size, spacing, transitions, and dock tips"
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -247,38 +460,61 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Home Pages (${pages.size}/${HomeLayoutLogic.MAX_PAGES})",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = palette.textPrimary
+                                text = "Home-screen pages (${pages.size}/${HomeLayoutLogic.MAX_PAGES})",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.TextPrimary
                             )
                             Text(
-                                text = "Swipe horizontally on Home. Only empty pages can be deleted.",
+                                text = "Swipe horizontally on Home. Only empty pages can be removed.",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.textMuted
+                                color = ShinobiTokens.TextMuted
                             )
                         }
-                        Button(
-                            onClick = onAddHomePage,
-                            enabled = pages.size < HomeLayoutLogic.MAX_PAGES,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.primaryAccent,
-                                contentColor = palette.textPrimary,
-                                disabledContainerColor = palette.backgroundDeep,
-                                disabledContentColor = palette.textMuted
-                            )
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .then(
+                                    if (pages.size < HomeLayoutLogic.MAX_PAGES) {
+                                        Modifier.clickable(onClick = onAddHomePage)
+                                    } else {
+                                        Modifier
+                                    }
+                                ),
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (pages.size < HomeLayoutLogic.MAX_PAGES) {
+                                ShinobiTokens.ChakraOrange
+                            } else {
+                                ShinobiTokens.BgCharcoal
+                            }
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_ui_add),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text("Add")
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_ui_add),
+                                    contentDescription = null,
+                                    tint = if (pages.size < HomeLayoutLogic.MAX_PAGES) {
+                                        ShinobiTokens.TextPrimary
+                                    } else {
+                                        ShinobiTokens.TextMuted
+                                    },
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "Add",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (pages.size < HomeLayoutLogic.MAX_PAGES) {
+                                        ShinobiTokens.TextPrimary
+                                    } else {
+                                        ShinobiTokens.TextMuted
+                                    }
+                                )
+                            }
                         }
                     }
 
-                    // Manage each page: set default, reorder up/down, delete if empty
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         pages.forEachIndexed { index, page ->
                             val isDefault = index == safeDefaultIndex
@@ -287,12 +523,12 @@ fun SettingsScreen(
 
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                color = palette.backgroundDeep.copy(alpha = 0.72f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = ShinobiTokens.BgCharcoal,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isDefault) palette.secondaryAccent.copy(alpha = 0.6f)
-                                    else palette.borderHairline
+                                    if (isDefault) ShinobiTokens.MutedGold.copy(alpha = 0.55f)
+                                    else ShinobiTokens.BorderHairline
                                 )
                             ) {
                                 Row(
@@ -300,13 +536,13 @@ fun SettingsScreen(
                                         .fillMaxWidth()
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = "${index + 1}. ${page.title}",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = palette.textPrimary,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = ShinobiTokens.TextPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -316,13 +552,12 @@ fun SettingsScreen(
                                                     if (isEmpty) "Empty"
                                                     else "${page.shortcuts.size} shortcut${if (page.shortcuts.size == 1) "" else "s"}"
                                                 )
-                                                if (isDefault) append(" · Default Home")
+                                                if (isDefault) append(" · Default page")
                                             },
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (isDefault) palette.secondaryAccent else palette.textMuted
+                                            color = if (isDefault) ShinobiTokens.MutedGold else ShinobiTokens.TextMuted
                                         )
                                     }
-
                                     IconButton(
                                         onClick = { onSetDefaultHomePage(index) },
                                         enabled = !isDefault,
@@ -331,7 +566,7 @@ fun SettingsScreen(
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_ui_home),
                                             contentDescription = "Set ${page.title} as default page",
-                                            tint = if (isDefault) palette.secondaryAccent else palette.textSecondary,
+                                            tint = if (isDefault) ShinobiTokens.MutedGold else ShinobiTokens.TextSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -342,8 +577,8 @@ fun SettingsScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_ui_keyboard_arrow_up),
-                                            contentDescription = "Move ${page.title} earlier",
-                                            tint = if (index > 0) palette.textPrimary else palette.textMuted.copy(alpha = 0.4f),
+                                            contentDescription = "Move page up",
+                                            tint = if (index > 0) ShinobiTokens.TextPrimary else ShinobiTokens.TextMuted.copy(alpha = 0.35f),
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -354,8 +589,8 @@ fun SettingsScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_ui_keyboard_arrow_down),
-                                            contentDescription = "Move ${page.title} later",
-                                            tint = if (index < pages.lastIndex) palette.textPrimary else palette.textMuted.copy(alpha = 0.4f),
+                                            contentDescription = "Move page down",
+                                            tint = if (index < pages.lastIndex) ShinobiTokens.TextPrimary else ShinobiTokens.TextMuted.copy(alpha = 0.35f),
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -366,8 +601,8 @@ fun SettingsScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_ui_delete_outline),
-                                            contentDescription = "Delete empty page ${page.title}",
-                                            tint = if (canDelete) palette.primaryAccent else palette.textMuted.copy(alpha = 0.35f),
+                                            contentDescription = "Delete empty page",
+                                            tint = if (canDelete) ShinobiTokens.ChakraOrange else ShinobiTokens.TextMuted.copy(alpha = 0.30f),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -376,461 +611,385 @@ fun SettingsScreen(
                         }
                     }
 
-                    HorizontalDivider(color = palette.borderHairline)
+                    SettingsDivider()
 
-                    SwitchOptionRow(
+                    SwitchRow(
                         title = "Show page indicator",
-                        subtitle = "Display active and default page markers above the dock",
+                        subtitle = "Display active and default page dots above the dock",
                         checked = settings.showPageIndicator,
-                        onCheckedChange = { checked ->
-                            onUpdateSettings { it.copy(showPageIndicator = checked) }
-                        }
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(showPageIndicator = c) } }
                     )
 
-                    Text(
-                        text = "Page grid size",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
+                    SegmentRow(
+                        label = "Page grid size (columns × rows)",
+                        options = listOf(3 to 4, 4 to 4, 4 to 5, 5 to 5).map { pair ->
+                            pair to "${pair.first}×${pair.second}"
+                        },
+                        selected = settings.homeGridColumns to settings.homeGridRows,
+                        onSelect = { (cols, rows) -> onSetHomeGrid(cols, rows) }
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(3 to 4, 4 to 4, 4 to 5, 5 to 5).forEach { (cols, rows) ->
-                            val selected = settings.homeGridColumns == cols && settings.homeGridRows == rows
-                            SegmentChip(
-                                label = "${cols}×${rows}",
-                                selected = selected,
-                                onClick = { onSetHomeGrid(cols, rows) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
+
+                    SegmentRow(
+                        label = "Grid spacing",
+                        options = GridSpacingScale.entries.map { it to it.displayName },
+                        selected = settings.gridSpacingScale,
+                        onSelect = { spacing -> onUpdateSettings { it.copy(gridSpacingScale = spacing) } }
+                    )
+
+                    SettingsDivider()
 
                     Text(
-                        text = "Horizontal page transition",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
+                        text = "Page transitions",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = ShinobiTokens.TextPrimary
                     )
-                    PageTransitionStyle.entries.forEachIndexed { idx, style ->
-                        SelectableOptionRow(
+                    PageTransitionStyle.entries.forEach { style ->
+                        SelectableRow(
                             title = style.displayName,
                             subtitle = style.description,
                             selected = settings.pageTransitionStyle == style,
                             onClick = { onSetPageTransitionStyle(style) }
                         )
-                        if (idx < PageTransitionStyle.entries.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                color = palette.borderHairline
-                            )
-                        }
                     }
-                }
-            }
 
-            // 3. Clock appearance
-            SectionTitle("3 · Clock Appearance")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    ClockStyle.entries.forEachIndexed { index, style ->
-                        SelectableOptionRow(
-                            title = style.displayName,
-                            subtitle = style.description,
-                            selected = settings.clockStyle == style,
-                            onClick = { onUpdateSettings { it.copy(clockStyle = style) } }
-                        )
-                        if (index < ClockStyle.entries.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                color = palette.borderHairline
-                            )
-                        }
-                    }
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 10.dp),
-                        color = palette.borderHairline
-                    )
-                    SwitchOptionRow(
-                        title = "Use 24-hour format",
-                        subtitle = "Display hours as 00–23",
-                        checked = settings.use24HourClock,
-                        onCheckedChange = { checked ->
-                            onUpdateSettings { it.copy(use24HourClock = checked) }
-                        }
+                    Text(
+                        text = "Dock customization: Hold any of the 4 permanent Home cards on the Home screen to assign your preferred app. Dock styling is set in Appearance.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ShinobiTokens.TextMuted
                     )
                 }
             }
 
-            // 4. Widgets
-            SectionTitle("4 · Widgets")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+            // D. WIDGETS
+            item(key = "sec_widgets") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_auto_awesome,
+                    title = "Widgets",
+                    subtitle = "Toggle Home-screen widgets and readouts"
                 ) {
-                    SwitchOptionRow(
-                        title = "Show date",
-                        subtitle = "Top-left day and date readout",
-                        checked = settings.showDateWidget,
-                        onCheckedChange = { c -> onUpdateSettings { it.copy(showDateWidget = c) } }
+                    InfoRow(
+                        title = "Clock widget",
+                        subtitle = "Style: ${settings.clockStyle.displayName} · ${if (settings.use24HourClock) "24-hour" else "12-hour"} format (adjust in Appearance)."
                     )
-                    SwitchOptionRow(
-                        title = "Show weather slot",
-                        subtitle = "Honest offline status until a provider is linked",
-                        checked = settings.showWeatherWidget,
-                        onCheckedChange = { c -> onUpdateSettings { it.copy(showWeatherWidget = c) } }
-                    )
-                    SwitchOptionRow(
-                        title = "Show Chakra Reserve",
-                        subtitle = "Compact Sage Mode widget backed by live Android battery level",
+                    SettingsDivider()
+                    SwitchRow(
+                        title = "Chakra Reserve",
+                        subtitle = "Live Android battery reserve bar and charging pulse",
                         checked = settings.showBatteryWidget,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showBatteryWidget = c) } }
                     )
-                    SwitchOptionRow(
-                        title = "Show music controls",
-                        subtitle = "Play/pause/skip widget using Android media keys",
+                    SwitchRow(
+                        title = "Music controls",
+                        subtitle = "Compact play/pause/skip bar using Android media keys",
                         checked = settings.showMusicWidget,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showMusicWidget = c) } }
                     )
-                    SwitchOptionRow(
-                        title = "Show character greeting",
-                        subtitle = "Time-of-day Sage Mode line under the clock",
+                    SwitchRow(
+                        title = "Date readout",
+                        subtitle = "Show current day and date on the Home screen",
+                        checked = settings.showDateWidget,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(showDateWidget = c) } }
+                    )
+                    SwitchRow(
+                        title = "Character greeting & portrait card",
+                        subtitle = "Time-of-day themed line and companion widget",
                         checked = settings.showGreeting,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showGreeting = c) } }
                     )
-                }
-            }
-
-            // 5. App icons
-            SectionTitle("5 · App Icons")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "Shortcut & drawer icon scale",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        IconSizeScale.entries.forEach { size ->
-                            SegmentChip(
-                                label = size.displayName,
-                                selected = settings.iconSizeScale == size,
-                                onClick = { onUpdateSettings { it.copy(iconSizeScale = size) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = palette.borderHairline)
-                    Text(
-                        text = "Grid spacing",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GridSpacingScale.entries.forEach { spacing ->
-                            SegmentChip(
-                                label = spacing.displayName,
-                                selected = settings.gridSpacingScale == spacing,
-                                onClick = { onUpdateSettings { it.copy(gridSpacingScale = spacing) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = palette.borderHairline)
-                    Text(
-                        text = "Dock appearance",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        DockStyle.entries.forEach { style ->
-                            SegmentChip(
-                                label = style.displayName,
-                                selected = settings.dockStyle == style,
-                                onClick = { onUpdateSettings { it.copy(dockStyle = style) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    Text(
-                        text = "Hold any app in the App Drawer to pin it to the active home page.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.textMuted
+                    SwitchRow(
+                        title = "Weather widget slot",
+                        subtitle = "Reserved preference — no live weather provider is linked yet",
+                        checked = settings.showWeatherWidget,
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(showWeatherWidget = c) } }
                     )
                 }
             }
 
-            // 6. App drawer
-            SectionTitle("6 · App Drawer")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // E. APP DRAWER
+            item(key = "sec_drawer") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_explore,
+                    title = "App Drawer",
+                    subtitle = "Arrangement, categories, search, appearance, and app visibility"
                 ) {
-                    Text(
-                        text = "Grid columns",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
+                    InfoRow(
+                        title = "Search & app categories",
+                        subtitle = "Instant search and All / Apps / Games / Tools filtering are enabled directly inside the App Drawer."
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(3, 4, 5).forEach { cols ->
-                            SegmentChip(
-                                label = "$cols cols",
-                                selected = settings.drawerColumns == cols,
-                                onClick = { onUpdateSettings { it.copy(drawerColumns = cols) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    SwitchOptionRow(
+                    SettingsDivider()
+                    SegmentRow(
+                        label = "Icon arrangement (columns)",
+                        options = listOf(3, 4, 5).map { it to "$it cols" },
+                        selected = settings.drawerColumns,
+                        onSelect = { cols -> onUpdateSettings { it.copy(drawerColumns = cols) } }
+                    )
+                    SegmentRow(
+                        label = "Drawer appearance",
+                        options = DrawerAppearance.entries.map {
+                            it to when (it) {
+                                DrawerAppearance.DARK_GLASS -> "Dark Glass"
+                                DrawerAppearance.TRANSLUCENT_SAGE -> "Sage"
+                                DrawerAppearance.HIGH_CONTRAST -> "Solid"
+                            }
+                        },
+                        selected = settings.drawerAppearance,
+                        onSelect = { ap -> onUpdateSettings { it.copy(drawerAppearance = ap) } }
+                    )
+                    SwitchRow(
                         title = "Show app labels",
-                        subtitle = "Display application names below icons",
+                        subtitle = "Display app names underneath drawer icons",
                         checked = settings.showDrawerLabels,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showDrawerLabels = c) } }
                     )
-                    SwitchOptionRow(
+                    SwitchRow(
                         title = "Include system apps",
-                        subtitle = "Show preinstalled launchable Android apps",
+                        subtitle = "Show preinstalled launchable Android system apps",
                         checked = settings.showSystemAppsInDrawer,
-                        onCheckedChange = { c ->
-                            onUpdateSettings { it.copy(showSystemAppsInDrawer = c) }
-                        }
+                        onCheckedChange = { c -> onUpdateSettings { it.copy(showSystemAppsInDrawer = c) } }
                     )
-                    HorizontalDivider(color = palette.borderHairline)
                     Text(
-                        text = "Drawer appearance",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        DrawerAppearance.entries.forEach { style ->
-                            SegmentChip(
-                                label = style.displayName,
-                                selected = settings.drawerAppearance == style,
-                                onClick = { onUpdateSettings { it.copy(drawerAppearance = style) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 7. Animations
-            SectionTitle("7 · Animations")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "Ambient chakra particles",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.textPrimary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AnimationIntensity.entries.forEach { level ->
-                            SegmentChip(
-                                label = level.displayName,
-                                selected = settings.animationIntensity == level,
-                                onClick = { onUpdateSettings { it.copy(animationIntensity = level) } },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    Text(
-                        text = "Page swipe motion is controlled under Home-Screen Layout (currently ${settings.pageTransitionStyle.displayName}).",
+                        text = "Hold any app in the App Drawer to drag it onto a Home page, pin it, or open Android App Info. Frozen or disabled apps remain visible with a status badge.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textMuted
+                        color = ShinobiTokens.TextMuted
                     )
                 }
             }
 
-            // 8. Performance
-            SectionTitle("8 · Performance")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            // F. ANIMATION & EFFECTS
+            item(key = "sec_animation") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_animation,
+                    title = "Animation & Effects",
+                    subtitle = "Chakra particles, motion intensity, and visual effects"
+                ) {
+                    SegmentRow(
+                        label = "Chakra particle intensity",
+                        options = AnimationIntensity.entries.map { it to it.displayName },
+                        selected = settings.animationIntensity,
+                        onSelect = { level -> onUpdateSettings { it.copy(animationIntensity = level) } }
+                    )
+                    InfoRow(
+                        title = "Rasengan & ambient effects",
+                        subtitle = if (settings.performanceMode == PerformanceMode.BATTERY_SAVER) {
+                            "Ambient particles are paused while Battery Saver is enabled under Performance."
+                        } else {
+                            "Ambient motes and accent motion scale with your ${settings.animationIntensity.displayName.lowercase()} setting."
+                        }
+                    )
+                    InfoRow(
+                        title = "Page swipe transition",
+                        subtitle = "Currently set to ${settings.pageTransitionStyle.displayName} (adjust under Home Screen)."
+                    )
+                }
+            }
+
+            // G. PERFORMANCE
+            item(key = "sec_performance") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_delete_sweep,
+                    title = "Performance",
+                    subtitle = "Battery-conscious mode, animation reduction, and cache control"
                 ) {
                     PerformanceMode.entries.forEach { mode ->
-                        SelectableOptionRow(
+                        SelectableRow(
                             title = mode.displayName,
                             subtitle = if (mode == PerformanceMode.BATTERY_SAVER) {
-                                "Disables particles and lowers glass transparency overhead"
+                                "Disables ambient particles and reduces translucent glass overhead"
                             } else {
-                                "Balanced dark glass surfaces and gentle chakra motes"
+                                "Balanced dark glass rendering and subtle ambient motion"
                             },
                             selected = settings.performanceMode == mode,
                             onClick = { onUpdateSettings { it.copy(performanceMode = mode) } }
                         )
                     }
-                    OutlinedButton(
-                        onClick = onRefreshCaches,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.borderHairline)
-                    ) {
-                        Text("Refresh App Icons & Artwork Cache", color = palette.textPrimary)
-                    }
-                }
-            }
-
-            // 9. Default launcher
-            SectionTitle("9 · Default Launcher")
-            GlassSurface(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Shinobi Launcher · v1.0.0",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = palette.textPrimary
-                            )
-                            Text(
-                                text = if (uiState.isDefaultHome) {
-                                    "Active as your default Android Home app."
-                                } else {
-                                    "Not yet set as default Home launcher."
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (uiState.isDefaultHome) palette.secondaryAccent else palette.textSecondary
-                            )
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (uiState.isDefaultHome) {
-                                palette.secondaryAccent.copy(alpha = 0.2f)
-                            } else {
-                                palette.backgroundDeep
-                            },
-                            border = BorderStroke(1.dp, palette.borderHairline)
+                    InfoRow(
+                        title = "Animation reduction",
+                        subtitle = if (settings.animationIntensity == AnimationIntensity.OFF ||
+                            settings.performanceMode == PerformanceMode.BATTERY_SAVER
                         ) {
-                            Text(
-                                text = if (uiState.isDefaultHome) "Active" else "Optional",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (uiState.isDefaultHome) palette.secondaryAccent else palette.textMuted,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
+                            "Reduced motion active."
+                        } else {
+                            "Set Chakra particles to Off or enable Battery Saver to minimize animations."
                         }
-                    }
-
-                    if (!uiState.isDefaultHome) {
-                        Button(
-                            onClick = onRequestDefaultHome,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.primaryAccent,
-                                contentColor = palette.textPrimary
-                            )
-                        ) {
-                            Text("Set as Default Home Launcher")
-                        }
-                    }
-
-                    Text(
-                        text = "Active edition: ${pack.editionTitle}. All preferences persist automatically in DataStore.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.textMuted
+                    )
+                    SettingsDivider()
+                    ActionRow(
+                        iconRes = R.drawable.ic_ui_delete_sweep,
+                        title = "Clear icon & artwork cache",
+                        subtitle = "Refresh cached app icons and theme artwork thumbnails",
+                        onClick = { showClearCacheDialog = true }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            // H. ABOUT SHINOBI LAUNCHER
+            item(key = "sec_about") {
+                SettingsSectionBlock(
+                    iconRes = R.drawable.ic_ui_info,
+                    title = "About Shinobi Launcher",
+                    subtitle = "Version, build details, developer info, and notices"
+                ) {
+                    ShinobiFullLogo(emblemSize = 40.dp, horizontal = true, showTagline = true)
+                    SettingsDivider()
+                    InfoRow(title = "Application", subtitle = "Shinobi Launcher")
+                    InfoRow(title = "Version", subtitle = "1.0.0")
+                    InfoRow(title = "Build information", subtitle = "Version code 1 · Native Kotlin & Jetpack Compose · Android 8.0+ (API 26–35)")
+                    InfoRow(title = "Developer", subtitle = "Shinobi Launcher")
+                    SettingsDivider()
+                    ActionRow(
+                        iconRes = R.drawable.ic_ui_info,
+                        title = "Privacy policy",
+                        subtitle = "Not configured yet — tap for current local-data summary",
+                        onClick = { showPrivacyDialog = true }
+                    )
+                    ActionRow(
+                        iconRes = R.drawable.ic_ui_info,
+                        title = "Open-source notices",
+                        subtitle = "View core libraries used in this build",
+                        onClick = { showLicensesDialog = true }
+                    )
+                }
+            }
         }
     }
-}
 
-@Composable
-private fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-        color = LocalShinobiThemePack.current.palette.secondaryAccent
-    )
-}
-
-@Composable
-private fun SegmentChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalShinobiThemePack.current.palette
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(11.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(11.dp),
-        color = if (selected) palette.primaryAccent else palette.backgroundDeep,
-        border = BorderStroke(
-            1.dp,
-            if (selected) palette.secondaryAccent.copy(alpha = 0.7f) else palette.borderHairline
+    if (showClearCacheDialog) {
+        ShinobiConfirmDialog(
+            title = "Clear icon & artwork cache?",
+            message = "Cached app icons and theme thumbnails will reload cleanly the next time you open Home or the App Drawer.",
+            confirmLabel = "Clear",
+            onConfirm = {
+                onRefreshCaches()
+                showClearCacheDialog = false
+            },
+            onDismiss = { showClearCacheDialog = false }
         )
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-            ),
-            color = palette.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp)
+    }
+
+    if (showPrivacyDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyDialog = false },
+            containerColor = ShinobiTokens.SurfaceElevated,
+            titleContentColor = ShinobiTokens.TextPrimary,
+            textContentColor = ShinobiTokens.TextSecondary,
+            title = { Text("Privacy Policy", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Text(
+                    text = "A hosted privacy policy link has not been configured yet.\n\nIn V1, Shinobi Launcher stores your preferences locally on your device using Jetpack DataStore and discovers installed apps solely via standard Android launcher queries without QUERY_ALL_PACKAGES or account tracking.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyDialog = false }) {
+                    Text("Close", color = ShinobiTokens.ChakraOrange)
+                }
+            }
+        )
+    }
+
+    if (showLicensesDialog) {
+        AlertDialog(
+            onDismissRequest = { showLicensesDialog = false },
+            containerColor = ShinobiTokens.SurfaceElevated,
+            titleContentColor = ShinobiTokens.TextPrimary,
+            textContentColor = ShinobiTokens.TextSecondary,
+            title = { Text("Open-Source Notices", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Text(
+                    text = "Shinobi Launcher is built with:\n• Kotlin & Kotlin Coroutines (Apache 2.0)\n• Jetpack Compose & Material 3 (Apache 2.0)\n• AndroidX Core, Lifecycle, Navigation & DataStore (Apache 2.0)",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showLicensesDialog = false }) {
+                    Text("Close", color = ShinobiTokens.ChakraOrange)
+                }
+            }
         )
     }
 }
 
 @Composable
-private fun SwitchOptionRow(
+private fun SettingsSectionBlock(
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    content: @Composable () -> Unit
 ) {
-    val palette = LocalShinobiThemePack.current.palette
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.textMuted)
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = palette.textPrimary,
-                checkedTrackColor = palette.primaryAccent,
-                uncheckedThumbColor = palette.textSecondary,
-                uncheckedTrackColor = palette.backgroundDeep
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 2.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                tint = ShinobiTokens.MutedGold,
+                modifier = Modifier.size(16.dp)
             )
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = ShinobiTokens.TextPrimary
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.TextMuted
+                )
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
+            color = ShinobiTokens.SurfaceCard,
+            border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsDivider() {
+    HorizontalDivider(color = ShinobiTokens.BorderHairline)
+}
+
+@Composable
+private fun InfoRow(
+    title: String,
+    subtitle: String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = ShinobiTokens.TextPrimary
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = ShinobiTokens.TextMuted
         )
     }
 }
 
 @Composable
-private fun SelectableOptionRow(
+private fun ActionRow(
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
-    selected: Boolean,
     onClick: () -> Unit
 ) {
-    val palette = LocalShinobiThemePack.current.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -838,26 +997,175 @@ private fun SelectableOptionRow(
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = null,
+            tint = ShinobiTokens.TextSecondary,
+            modifier = Modifier.size(19.dp)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                color = ShinobiTokens.TextPrimary
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = ShinobiTokens.TextMuted
+            )
+        }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_ui_chevron_right),
+            contentDescription = null,
+            tint = ShinobiTokens.TextMuted,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = palette.textPrimary)
-            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.textMuted)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                color = ShinobiTokens.TextPrimary
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = ShinobiTokens.TextMuted
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = ShinobiTokens.TextPrimary,
+                checkedTrackColor = ShinobiTokens.ChakraOrange,
+                uncheckedThumbColor = ShinobiTokens.TextSecondary,
+                uncheckedTrackColor = ShinobiTokens.BgCharcoal
+            )
+        )
+    }
+}
+
+@Composable
+private fun SelectableRow(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                color = ShinobiTokens.TextPrimary
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = ShinobiTokens.TextMuted
+            )
         }
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
                 .background(
-                    if (selected) palette.secondaryAccent.copy(alpha = 0.16f)
-                    else palette.backgroundDeep.copy(alpha = 0.5f)
+                    if (selected) ShinobiTokens.MutedGold.copy(alpha = 0.16f)
+                    else ShinobiTokens.BgCharcoal
                 )
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
             Text(
                 text = if (selected) "Selected" else "Choose",
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = if (selected) palette.secondaryAccent else palette.textMuted
+                color = if (selected) ShinobiTokens.MutedGold else ShinobiTokens.TextMuted
             )
+        }
+    }
+}
+
+@Composable
+private fun <T> SegmentRow(
+    label: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            color = ShinobiTokens.TextSecondary
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(ShinobiTokens.BgCharcoal)
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            options.forEach { (value, title) ->
+                val isActive = value == selected
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onSelect(value) },
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isActive) ShinobiTokens.ChakraOrange else Color.Transparent
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        color = if (isActive) ShinobiTokens.TextPrimary else ShinobiTokens.TextSecondary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                    )
+                }
+            }
         }
     }
 }

@@ -27,7 +27,8 @@ data class AppEntry(
     val icon: ImageBitmap?,
     val isSystemApp: Boolean = false,
     val category: AppCategory = AppCategory.APPS,
-    val iconIsIsolatedGlyph: Boolean = false
+    val iconIsIsolatedGlyph: Boolean = false,
+    val isFrozen: Boolean = false
 ) {
     val uniqueKey: String get() = "$packageName/$activityName"
 }

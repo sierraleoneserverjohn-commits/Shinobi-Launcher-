@@ -60,7 +60,7 @@ import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.theme.ShinobiThemePack
 
 /**
- * The 5 official persistent bottom navigation destinations.
+ * The 4 official persistent bottom navigation destinations.
  */
 enum class MainTab(
     val route: String,
@@ -70,7 +70,6 @@ enum class MainTab(
 ) {
     DISCOVER("hub_discover", "Discover", R.drawable.ic_ui_explore_filled, R.drawable.ic_ui_explore),
     THEMES("hub_themes", "Themes", R.drawable.ic_ui_palette_filled, R.drawable.ic_ui_palette),
-    DOWNLOADS("hub_downloads", "Downloads", R.drawable.ic_ui_download_filled, R.drawable.ic_ui_download),
     SAVED("hub_saved", "Saved", R.drawable.ic_ui_bookmark_filled, R.drawable.ic_ui_bookmark_border),
     SETTINGS("hub_settings", "Settings", R.drawable.ic_ui_settings_filled, R.drawable.ic_ui_settings)
 }
@@ -412,6 +411,13 @@ fun ShinobiPosterCard(
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
+                Text(
+                    text = pack.collectionName.uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = ShinobiTokens.TextSecondary.copy(alpha = 0.82f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     text = pack.characterName,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

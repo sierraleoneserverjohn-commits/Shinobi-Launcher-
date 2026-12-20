@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.MainTab
 import com.shinobi.launcher.ui.designsystem.ShinobiBottomBar
@@ -27,23 +28,31 @@ import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.state.LauncherUiState
 
 /**
- * Persistent 5-destination hub shell hosting:
- * Discover · Themes · Downloads · Saved · Settings
+ * Persistent 4-destination hub shell hosting:
+ * Discover · Themes · Saved · Settings
  */
 @Composable
 fun MainHubScaffold(
     uiState: LauncherUiState,
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
+    onPreviewTheme: (ShinobiThemePack) -> Unit,
     onToggleSave: (String) -> Unit,
     onOpenHomeLauncher: () -> Unit,
     onRequestDefaultHome: () -> Unit,
+    onOpenHomeSettings: () -> Unit,
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
-    onOpenLauncherSettings: () -> Unit = {},
+    onAddHomePage: () -> Unit,
+    onRemoveHomePage: (Int) -> Unit,
+    onSetDefaultHomePage: (Int) -> Unit,
+    onMoveHomePage: (Int, Int) -> Unit,
+    onSetHomeGrid: (Int, Int) -> Unit,
+    onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onClearCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
     var activeTab by rememberSaveable { mutableStateOf(MainTab.DISCOVER) }
     var focusThemesSearch by rememberSaveable { mutableStateOf(false) }
+    var initialCollectionId by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.lastFeedbackMessage) {
@@ -80,26 +89,29 @@ fun MainHubScaffold(
                     MainTab.DISCOVER -> DiscoverScreen(
                         uiState = uiState,
                         onExploreThemes = { activeTab = MainTab.THEMES },
+                        onOpenCollection = { collectionId ->
+                            initialCollectionId = collectionId
+                            activeTab = MainTab.THEMES
+                        },
                         onOpenSearch = {
                             focusThemesSearch = true
                             activeTab = MainTab.THEMES
                         },
                         onOpenThemeDetail = onOpenThemeDetail,
-                        onToggleSave = onToggleSave,
-                        onOpenHomeLauncher = onOpenHomeLauncher
+                        onPreviewTheme = onPreviewTheme,
+                        onCustomizeActiveTheme = { activeTab = MainTab.SETTINGS },
+                        onToggleSave = onToggleSave
                     )
 
                     MainTab.THEMES -> ThemesScreen(
                         uiState = uiState,
                         autoFocusSearch = focusThemesSearch,
                         onSearchFocusedConsumed = { focusThemesSearch = false },
+                        initialCollectionId = initialCollectionId,
+                        onCollectionFilterConsumed = { initialCollectionId = null },
                         onOpenThemeDetail = onOpenThemeDetail,
+                        onPreviewTheme = onPreviewTheme,
                         onToggleSave = onToggleSave
-                    )
-
-                    MainTab.DOWNLOADS -> DownloadsScreen(
-                        uiState = uiState,
-                        onOpenInstalledTheme = { onOpenThemeDetail(uiState.activeTheme) }
                     )
 
                     MainTab.SAVED -> SavedScreen(
@@ -112,9 +124,16 @@ fun MainHubScaffold(
                     MainTab.SETTINGS -> SettingsHubScreen(
                         uiState = uiState,
                         onUpdateSettings = onUpdateSettings,
+                        onAddHomePage = onAddHomePage,
+                        onRemoveHomePage = onRemoveHomePage,
+                        onSetDefaultHomePage = onSetDefaultHomePage,
+                        onMoveHomePage = onMoveHomePage,
+                        onSetHomeGrid = onSetHomeGrid,
+                        onSetPageTransitionStyle = onSetPageTransitionStyle,
                         onRequestDefaultHome = onRequestDefaultHome,
+                        onOpenHomeSettings = onOpenHomeSettings,
                         onOpenHomeLauncher = onOpenHomeLauncher,
-                        onOpenLauncherSettings = onOpenLauncherSettings,
+                        onOpenThemes = { activeTab = MainTab.THEMES },
                         onClearCaches = onClearCaches
                     )
                 }

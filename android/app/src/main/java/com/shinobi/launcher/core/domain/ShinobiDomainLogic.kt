@@ -70,23 +70,28 @@ object ShinobiDomainLogic {
         rawQuery: String,
         category: ThemeFilterCategory,
         savedThemeIds: Set<String>,
-        installedThemeIds: Set<String>
+        installedThemeIds: Set<String>,
+        collectionId: String? = null
     ): List<ShinobiThemePack> {
         val query = rawQuery.trim().lowercase()
         return packs.filter { pack ->
+            val collectionMatch = collectionId.isNullOrBlank() ||
+                pack.collectionId.equals(collectionId, ignoreCase = true)
             val categoryMatch = when (category) {
                 ThemeFilterCategory.ALL -> true
-                ThemeFilterCategory.NARUTO -> pack.characterName.equals("Naruto", ignoreCase = true)
+                ThemeFilterCategory.NARUTO -> pack.collectionId.equals("naruto", ignoreCase = true) ||
+                    pack.characterName.equals("Naruto", ignoreCase = true)
                 ThemeFilterCategory.INSTALLED -> installedThemeIds.contains(pack.themeId)
                 ThemeFilterCategory.SAVED -> savedThemeIds.contains(pack.themeId)
             }
             val queryMatch = query.isEmpty() ||
+                pack.collectionName.lowercase().contains(query) ||
                 pack.characterName.lowercase().contains(query) ||
                 pack.transformationName.lowercase().contains(query) ||
                 pack.editionTitle.lowercase().contains(query) ||
                 pack.description.lowercase().contains(query) ||
                 pack.themeId.lowercase().contains(query)
-            categoryMatch && queryMatch
+            collectionMatch && categoryMatch && queryMatch
         }
     }
 

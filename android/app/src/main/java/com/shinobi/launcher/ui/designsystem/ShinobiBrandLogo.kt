@@ -83,7 +83,7 @@ fun ShinobiFullLogo(
                 )
                 if (showTagline) {
                     Text(
-                        text = "Awaken Your Shinobi World.",
+                        text = "Your Home. Your Shinobi World.",
                         style = MaterialTheme.typography.labelSmall,
                         color = ShinobiTokens.MutedGold
                     )
@@ -109,7 +109,7 @@ fun ShinobiFullLogo(
             if (showTagline) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Awaken Your Shinobi World.",
+                    text = "Your Home. Your Shinobi World.",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         letterSpacing = 0.4.sp
                     ),

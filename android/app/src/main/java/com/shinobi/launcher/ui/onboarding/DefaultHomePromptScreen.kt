@@ -76,7 +76,7 @@ fun DefaultHomePromptScreen(
                         "or swiping up from the bottom will now return here."
                 } else {
                     "Allow Android to set Shinobi Launcher as your default Home app so pressing Home " +
-                        "opens your Naruto Sage Mode workspace."
+                        "opens your Shinobi Launcher workspace."
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.textSecondary,

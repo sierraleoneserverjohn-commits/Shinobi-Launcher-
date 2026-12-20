@@ -9,20 +9,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import com.shinobi.launcher.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,64 +37,64 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.shinobi.launcher.R
 import com.shinobi.launcher.theme.ShinobiThemePack
+import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
 import com.shinobi.launcher.ui.designsystem.ShinobiEmptyState
-import com.shinobi.launcher.ui.designsystem.ShinobiPosterCard
+import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
+import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
-import com.shinobi.launcher.ui.designsystem.ShinobiUpcomingCrestCard
 import com.shinobi.launcher.ui.state.LauncherUiState
 
-private enum class ThemeCategoryFilter(val label: String) {
-    ALL("All"),
-    NARUTO("Naruto"),
-    UCHIHA("Uchiha"),
-    LEGACY("Legacy"),
-    INSTALLED("Installed"),
-    SAVED("Saved")
-}
+private const val FILTER_ALL = "all"
+private const val FILTER_ACTIVE = "active"
+private const val FILTER_SAVED = "saved"
 
-private data class RoadmapGridItem(
+private data class ThemeFilterChip(
     val id: String,
-    val character: String,
-    val transformation: String,
-    val category: ThemeCategoryFilter,
-    val accent: Color,
-    val surfaceTop: Color
-)
-
-private val ROADMAP_GRID_ITEMS = listOf(
-    RoadmapGridItem("naruto_six_paths", "Naruto Uzumaki", "Six Paths Sage Mode", ThemeCategoryFilter.NARUTO, Color(0xFFE5A93C), Color(0xFF281F10)),
-    RoadmapGridItem("naruto_kurama", "Naruto Uzumaki", "Nine-Tails / Kurama Mode", ThemeCategoryFilter.NARUTO, Color(0xFFE04D1F), Color(0xFF2C130C)),
-    RoadmapGridItem("naruto_hokage", "Naruto Uzumaki", "Hokage", ThemeCategoryFilter.NARUTO, Color(0xFFD97736), Color(0xFF24160E)),
-    RoadmapGridItem("sasuke_sharingan", "Sasuke Uchiha", "Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFC43737), Color(0xFF250E12)),
-    RoadmapGridItem("sasuke_ems", "Sasuke Uchiha", "Eternal Mangekyo Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFB8344B), Color(0xFF240E15)),
-    RoadmapGridItem("sasuke_rinnegan", "Sasuke Uchiha", "Rinnegan", ThemeCategoryFilter.UCHIHA, Color(0xFF8370B3), Color(0xFF1A1527)),
-    RoadmapGridItem("madara_ten_tails", "Madara Uchiha", "Ten-Tails", ThemeCategoryFilter.UCHIHA, Color(0xFF9E3232), Color(0xFF1F0D0F)),
-    RoadmapGridItem("itachi_akatsuki", "Itachi Uchiha", "Akatsuki", ThemeCategoryFilter.UCHIHA, Color(0xFFB83434), Color(0xFF210C0F)),
-    RoadmapGridItem("minato_yellow_flash", "Minato Namikaze", "Yellow Flash", ThemeCategoryFilter.LEGACY, Color(0xFFE5C05C), Color(0xFF241E0F)),
-    RoadmapGridItem("kakashi_hatake", "Kakashi Hatake", "Copy Ninja", ThemeCategoryFilter.LEGACY, Color(0xFF6B8CA6), Color(0xFF111A24))
+    val label: String
 )
 
 /**
- * Screen 2: Themes — Responsive two-column artwork gallery with search
- * and horizontally scrolling category chips.
+ * Screen 2: Themes — Multi-anime theme collection browser.
+ *
+ * Shows only real bundled theme editions with live Preview, Details, Save, and Active
+ * status, grouped by anime collection from [ThemePackRegistry]. Never displays fake
+ * downloadable or selectable placeholder transformation cards.
  */
 @Composable
 fun ThemesScreen(
     uiState: LauncherUiState,
     autoFocusSearch: Boolean = false,
     onSearchFocusedConsumed: () -> Unit = {},
+    initialCollectionId: String? = null,
+    onCollectionFilterConsumed: () -> Unit = {},
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
+    onPreviewTheme: (ShinobiThemePack) -> Unit,
     onToggleSave: (String) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(ThemeCategoryFilter.ALL) }
+    var selectedFilterId by remember { mutableStateOf(FILTER_ALL) }
     val searchFocusRequester = remember { FocusRequester() }
+
+    val filterChips = remember {
+        buildList {
+            add(ThemeFilterChip(FILTER_ALL, "All"))
+            ThemePackRegistry.availableCollections.forEach { collection ->
+                add(ThemeFilterChip("collection:${collection.id}", collection.name))
+            }
+            add(ThemeFilterChip(FILTER_ACTIVE, "Active"))
+            add(ThemeFilterChip(FILTER_SAVED, "Saved"))
+        }
+    }
 
     LaunchedEffect(autoFocusSearch) {
         if (autoFocusSearch) {
@@ -104,36 +103,47 @@ fun ThemesScreen(
         }
     }
 
-    val filteredPacks = remember(uiState.availableThemes, uiState.settings.savedThemeIds, searchQuery, selectedCategory) {
-        val q = searchQuery.trim().lowercase()
-        uiState.availableThemes.filter { pack ->
-            val categoryMatch = when (selectedCategory) {
-                ThemeCategoryFilter.ALL -> true
-                ThemeCategoryFilter.NARUTO -> pack.characterName.equals("Naruto", ignoreCase = true)
-                ThemeCategoryFilter.UCHIHA, ThemeCategoryFilter.LEGACY -> false
-                ThemeCategoryFilter.INSTALLED -> true
-                ThemeCategoryFilter.SAVED -> uiState.settings.savedThemeIds.contains(pack.themeId)
-            }
-            val queryMatch = q.isEmpty() ||
-                pack.characterName.lowercase().contains(q) ||
-                pack.transformationName.lowercase().contains(q)
-            categoryMatch && queryMatch
+    LaunchedEffect(initialCollectionId) {
+        if (!initialCollectionId.isNullOrBlank()) {
+            selectedFilterId = "collection:$initialCollectionId"
+            onCollectionFilterConsumed()
         }
     }
 
-    val filteredRoadmap = remember(searchQuery, selectedCategory) {
-        if (selectedCategory == ThemeCategoryFilter.INSTALLED || selectedCategory == ThemeCategoryFilter.SAVED) {
-            emptyList()
-        } else {
-            val q = searchQuery.trim().lowercase()
-            ROADMAP_GRID_ITEMS.filter { item ->
-                val catMatch = selectedCategory == ThemeCategoryFilter.ALL || item.category == selectedCategory
-                val queryMatch = q.isEmpty() ||
-                    item.character.lowercase().contains(q) ||
-                    item.transformation.lowercase().contains(q)
-                catMatch && queryMatch
+    val filteredPacks = remember(
+        uiState.availableThemes,
+        uiState.activeTheme.themeId,
+        uiState.settings.savedThemeIds,
+        searchQuery,
+        selectedFilterId
+    ) {
+        val q = searchQuery.trim().lowercase()
+        uiState.availableThemes.filter { pack ->
+            val filterMatch = when {
+                selectedFilterId == FILTER_ALL -> true
+                selectedFilterId == FILTER_ACTIVE -> pack.themeId == uiState.activeTheme.themeId
+                selectedFilterId == FILTER_SAVED -> uiState.settings.savedThemeIds.contains(pack.themeId)
+                selectedFilterId.startsWith("collection:") -> {
+                    val colId = selectedFilterId.removePrefix("collection:")
+                    pack.collectionId.equals(colId, ignoreCase = true)
+                }
+                else -> true
             }
+            val queryMatch = q.isEmpty() ||
+                pack.collectionName.lowercase().contains(q) ||
+                pack.characterName.lowercase().contains(q) ||
+                pack.transformationName.lowercase().contains(q) ||
+                pack.editionTitle.lowercase().contains(q)
+            filterMatch && queryMatch
         }
+    }
+
+    val groupedByCollection = remember(filteredPacks) {
+        filteredPacks.groupBy { it.collectionId to it.collectionName }
+    }
+
+    val upcomingCollections = remember {
+        ThemePackRegistry.collections.filterNot { it.isAvailable }
     }
 
     Column(
@@ -142,19 +152,28 @@ fun ThemesScreen(
             .background(ShinobiTokens.BgObsidian)
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
-        // Compact header + search + horizontal category chips
+        // Header + search + anime collection filter chips
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 14.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Themes",
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = ShinobiTokens.TextPrimary,
-                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
-            )
+            Column(
+                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "Themes",
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    color = ShinobiTokens.TextPrimary
+                )
+                Text(
+                    text = "Anime collections & launcher editions",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.TextMuted
+                )
+            }
 
             Surface(
                 modifier = Modifier
@@ -180,7 +199,7 @@ fun ThemesScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Search characters...",
+                                text = "Search anime collections or themes...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = ShinobiTokens.TextMuted
                             )
@@ -213,12 +232,12 @@ fun ThemesScreen(
                 contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(ThemeCategoryFilter.entries) { cat ->
-                    val selected = cat == selectedCategory
+                items(filterChips, key = { it.id }) { chip ->
+                    val selected = chip.id == selectedFilterId
                     Surface(
                         modifier = Modifier
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { selectedCategory = cat },
+                            .clickable { selectedFilterId = chip.id },
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) ShinobiTokens.ChakraOrange else ShinobiTokens.SurfaceCard,
                         border = BorderStroke(
@@ -227,7 +246,7 @@ fun ThemesScreen(
                         )
                     ) {
                         Text(
-                            text = cat.label,
+                            text = chip.label,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selected) ShinobiTokens.TextPrimary else ShinobiTokens.TextSecondary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
@@ -237,45 +256,240 @@ fun ThemesScreen(
             }
         }
 
-        if (filteredPacks.isEmpty() && filteredRoadmap.isEmpty()) {
+        if (filteredPacks.isEmpty()) {
             ShinobiEmptyState(
                 title = "No matching themes",
-                message = "Clear your search or choose another category.",
+                message = "Clear your search or switch back to all anime collections.",
                 actionLabel = "Reset filters",
                 onActionClick = {
                     searchQuery = ""
-                    selectedCategory = ThemeCategoryFilter.ALL
+                    selectedFilterId = FILTER_ALL
                 }
             )
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+            LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = ShinobiTokens.ScreenHorizontalPadding,
                     end = ShinobiTokens.ScreenHorizontalPadding,
-                    top = 6.dp,
-                    bottom = 24.dp
+                    top = 8.dp,
+                    bottom = 28.dp
                 ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                items(filteredPacks, key = { it.themeId }) { pack ->
-                    ShinobiPosterCard(
-                        pack = pack,
-                        isActive = pack.themeId == uiState.activeTheme.themeId,
-                        isSaved = uiState.settings.savedThemeIds.contains(pack.themeId),
-                        onOpenDetails = { onOpenThemeDetail(pack) },
-                        onToggleSave = { onToggleSave(pack.themeId) }
-                    )
+                groupedByCollection.forEach { (key, packs) ->
+                    val (_, collectionName) = key
+                    item(key = "header_${key.first}") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "$collectionName Collection",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.TextPrimary
+                            )
+                            Text(
+                                text = "${packs.size} ${if (packs.size == 1) "edition" else "editions"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ShinobiTokens.MutedGold
+                            )
+                        }
+                    }
+
+                    items(packs, key = { it.themeId }) { pack ->
+                        CollectionThemeCard(
+                            pack = pack,
+                            isActive = pack.themeId == uiState.activeTheme.themeId,
+                            isSaved = uiState.settings.savedThemeIds.contains(pack.themeId),
+                            onOpenDetails = { onOpenThemeDetail(pack) },
+                            onPreview = { onPreviewTheme(pack) },
+                            onToggleSave = { onToggleSave(pack.themeId) }
+                        )
+                    }
                 }
 
-                items(filteredRoadmap, key = { it.id }) { item ->
-                    ShinobiUpcomingCrestCard(
-                        characterName = item.character,
-                        transformationName = item.transformation,
-                        accentColor = item.accent,
-                        surfaceTop = item.surfaceTop
+                // Single honest non-clickable roadmap footer when browsing All
+                if (selectedFilterId == FILTER_ALL && searchQuery.isBlank() && upcomingCollections.isNotEmpty()) {
+                    item(key = "upcoming_footer") {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
+                            color = ShinobiTokens.BgCharcoal,
+                            border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "More Anime Collections Coming Soon",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = ShinobiTokens.TextPrimary
+                                )
+                                Text(
+                                    text = "Shinobi Launcher is built to expand with new anime franchises and editions. Only released themes are listed above.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ShinobiTokens.TextMuted
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollectionThemeCard(
+    pack: ShinobiThemePack,
+    isActive: Boolean,
+    isSaved: Boolean,
+    onOpenDetails: () -> Unit,
+    onPreview: () -> Unit,
+    onToggleSave: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(ShinobiTokens.RadiusCard))
+            .clickable(onClick = onOpenDetails),
+        shape = RoundedCornerShape(ShinobiTokens.RadiusCard),
+        color = ShinobiTokens.SurfaceCard,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isActive) ShinobiTokens.MutedGold.copy(alpha = 0.55f) else ShinobiTokens.BorderHairline
+        )
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.42f)
+            ) {
+                ShinobiArtworkContainer(
+                    assetPath = pack.assets.themePreviewHeroAssetPath,
+                    slotLabel = pack.characterName,
+                    dimensionsHint = pack.transformationName,
+                    contentDescription = pack.editionTitle,
+                    accentColor = pack.palette.primaryAccent,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to ShinobiTokens.BgObsidian.copy(alpha = 0.32f),
+                                0.45f to Color.Transparent,
+                                1f to ShinobiTokens.BgObsidian.copy(alpha = 0.94f)
+                            )
+                        )
+                )
+
+                // Top status + bookmark toggle
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(ShinobiTokens.BgObsidian.copy(alpha = 0.62f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        if (isActive) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_ui_check_circle),
+                                contentDescription = null,
+                                tint = ShinobiTokens.StatusSuccess,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                        Text(
+                            text = if (isActive) "Active edition" else "Built-in · Ready",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = if (isActive) ShinobiTokens.StatusSuccess else ShinobiTokens.TextPrimary
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(ShinobiTokens.BgObsidian.copy(alpha = 0.58f))
+                            .clickable(onClick = onToggleSave),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(
+                                id = if (isSaved) R.drawable.ic_ui_bookmark_filled else R.drawable.ic_ui_bookmark_border
+                            ),
+                            contentDescription = if (isSaved) "Remove from Saved" else "Save theme",
+                            tint = if (isSaved) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                // Bottom title overlay
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = pack.collectionName.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = ShinobiTokens.MutedGold
+                    )
+                    Text(
+                        text = "${pack.characterName} — ${pack.transformationName}",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = ShinobiTokens.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = pack.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ShinobiTokens.TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ShinobiSecondaryButton(
+                        label = "Preview",
+                        onClick = onPreview,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ShinobiPrimaryButton(
+                        label = if (isActive) "View Edition" else "Details",
+                        onClick = onOpenDetails,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }

@@ -13,6 +13,8 @@ import com.shinobi.launcher.core.model.HomeShortcutType
  */
 interface ShinobiThemePack {
     val themeId: String
+    val collectionId: String get() = "general"
+    val collectionName: String get() = "Shinobi Originals"
     val characterName: String
     val transformationName: String
     val editionTitle: String

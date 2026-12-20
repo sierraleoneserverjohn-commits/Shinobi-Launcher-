@@ -169,4 +169,71 @@ class HomeLayoutLogicTest {
         assertEquals(HomeLayoutLogic.MIN_GRID, HomeLayoutLogic.clampGridRows(-2))
         assertEquals(HomeLayoutLogic.MAX_GRID, HomeLayoutLogic.clampGridRows(99))
     }
+
+    @Test
+    fun reorderShortcutOnPageAndCrossPageInsertWorkDeterministically() {
+        val pages = listOf(
+            HomePageData("p0", "Sage Home", emptyList()),
+            HomePageData("p1", "Apps", listOf(whatsapp, spotify, camera)),
+            HomePageData("p2", "Games", emptyList())
+        )
+        val reordered = HomeLayoutLogic.reorderShortcutOnPage(pages, 0, pageIndex = 1, fromIndex = 2, toIndex = 0)
+        assertTrue(reordered.changed)
+        assertEquals(listOf(camera, whatsapp, spotify), reordered.pages[1].shortcuts)
+
+        val moved = HomeLayoutLogic.moveShortcutToPageAt(
+            pages = reordered.pages,
+            defaultPageIndex = 0,
+            fromPageIndex = 1,
+            shortcutKey = spotify.uniqueKey,
+            toPageIndex = 2,
+            targetIndex = 0
+        )
+        assertTrue(moved.changed)
+        assertEquals(listOf(camera, whatsapp), moved.pages[1].shortcuts)
+        assertEquals(listOf(spotify), moved.pages[2].shortcuts)
+
+        val extra = HomePageShortcut("com.google.android.youtube", ".Home", "YouTube")
+        val inserted = HomeLayoutLogic.placeShortcutAt(
+            pages = moved.pages,
+            defaultPageIndex = 0,
+            pageIndex = 1,
+            shortcut = extra,
+            targetIndex = 1
+        )
+        assertTrue(inserted.changed)
+        assertEquals(listOf(camera, extra, whatsapp), inserted.pages[1].shortcuts)
+    }
+
+    @Test
+    fun permanentCardSlotsPersistCustomAppAssignmentsAndResetSafely() {
+        val defaults = HomeLayoutLogic.defaultCardSlots()
+        assertEquals(4, defaults.size)
+        assertTrue(defaults.none { it.isCustomAssigned })
+
+        val assigned = HomeLayoutLogic.assignCardSlot(
+            slots = defaults,
+            slotId = com.shinobi.launcher.core.model.HomeCardSlotId.RASENGAN,
+            packageName = "com.whatsapp",
+            activityName = ".HomeActivity",
+            label = "WhatsApp"
+        )
+        val rasenganSlot = assigned.first { it.slotId == com.shinobi.launcher.core.model.HomeCardSlotId.RASENGAN }
+        assertTrue(rasenganSlot.isCustomAssigned)
+        assertEquals("WhatsApp", rasenganSlot.displayTitle)
+        assertEquals("com.whatsapp", rasenganSlot.assignedPackageName)
+
+        val encoded = HomeLayoutLogic.encodeCardSlots(assigned)
+        val decoded = HomeLayoutLogic.decodeCardSlots(encoded)
+        assertEquals(assigned, decoded)
+
+        val reset = HomeLayoutLogic.resetCardSlot(decoded, com.shinobi.launcher.core.model.HomeCardSlotId.RASENGAN)
+        val resetSlot = reset.first { it.slotId == com.shinobi.launcher.core.model.HomeCardSlotId.RASENGAN }
+        assertFalse(resetSlot.isCustomAssigned)
+        assertEquals("Rasengan", resetSlot.displayTitle)
+
+        // Corrupt / empty strings recover cleanly to defaults
+        assertEquals(defaults, HomeLayoutLogic.decodeCardSlots(null))
+        assertEquals(defaults, HomeLayoutLogic.decodeCardSlots("invalid_header"))
+    }
 }

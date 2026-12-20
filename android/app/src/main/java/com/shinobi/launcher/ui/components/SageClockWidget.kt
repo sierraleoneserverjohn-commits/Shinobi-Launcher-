@@ -140,8 +140,8 @@ fun SageClockWidget(
                 Text(
                     text = hourText,
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 64.sp,
-                        lineHeight = 60.sp,
+                        fontSize = 56.sp,
+                        lineHeight = 52.sp,
                         fontFeatureSettings = "tnum",
                         letterSpacing = pack.clockSpec.letterSpacingSp.sp
                     ),
@@ -150,8 +150,8 @@ fun SageClockWidget(
                 Text(
                     text = minuteText,
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 64.sp,
-                        lineHeight = 58.sp,
+                        fontSize = 56.sp,
+                        lineHeight = 50.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum",
                         letterSpacing = pack.clockSpec.letterSpacingSp.sp
@@ -163,7 +163,7 @@ fun SageClockWidget(
                         text = periodText,
                         style = MaterialTheme.typography.labelSmall,
                         color = pack.palette.textMuted,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 1.dp)
                     )
                 }
             }
@@ -176,7 +176,7 @@ fun SageClockWidget(
                     Text(
                         text = hourText,
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 62.sp,
+                            fontSize = 54.sp,
                             fontFeatureSettings = "tnum"
                         ),
                         color = hourColor
@@ -188,19 +188,19 @@ fun SageClockWidget(
                             tint = pack.palette.primaryAccent,
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
-                                .size(22.dp)
+                                .size(20.dp)
                         )
                     } else {
                         Text(
                             text = ":",
-                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 54.sp),
+                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp),
                             color = pack.palette.primaryAccent
                         )
                     }
                     Text(
                         text = minuteText,
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 62.sp,
+                            fontSize = 54.sp,
                             fontFeatureSettings = "tnum"
                         ),
                         color = minuteColor
@@ -216,7 +216,7 @@ fun SageClockWidget(
                     Text(
                         text = "$hourText:$minuteText",
                         style = MaterialTheme.typography.displayMedium.copy(
-                            fontSize = 44.sp,
+                            fontSize = 42.sp,
                             fontFeatureSettings = "tnum"
                         ),
                         color = hourColor
@@ -234,18 +234,22 @@ fun SageClockWidget(
         }
 
         if (settings.showGreeting) {
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = greeting.line,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                 color = pack.palette.textPrimary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = greeting.subline,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = pack.palette.textSecondary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

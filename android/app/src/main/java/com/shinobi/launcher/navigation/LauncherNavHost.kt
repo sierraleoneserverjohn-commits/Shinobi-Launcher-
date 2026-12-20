@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.shinobi.launcher.core.model.AppEntry
+import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
@@ -36,8 +37,11 @@ private object Routes {
 @Composable
 fun LauncherNavHost(
     uiState: LauncherUiState,
+    appPackageName: String,
     launchedAsSystemHome: Boolean,
+    launchedToHub: Boolean = false,
     homePressPulse: Int = 0,
+    openHubPulse: Int = 0,
     onApplyTheme: (String) -> Unit,
     onCompleteOnboarding: () -> Unit,
     onToggleSaveTheme: (String) -> Unit,
@@ -50,12 +54,17 @@ fun LauncherNavHost(
     onSetDefaultHomePage: (Int) -> Unit,
     onMoveHomePage: (Int, Int) -> Unit,
     onPinAppToHomePage: (AppEntry, Int) -> Unit,
-    onMoveShortcutBetweenPages: (Int, String, Int) -> Unit,
+    onPlaceAppOnPageAt: (AppEntry, Int, Int) -> Unit,
+    onReorderShortcutOnPage: (Int, Int, Int) -> Unit,
+    onMoveShortcutBetweenPagesAt: (Int, String, Int, Int) -> Unit,
     onRemoveShortcutFromHomePage: (Int, String) -> Unit,
+    onAssignHomeCardSlot: (HomeCardSlotId, AppEntry) -> Unit,
+    onResetHomeCardSlot: (HomeCardSlotId) -> Unit,
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onLaunchShortcut: (ResolvedShortcut) -> Unit,
     onLaunchApp: (AppEntry) -> Boolean,
+    onOpenAppInfo: (String) -> Unit,
     onSearchChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onRefreshCaches: () -> Unit,
@@ -65,7 +74,11 @@ fun LauncherNavHost(
     var activeDetailThemeId by remember { mutableStateOf(uiState.activeTheme.themeId) }
 
     // System HOME button skips splash immediately so returning home stays instant.
-    val startDestination = if (launchedAsSystemHome) Routes.HOME else Routes.SPLASH
+    val startDestination = when {
+        launchedToHub -> Routes.HUB
+        launchedAsSystemHome -> Routes.HOME
+        else -> Routes.SPLASH
+    }
 
     // Respond when the Android system HOME button triggers MainActivity.onNewIntent.
     LaunchedEffect(homePressPulse) {
@@ -73,6 +86,16 @@ fun LauncherNavHost(
             onClearSearch()
             navController.navigate(Routes.HOME) {
                 popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    // Respond when an explicit Shinobi Hub intent arrives via MainActivity.onNewIntent.
+    LaunchedEffect(openHubPulse) {
+        if (openHubPulse > 0) {
+            onClearSearch()
+            navController.navigate(Routes.HUB) {
                 launchSingleTop = true
             }
         }
@@ -102,14 +125,25 @@ fun LauncherNavHost(
                     onRecordThemeViewed(pack.themeId)
                     navController.navigate(Routes.THEME_DETAIL)
                 },
+                onPreviewTheme = { pack ->
+                    activeDetailThemeId = pack.themeId
+                    onRecordThemeViewed(pack.themeId)
+                    navController.navigate(Routes.THEME_PREVIEW)
+                },
                 onToggleSave = onToggleSaveTheme,
                 onOpenHomeLauncher = {
                     onCompleteOnboarding()
                     navController.navigate(Routes.HOME)
                 },
                 onRequestDefaultHome = onRequestDefaultHome,
+                onOpenHomeSettings = onOpenHomeSettings,
                 onUpdateSettings = onUpdateSettings,
-                onOpenLauncherSettings = { navController.navigate(Routes.SETTINGS) },
+                onAddHomePage = onAddHomePage,
+                onRemoveHomePage = onRemoveHomePage,
+                onSetDefaultHomePage = onSetDefaultHomePage,
+                onMoveHomePage = onMoveHomePage,
+                onSetHomeGrid = onSetHomeGrid,
+                onSetPageTransitionStyle = onSetPageTransitionStyle,
                 onClearCaches = onRefreshCaches,
                 onClearFeedback = onClearFeedback
             )
@@ -120,6 +154,8 @@ fun LauncherNavHost(
             val isActive = detailPack.themeId == uiState.activeTheme.themeId
             ThemeDetailScreen(
                 pack = detailPack,
+                settings = uiState.settings,
+                deviceStatus = uiState.deviceStatus,
                 isActive = isActive,
                 isSaved = uiState.settings.savedThemeIds.contains(detailPack.themeId),
                 onBack = { navController.popBackStack() },
@@ -175,14 +211,29 @@ fun LauncherNavHost(
                 uiState = uiState,
                 homePressPulse = homePressPulse,
                 onLaunchShortcut = onLaunchShortcut,
-                onLaunchApp = onLaunchApp,
+                onLaunchApp = { entry ->
+                    if (entry.packageName == appPackageName) {
+                        onClearSearch()
+                        navController.navigate(Routes.HUB) {
+                            launchSingleTop = true
+                        }
+                        true
+                    } else {
+                        onLaunchApp(entry)
+                    }
+                },
+                onOpenAppInfo = onOpenAppInfo,
                 onSearchChange = onSearchChange,
                 onClearSearch = onClearSearch,
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenThemeGallery = { navController.navigate(Routes.HUB) },
                 onPinAppToPage = onPinAppToHomePage,
-                onMoveShortcutToPage = onMoveShortcutBetweenPages,
+                onPlaceAppOnPageAt = onPlaceAppOnPageAt,
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
                 onRemoveShortcutFromPage = onRemoveShortcutFromHomePage,
+                onAssignHomeCardSlot = onAssignHomeCardSlot,
+                onResetHomeCardSlot = onResetHomeCardSlot,
                 onClearFeedback = onClearFeedback
             )
         }
@@ -198,7 +249,18 @@ fun LauncherNavHost(
                 onSetHomeGrid = onSetHomeGrid,
                 onSetPageTransitionStyle = onSetPageTransitionStyle,
                 onRequestDefaultHome = onRequestDefaultHome,
-                onOpenThemeGallery = { navController.navigate(Routes.HUB) },
+                onOpenHomeSettings = onOpenHomeSettings,
+                onOpenHomeLauncher = {
+                    onCompleteOnboarding()
+                    navController.navigate(Routes.HOME) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenThemeGallery = {
+                    navController.navigate(Routes.HUB) {
+                        launchSingleTop = true
+                    }
+                },
                 onRefreshCaches = onRefreshCaches,
                 onBack = { navController.popBackStack() }
             )

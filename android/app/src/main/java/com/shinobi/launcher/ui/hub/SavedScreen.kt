@@ -75,7 +75,7 @@ fun SavedScreen(
         if (savedPacks.isEmpty()) {
             ShinobiEmptyState(
                 title = "No saved themes",
-                message = "Tap the bookmark icon on any character edition to keep it here.",
+                message = "Tap the bookmark icon on any anime theme edition to keep it here.",
                 actionLabel = "Explore Themes",
                 onActionClick = onExploreThemes
             )

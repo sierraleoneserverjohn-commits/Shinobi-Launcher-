@@ -29,6 +29,8 @@ object NarutoSageModePack : ShinobiThemePack {
     private const val ASSET_ROOT = "themes/naruto_sage_mode"
 
     override val themeId: String = "naruto_sage_mode"
+    override val collectionId: String = "naruto"
+    override val collectionName: String = "Naruto"
     override val characterName: String = "Naruto"
     override val transformationName: String = "Sage Mode"
     override val editionTitle: String = "NARUTO — SAGE MODE EDITION"

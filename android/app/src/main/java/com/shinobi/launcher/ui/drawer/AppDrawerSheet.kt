@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -44,15 +45,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -71,10 +78,12 @@ import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.components.ThemeWallpaperLayer
 
 /**
- * Native Android App Drawer powered by real PackageManager discovery.
- * Renders over the active wallpaper inside its own independent content layer
- * with zero bleed-through from home-screen widgets, cards, or dock controls.
- * Features unified SageModeAppIcon framing, live search, and real Apps/Games/Tools tabs.
+ * Native Android App Drawer powered by real PackageManager discovery (including
+ * frozen/disabled/suspended apps when exposed by Android).
+ *
+ * Supports live long-press drag-and-drop directly onto the Home screen while keeping
+ * drawer content mounted invisibly during an active drag so Compose does not cancel
+ * the active pointer stream mid-gesture.
  */
 @Composable
 fun AppDrawerSheet(
@@ -92,6 +101,12 @@ fun AppDrawerSheet(
     onClose: () -> Unit,
     targetHomePageTitle: String = "Home",
     onPinToHome: ((AppEntry) -> Unit)? = null,
+    onOpenAppInfo: ((String) -> Unit)? = null,
+    onStartDragToHome: ((AppEntry, Offset) -> Unit)? = null,
+    onDragToHomeMove: ((Offset) -> Unit)? = null,
+    onDragToHomeEnd: (() -> Unit)? = null,
+    onDragToHomeCancel: (() -> Unit)? = null,
+    isDragTransparent: Boolean = false,
     wallpaperAssetPath: String? = null,
     fallbackWallpaperDrawableRes: Int? = null,
     customWallpaperUri: String? = null,
@@ -102,6 +117,7 @@ fun AppDrawerSheet(
     val pack = LocalShinobiThemePack.current
     val palette = pack.palette
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
+    var frozenDialogApp by remember { mutableStateOf<AppEntry?>(null) }
     var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
     val drawerInteractionSource = remember { MutableInteractionSource() }
     val searchFocusRequester = remember { FocusRequester() }
@@ -121,9 +137,12 @@ fun AppDrawerSheet(
         )
     }
 
+    val frozenCount = remember(allInstalledApps) {
+        allInstalledApps.count { it.isFrozen }
+    }
+
     val displayedApps = remember(apps, activeCategory, searchQuery) {
         if (searchQuery.isNotBlank()) {
-            // Live search scans across the full matching set regardless of tab so apps are never hidden.
             apps
         } else {
             ShinobiDomainLogic.filterApps(apps, "", activeCategory)
@@ -144,10 +163,19 @@ fun AppDrawerSheet(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .clickable(
-                interactionSource = drawerInteractionSource,
-                indication = null,
-                onClick = {}
+            .graphicsLayer {
+                alpha = if (isDragTransparent) 0f else 1f
+            }
+            .then(
+                if (isDragTransparent) {
+                    Modifier
+                } else {
+                    Modifier.clickable(
+                        interactionSource = drawerInteractionSource,
+                        indication = null,
+                        onClick = {}
+                    )
+                }
             )
     ) {
         // Independent wallpaper layer preserving the user's active wallpaper behind Applications.
@@ -199,7 +227,12 @@ fun AppDrawerSheet(
                     Text(
                         text = when {
                             searchQuery.isNotBlank() -> "${displayedApps.size} matching \"$searchQuery\""
-                            onPinToHome != null -> "$totalAppCount apps · Hold any app to pin to $targetHomePageTitle"
+                            frozenCount > 0 && onStartDragToHome != null ->
+                                "$totalAppCount apps ($frozenCount frozen) · Hold & drag to Home"
+                            onStartDragToHome != null ->
+                                "$totalAppCount apps · Hold & drag onto $targetHomePageTitle"
+                            frozenCount > 0 ->
+                                "$totalAppCount apps · $frozenCount frozen"
                             else -> "$totalAppCount installed apps"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -388,12 +421,12 @@ fun AppDrawerSheet(
                         val availableWidth = (maxWidth - horizontalPadding * 2 - columnSpacing * (safeColumns - 1))
                             .coerceAtLeast(0.dp)
                         val cellWidth = availableWidth / safeColumns
-                        // Ensure every icon fits squarely inside its column cell without squeezing on compact screens.
                         val effectiveIconSize = minOf(iconSize, (cellWidth - 8.dp).coerceAtLeast(38.dp))
 
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(safeColumns),
                             modifier = Modifier.fillMaxSize(),
+                            userScrollEnabled = !isDragTransparent,
                             contentPadding = PaddingValues(
                                 start = horizontalPadding,
                                 end = horizontalPadding,
@@ -408,12 +441,26 @@ fun AppDrawerSheet(
                                     entry = app,
                                     iconSize = effectiveIconSize,
                                     showLabel = showLabels,
-                                    onClick = { onLaunchApp(app) },
-                                    onLongClick = if (onPinToHome != null) {
+                                    onClick = {
+                                        if (app.isFrozen) {
+                                            frozenDialogApp = app
+                                        } else {
+                                            onLaunchApp(app)
+                                        }
+                                    },
+                                    onLongClick = if (onStartDragToHome == null && onPinToHome != null && !app.isFrozen) {
                                         { selectedForAction = app }
                                     } else {
                                         null
-                                    }
+                                    },
+                                    onStartDragToHome = if (!app.isFrozen && onStartDragToHome != null) {
+                                        onStartDragToHome
+                                    } else {
+                                        null
+                                    },
+                                    onDragToHomeMove = onDragToHomeMove,
+                                    onDragToHomeEnd = onDragToHomeEnd,
+                                    onDragToHomeCancel = onDragToHomeCancel
                                 )
                             }
                         }
@@ -421,6 +468,41 @@ fun AppDrawerSheet(
                 }
             }
         }
+    }
+
+    // Frozen/disabled app info dialog — never launches disabled packages blindly
+    val frozenTarget = frozenDialogApp
+    if (frozenTarget != null) {
+        AlertDialog(
+            onDismissRequest = { frozenDialogApp = null },
+            containerColor = palette.surfaceGlassElevated,
+            titleContentColor = palette.textPrimary,
+            textContentColor = palette.textSecondary,
+            title = { Text("${frozenTarget.label} is frozen") },
+            text = {
+                Text(
+                    text = "This app is currently disabled, frozen, or suspended by Android. Open App Info to inspect or re-enable it before launching.",
+                    color = palette.textSecondary
+                )
+            },
+            confirmButton = {
+                if (onOpenAppInfo != null) {
+                    TextButton(
+                        onClick = {
+                            frozenDialogApp = null
+                            onOpenAppInfo(frozenTarget.packageName)
+                        }
+                    ) {
+                        Text("Open App Info", color = palette.secondaryAccent)
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { frozenDialogApp = null }) {
+                    Text("Close", color = palette.textMuted)
+                }
+            }
+        )
     }
 
     val pendingApp = selectedForAction
@@ -470,28 +552,98 @@ private fun DrawerAppItem(
     iconSize: Dp,
     showLabel: Boolean,
     onClick: () -> Unit,
-    onLongClick: (() -> Unit)?
+    onLongClick: (() -> Unit)?,
+    onStartDragToHome: ((AppEntry, Offset) -> Unit)?,
+    onDragToHomeMove: ((Offset) -> Unit)?,
+    onDragToHomeEnd: (() -> Unit)?,
+    onDragToHomeCancel: (() -> Unit)?
 ) {
     val palette = LocalShinobiThemePack.current.palette
+    var rootTopLeft by remember { mutableStateOf(Offset.Zero) }
+    var lastRootPoint by remember { mutableStateOf(Offset.Zero) }
+    val latestRootTopLeft by rememberUpdatedState(rootTopLeft)
+    val latestOnStart by rememberUpdatedState(onStartDragToHome)
+    val latestOnMove by rememberUpdatedState(onDragToHomeMove)
+    val latestOnEnd by rememberUpdatedState(onDragToHomeEnd)
+    val latestOnCancel by rememberUpdatedState(onDragToHomeCancel)
+
+    val gestureModifier = when {
+        onStartDragToHome != null -> Modifier
+            .clickable(onClick = onClick)
+            .pointerInput(entry.uniqueKey) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { localOffset ->
+                        val startRoot = latestRootTopLeft + localOffset
+                        lastRootPoint = startRoot
+                        latestOnStart?.invoke(entry, startRoot)
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        lastRootPoint += dragAmount
+                        latestOnMove?.invoke(lastRootPoint)
+                    },
+                    onDragEnd = {
+                        latestOnEnd?.invoke()
+                    },
+                    onDragCancel = {
+                        latestOnCancel?.invoke()
+                    }
+                )
+            }
+        onLongClick != null -> Modifier.combinedClickable(
+            onClick = onClick,
+            onLongClick = onLongClick
+        )
+        else -> Modifier.clickable(onClick = onClick)
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .onGloballyPositioned { coords ->
+                rootTopLeft = coords.positionInRoot()
+            }
             .clip(RoundedCornerShape(14.dp))
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
-            )
+            .then(gestureModifier)
             .padding(vertical = 6.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        SageModeAppIcon(
-            icon = entry.icon,
-            label = entry.label,
-            size = iconSize,
-            isIsolatedGlyph = entry.iconIsIsolatedGlyph,
-            elevatedFrame = true
-        )
+        Box(contentAlignment = Alignment.BottomCenter) {
+            SageModeAppIcon(
+                icon = entry.icon,
+                label = entry.label,
+                size = iconSize,
+                isIsolatedGlyph = entry.iconIsIsolatedGlyph,
+                elevatedFrame = true,
+                modifier = Modifier.graphicsLayer {
+                    alpha = if (entry.isFrozen) 0.48f else 1f
+                }
+            )
+            if (entry.isFrozen) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color(0xFF0E1622).copy(alpha = 0.94f),
+                    modifier = Modifier
+                        .border(
+                            width = 0.8.dp,
+                            color = Color(0xFF7BC8FF).copy(alpha = 0.72f),
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                ) {
+                    Text(
+                        text = "FROZEN",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 7.5.sp,
+                            lineHeight = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.4.sp
+                        ),
+                        color = Color(0xFF9ED8FF),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                    )
+                }
+            }
+        }
 
         if (showLabel) {
             Spacer(modifier = Modifier.height(6.dp))
@@ -501,7 +653,7 @@ private fun DrawerAppItem(
                     fontSize = 11.sp,
                     lineHeight = 14.sp
                 ),
-                color = palette.textPrimary,
+                color = if (entry.isFrozen) palette.textMuted else palette.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,

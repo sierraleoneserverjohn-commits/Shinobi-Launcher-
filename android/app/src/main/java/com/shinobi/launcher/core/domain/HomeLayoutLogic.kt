@@ -402,6 +402,248 @@ object HomeLayoutLogic {
         return if (parsed.isEmpty()) defaultPages() else normalize(parsed, 0).first
     }
 
+    /**
+     * Reorders a pinned shortcut within the same home page for drag-and-drop placement.
+     */
+    fun reorderShortcutOnPage(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        pageIndex: Int,
+        fromIndex: Int,
+        toIndex: Int
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (pageIndex !in safePages.indices) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid home page index")
+        }
+        val page = safePages[pageIndex]
+        if (fromIndex !in page.shortcuts.indices || toIndex !in page.shortcuts.indices) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid shortcut position")
+        }
+        if (fromIndex == toIndex) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Shortcut already in position")
+        }
+        val mutableShortcuts = page.shortcuts.toMutableList()
+        val moved = mutableShortcuts.removeAt(fromIndex)
+        mutableShortcuts.add(toIndex, moved)
+        val updated = safePages.toMutableList().apply {
+            set(pageIndex, page.copy(shortcuts = mutableShortcuts))
+        }
+        return HomeLayoutMutationResult(
+            pages = updated,
+            defaultPageIndex = safeDefault,
+            changed = true,
+            message = "Moved ${moved.label}"
+        )
+    }
+
+    /**
+     * Inserts a shortcut at a specific slot index on a target home page (used when dragging from Drawer
+     * or dragging across pages onto an explicit destination cell).
+     */
+    fun moveShortcutToPageAt(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        fromPageIndex: Int,
+        shortcutKey: String,
+        toPageIndex: Int,
+        targetIndex: Int,
+        maxPerPage: Int = 25
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (fromPageIndex !in safePages.indices || toPageIndex !in safePages.indices) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid home page index")
+        }
+        if (fromPageIndex == toPageIndex) {
+            val fromIdx = safePages[fromPageIndex].shortcuts.indexOfFirst { it.uniqueKey == shortcutKey }
+            if (fromIdx < 0) {
+                return HomeLayoutMutationResult(safePages, safeDefault, false, "Shortcut not found")
+            }
+            val clampedTarget = targetIndex.coerceIn(0, safePages[fromPageIndex].shortcuts.lastIndex)
+            return reorderShortcutOnPage(safePages, safeDefault, fromPageIndex, fromIdx, clampedTarget)
+        }
+        val sourcePage = safePages[fromPageIndex]
+        val targetPage = safePages[toPageIndex]
+        val shortcut = sourcePage.shortcuts.firstOrNull { it.uniqueKey == shortcutKey }
+            ?: return HomeLayoutMutationResult(safePages, safeDefault, false, "Shortcut not found")
+        if (targetPage.shortcuts.any { it.uniqueKey == shortcutKey }) {
+            return HomeLayoutMutationResult(
+                safePages,
+                safeDefault,
+                false,
+                "${shortcut.label} is already on \"${targetPage.title}\""
+            )
+        }
+        if (targetPage.shortcuts.size >= maxPerPage) {
+            return HomeLayoutMutationResult(
+                safePages,
+                safeDefault,
+                false,
+                "\"${targetPage.title}\" is full ($maxPerPage shortcuts)"
+            )
+        }
+        val insertIndex = targetIndex.coerceIn(0, targetPage.shortcuts.size)
+        val updatedTarget = targetPage.shortcuts.toMutableList().apply { add(insertIndex, shortcut) }
+        val updated = safePages.toMutableList()
+        updated[fromPageIndex] = sourcePage.copy(
+            shortcuts = sourcePage.shortcuts.filterNot { it.uniqueKey == shortcutKey }
+        )
+        updated[toPageIndex] = targetPage.copy(shortcuts = updatedTarget)
+        return HomeLayoutMutationResult(
+            pages = updated,
+            defaultPageIndex = safeDefault,
+            changed = true,
+            message = "Moved ${shortcut.label} to \"${targetPage.title}\""
+        )
+    }
+
+    /**
+     * Places a new shortcut at an explicit target position (e.g., dropped from App Drawer).
+     */
+    fun placeShortcutAt(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        pageIndex: Int,
+        shortcut: HomePageShortcut,
+        targetIndex: Int,
+        maxPerPage: Int = 25
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (pageIndex !in safePages.indices) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid target home page")
+        }
+        val page = safePages[pageIndex]
+        if (page.shortcuts.any { it.uniqueKey == shortcut.uniqueKey }) {
+            return HomeLayoutMutationResult(
+                safePages,
+                safeDefault,
+                false,
+                "${shortcut.label} is already on \"${page.title}\""
+            )
+        }
+        if (page.shortcuts.size >= maxPerPage) {
+            return HomeLayoutMutationResult(
+                safePages,
+                safeDefault,
+                false,
+                "\"${page.title}\" is full ($maxPerPage shortcuts)"
+            )
+        }
+        val insertAt = targetIndex.coerceIn(0, page.shortcuts.size)
+        val updatedShortcuts = page.shortcuts.toMutableList().apply { add(insertAt, shortcut) }
+        val updated = safePages.toMutableList().apply { set(pageIndex, page.copy(shortcuts = updatedShortcuts)) }
+        return HomeLayoutMutationResult(
+            pages = updated,
+            defaultPageIndex = safeDefault,
+            changed = true,
+            message = "Placed ${shortcut.label} on \"${page.title}\""
+        )
+    }
+
+    // --- Permanent 4 Home Shortcut Card Slot Persistence ---
+
+    private const val CARD_SLOTS_HEADER = "cards_v1"
+
+    fun defaultCardSlots(): List<com.shinobi.launcher.core.model.HomeCardSlotConfig> =
+        com.shinobi.launcher.core.model.HomeCardSlotId.entries.map { slotId ->
+            com.shinobi.launcher.core.model.HomeCardSlotConfig(slotId = slotId)
+        }
+
+    fun normalizeCardSlots(
+        slots: List<com.shinobi.launcher.core.model.HomeCardSlotConfig>
+    ): List<com.shinobi.launcher.core.model.HomeCardSlotConfig> {
+        val byId = slots.associateBy { it.slotId }
+        return com.shinobi.launcher.core.model.HomeCardSlotId.entries.map { slotId ->
+            val candidate = byId[slotId]
+            if (candidate == null || candidate.assignedPackageName.isNullOrBlank()) {
+                com.shinobi.launcher.core.model.HomeCardSlotConfig(slotId = slotId)
+            } else {
+                candidate.copy(
+                    assignedPackageName = candidate.assignedPackageName.trim(),
+                    assignedActivityName = candidate.assignedActivityName?.trim()?.takeIf { it.isNotEmpty() },
+                    assignedLabel = candidate.assignedLabel?.trim()?.takeIf { it.isNotEmpty() }
+                )
+            }
+        }
+    }
+
+    fun assignCardSlot(
+        slots: List<com.shinobi.launcher.core.model.HomeCardSlotConfig>,
+        slotId: com.shinobi.launcher.core.model.HomeCardSlotId,
+        packageName: String,
+        activityName: String?,
+        label: String
+    ): List<com.shinobi.launcher.core.model.HomeCardSlotConfig> {
+        val cleanPkg = packageName.trim()
+        if (cleanPkg.isEmpty()) return normalizeCardSlots(slots)
+        val cleanLabel = label.trim().ifEmpty { slotId.defaultTitle }
+        return normalizeCardSlots(slots).map { existing ->
+            if (existing.slotId == slotId) {
+                com.shinobi.launcher.core.model.HomeCardSlotConfig(
+                    slotId = slotId,
+                    assignedPackageName = cleanPkg,
+                    assignedActivityName = activityName?.trim()?.takeIf { it.isNotEmpty() },
+                    assignedLabel = cleanLabel
+                )
+            } else {
+                existing
+            }
+        }
+    }
+
+    fun resetCardSlot(
+        slots: List<com.shinobi.launcher.core.model.HomeCardSlotConfig>,
+        slotId: com.shinobi.launcher.core.model.HomeCardSlotId
+    ): List<com.shinobi.launcher.core.model.HomeCardSlotConfig> {
+        return normalizeCardSlots(slots).map { existing ->
+            if (existing.slotId == slotId) {
+                com.shinobi.launcher.core.model.HomeCardSlotConfig(slotId = slotId)
+            } else {
+                existing
+            }
+        }
+    }
+
+    fun encodeCardSlots(slots: List<com.shinobi.launcher.core.model.HomeCardSlotConfig>): String {
+        val safe = normalizeCardSlots(slots)
+        return buildString {
+            append(CARD_SLOTS_HEADER)
+            safe.forEach { slot ->
+                append('\n')
+                append(escape(slot.slotId.name))
+                append('|')
+                append(escape(slot.assignedPackageName.orEmpty()))
+                append('|')
+                append(escape(slot.assignedActivityName.orEmpty()))
+                append('|')
+                append(escape(slot.assignedLabel.orEmpty()))
+            }
+        }
+    }
+
+    fun decodeCardSlots(raw: String?): List<com.shinobi.launcher.core.model.HomeCardSlotConfig> {
+        if (raw.isNullOrBlank()) return defaultCardSlots()
+        val lines = raw.split('\n').filter { it.isNotEmpty() }
+        if (lines.firstOrNull()?.trim() != CARD_SLOTS_HEADER) return defaultCardSlots()
+        val parsed = lines.drop(1).mapNotNull { line ->
+            val fields = splitEscaped(line, '|')
+            if (fields.size != 4) return@mapNotNull null
+            val slotId = runCatching {
+                com.shinobi.launcher.core.model.HomeCardSlotId.valueOf(unescape(fields[0]).trim())
+            }.getOrNull() ?: return@mapNotNull null
+            val pkg = unescape(fields[1]).trim().takeIf { it.isNotEmpty() }
+            val act = unescape(fields[2]).trim().takeIf { it.isNotEmpty() }
+            val label = unescape(fields[3]).trim().takeIf { it.isNotEmpty() }
+            com.shinobi.launcher.core.model.HomeCardSlotConfig(
+                slotId = slotId,
+                assignedPackageName = pkg,
+                assignedActivityName = act,
+                assignedLabel = label
+            )
+        }
+        return normalizeCardSlots(parsed)
+    }
+
     private fun escape(value: String): String = buildString(value.length + 4) {
         value.forEach { ch ->
             when (ch) {

@@ -9,6 +9,7 @@ import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.DeviceStatus
+import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.HomePageShortcut
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
@@ -217,11 +218,22 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun launchApp(entry: AppEntry): Boolean {
+        if (entry.isFrozen) {
+            _feedbackMessage.value = "${entry.label} is frozen or disabled"
+            return false
+        }
         val ok = appRepository.launchApp(entry)
         if (!ok) {
             _feedbackMessage.value = "Could not open ${entry.label}"
         }
         return ok
+    }
+
+    fun openAppInfo(packageName: String) {
+        val ok = appRepository.openAppInfo(packageName)
+        if (!ok) {
+            _feedbackMessage.value = "Could not open App Info settings"
+        }
     }
 
     fun launchShortcut(shortcut: ResolvedShortcut): Boolean {
@@ -407,6 +419,104 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun setPageTransitionStyle(style: PageTransitionStyle) {
         viewModelScope.launch {
             preferences.updateSettings { it.copy(pageTransitionStyle = style) }
+        }
+    }
+
+    fun reorderShortcutOnPage(pageIndex: Int, fromIndex: Int, toIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.reorderShortcutOnPage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    pageIndex = pageIndex,
+                    fromIndex = fromIndex,
+                    toIndex = toIndex
+                )
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun placeAppOnPageAt(entry: AppEntry, pageIndex: Int, targetIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val shortcut = HomePageShortcut(
+                    packageName = entry.packageName,
+                    activityName = entry.activityName,
+                    label = entry.label
+                )
+                val result = HomeLayoutLogic.placeShortcutAt(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    pageIndex = pageIndex,
+                    shortcut = shortcut,
+                    targetIndex = targetIndex,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun moveShortcutBetweenPagesAt(
+        fromPageIndex: Int,
+        shortcutKey: String,
+        toPageIndex: Int,
+        targetIndex: Int
+    ) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.moveShortcutToPageAt(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    fromPageIndex = fromPageIndex,
+                    shortcutKey = shortcutKey,
+                    toPageIndex = toPageIndex,
+                    targetIndex = targetIndex,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun assignHomeCardSlot(slotId: HomeCardSlotId, entry: AppEntry) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updatedSlots = HomeLayoutLogic.assignCardSlot(
+                    slots = current.homeCardSlots,
+                    slotId = slotId,
+                    packageName = entry.packageName,
+                    activityName = entry.activityName,
+                    label = entry.label
+                )
+                _feedbackMessage.value = "Assigned ${entry.label} to ${slotId.defaultTitle} card"
+                current.copy(homeCardSlots = updatedSlots)
+            }
+        }
+    }
+
+    fun resetHomeCardSlot(slotId: HomeCardSlotId) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updatedSlots = HomeLayoutLogic.resetCardSlot(
+                    slots = current.homeCardSlots,
+                    slotId = slotId
+                )
+                _feedbackMessage.value = "Reset ${slotId.defaultTitle} card to default"
+                current.copy(homeCardSlots = updatedSlots)
+            }
         }
     }
 

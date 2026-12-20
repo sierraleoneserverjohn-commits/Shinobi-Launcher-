@@ -36,22 +36,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import com.shinobi.launcher.core.model.DeviceStatus
+import com.shinobi.launcher.core.model.HomeCardSlotConfig
+import com.shinobi.launcher.core.model.HomeCardSlotId
+import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.theme.ShinobiThemePack
+import com.shinobi.launcher.theme.compose.ShinobiComposeTheme
 import com.shinobi.launcher.theme.resolve
 import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
 import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
+import com.shinobi.launcher.ui.home.ShinobiHomeContent
 
 /**
  * Immersive artwork-led Theme Detail presentation.
  * Features full-bleed top hero, floating back/favourite controls,
- * miniature Home-screen preview, Icon collection, Wallpaper preview,
- * colour identity bar, and fixed bottom Apply Theme action area.
+ * miniature LIVE Home-screen preview driven directly by [ShinobiHomeContent],
+ * Icon collection, Wallpaper preview, colour identity bar, and fixed bottom Apply Theme action area.
  */
 @Composable
 fun ThemeDetailScreen(
     pack: ShinobiThemePack,
+    settings: LauncherSettings = LauncherSettings(),
+    deviceStatus: DeviceStatus = DeviceStatus(),
     isActive: Boolean,
     isSaved: Boolean,
     onBack: () -> Unit,
@@ -190,26 +202,24 @@ fun ThemeDetailScreen(
                 modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
             )
 
-            // Home-screen + Wallpaper side-by-side previews
+            // Live miniature Home-screen preview + Wallpaper preview side-by-side
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                PreviewTile(
-                    title = "Home Layout",
-                    assetPath = pack.assets.homeWallpaperAssetPath,
-                    accent = palette.primaryAccent,
-                    showMockClock = true,
+                LiveMiniHomePreviewTile(
+                    pack = pack,
+                    settings = settings,
+                    deviceStatus = deviceStatus,
                     onClick = onPreview,
                     modifier = Modifier.weight(1f)
                 )
-                PreviewTile(
+                WallpaperPreviewTile(
                     title = "Wallpaper",
                     assetPath = pack.assets.themePreviewWallpaperAssetPath,
                     accent = palette.secondaryAccent,
-                    showMockClock = false,
                     onClick = onPreview,
                     modifier = Modifier.weight(1f)
                 )
@@ -316,17 +326,99 @@ fun ThemeDetailScreen(
 }
 
 @Composable
-private fun PreviewTile(
+private fun LiveMiniHomePreviewTile(
+    pack: ShinobiThemePack,
+    settings: LauncherSettings,
+    deviceStatus: DeviceStatus,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val previewSettings = settings.copy(
+        homeCardSlots = listOf(
+            HomeCardSlotConfig(HomeCardSlotId.RASENGAN, assignedLabel = "Rasengan"),
+            HomeCardSlotConfig(HomeCardSlotId.GALLERY, assignedLabel = "Gallery"),
+            HomeCardSlotConfig(HomeCardSlotId.MUSIC, assignedLabel = "Music"),
+            HomeCardSlotConfig(HomeCardSlotId.CUSTOMIZE, assignedLabel = "Customize")
+        )
+    )
+
+    Surface(
+        modifier = modifier
+            .height(260.dp)
+            .clip(RoundedCornerShape(ShinobiTokens.RadiusLarge))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
+        color = ShinobiTokens.SurfaceCard,
+        border = BorderStroke(1.dp, pack.palette.secondaryAccent.copy(alpha = 0.36f))
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val virtualWidth = 360.dp
+            val virtualHeight = 760.dp
+            val scaleX = (maxWidth / virtualWidth).coerceAtLeast(0.1f)
+            val scaleY = (maxHeight / virtualHeight).coerceAtLeast(0.1f)
+            val uniformScale = minOf(scaleX, scaleY)
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(pack.palette.backgroundDeep),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                ShinobiComposeTheme(themePack = pack) {
+                    ShinobiHomeContent(
+                        settings = previewSettings,
+                        deviceStatus = deviceStatus,
+                        shortcuts = emptyList(),
+                        installedApps = emptyList(),
+                        isPreview = true,
+                        isMiniPreview = true,
+                        modifier = Modifier
+                            .requiredSize(width = virtualWidth, height = virtualHeight)
+                            .graphicsLayer {
+                                this.scaleX = uniformScale
+                                this.scaleY = uniformScale
+                                transformOrigin = TransformOrigin(0.5f, 0f)
+                            }
+                    )
+                }
+            }
+
+            // Bottom label scrim + full-tile tap interceptor
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.74f to Color.Transparent,
+                            1.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.88f)
+                        )
+                    )
+                    .clickable(onClick = onClick)
+            )
+
+            Text(
+                text = "Home Layout",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = ShinobiTokens.TextPrimary,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WallpaperPreviewTile(
     title: String,
     assetPath: String,
     accent: Color,
-    showMockClock: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
-            .height(210.dp)
+            .height(260.dp)
             .clip(RoundedCornerShape(ShinobiTokens.RadiusLarge))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
@@ -347,31 +439,12 @@ private fun PreviewTile(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to ShinobiTokens.BgObsidian.copy(alpha = 0.35f),
-                            0.6f to ShinobiTokens.BgObsidian.copy(alpha = 0.28f),
+                            0f to ShinobiTokens.BgObsidian.copy(alpha = 0.25f),
+                            0.72f to Color.Transparent,
                             1f to ShinobiTokens.BgObsidian.copy(alpha = 0.88f)
                         )
                     )
             )
-
-            if (showMockClock) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(14.dp)
-                ) {
-                    Text(
-                        text = "09",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ShinobiTokens.TextPrimary
-                    )
-                    Text(
-                        text = "41",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ShinobiTokens.MutedGold
-                    )
-                }
-            }
 
             Text(
                 text = title,

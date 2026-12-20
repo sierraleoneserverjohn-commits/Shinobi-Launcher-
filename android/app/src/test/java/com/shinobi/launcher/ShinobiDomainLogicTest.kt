@@ -39,6 +39,15 @@ class ShinobiDomainLogicTest {
         assertEquals(ThemePackRegistry.defaultPack, ThemePackRegistry.findById("non_existent_pack"))
     }
 
+    @Test
+    fun registryOrganizesAnimeCollectionsWithoutFakeAvailablePacks() {
+        val availableCollections = ThemePackRegistry.availableCollections
+        assertTrue(availableCollections.any { it.id == "naruto" && it.isAvailable })
+        assertEquals(listOf(NarutoSageModePack), ThemePackRegistry.packsInCollection("naruto"))
+        assertTrue(ThemePackRegistry.packsInCollection("other_anime").isEmpty())
+        assertTrue(ThemePackRegistry.collections.any { !it.isAvailable })
+    }
+
     // --- Theme Install / Active State Tests ---
 
     @Test
@@ -188,5 +197,16 @@ class ShinobiDomainLogicTest {
         assertTrue("Duplicate shortcut asset paths: ${report.duplicateAssetPaths}", report.duplicateAssetPaths.isEmpty())
         assertTrue(report.isValid)
         assertEquals(HomeShortcutType.entries.size, NarutoSageModePack.shortcutVisuals.size)
+    }
+
+    @Test
+    fun frozenAppsRemainDiscoverableAndFlaggedCorrectly() {
+        val active = AppEntry("com.example.active", ".Main", "Active App", null, false)
+        val frozen = AppEntry("com.example.frozen", ".Main", "Frozen Vault", null, false, isFrozen = true)
+        assertFalse(active.isFrozen)
+        assertTrue(frozen.isFrozen)
+
+        val filtered = ShinobiDomainLogic.filterApps(listOf(active, frozen), "vault")
+        assertEquals(listOf(frozen), filtered)
     }
 }

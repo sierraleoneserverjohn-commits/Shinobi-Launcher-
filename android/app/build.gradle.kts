@@ -1,8 +1,33 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.isFile) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+fun resolveSigningValue(envKey: String, propKey: String): String? {
+    return System.getenv(envKey)?.takeIf { it.isNotBlank() }
+        ?: keystoreProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+}
+
+val releaseKeystorePath = resolveSigningValue("KEYSTORE_PATH", "storeFile")
+val releaseKeystorePassword = resolveSigningValue("KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = resolveSigningValue("KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = resolveSigningValue("KEY_PASSWORD", "keyPassword")
+val releaseKeystoreFile = releaseKeystorePath?.let { rootProject.file(it) }
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    releaseKeystoreFile.isFile &&
+    !releaseKeystorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "com.shinobi.launcher"
@@ -22,10 +47,30 @@ android {
         }
     }
 
+    androidResources {
+        // Ship English resources only to drop unused AndroidX/Material locale tables safely.
+        localeFilters += listOf("en")
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            isDebuggable = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -33,7 +78,9 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
             isDebuggable = true
+            isMinifyEnabled = false
         }
     }
 
@@ -52,8 +99,23 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // Keep any transitive native libs uncompressed & page-aligned for faster Android 13 install.
+            useLegacyPackaging = false
+        }
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE-notice.md",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/NOTICE.md",
+                "META-INF/*.kotlin_module"
+            )
         }
     }
 

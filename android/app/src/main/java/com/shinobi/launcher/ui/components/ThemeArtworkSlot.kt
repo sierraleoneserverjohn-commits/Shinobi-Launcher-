@@ -72,16 +72,16 @@ fun ThemeWallpaperLayer(
             )
         }
 
-        // Measured readability scrim so widgets and clock maintain >= 4.5:1 contrast.
+        // Measured readability scrim so widgets and clock maintain strong contrast while keeping Sage Mode art prominent.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to pack.palette.backgroundDeep.copy(alpha = 0.62f),
-                        0.32f to pack.palette.backgroundDeep.copy(alpha = 0.24f),
-                        0.68f to pack.palette.backgroundDeep.copy(alpha = 0.45f),
-                        1.0f to pack.palette.backgroundDeep.copy(alpha = 0.88f)
+                        0.0f to pack.palette.backgroundDeep.copy(alpha = 0.56f),
+                        0.28f to pack.palette.backgroundDeep.copy(alpha = 0.14f),
+                        0.58f to pack.palette.backgroundDeep.copy(alpha = 0.30f),
+                        1.0f to pack.palette.backgroundDeep.copy(alpha = 0.86f)
                     )
                 )
         )

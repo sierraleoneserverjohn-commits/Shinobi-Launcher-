@@ -175,8 +175,8 @@ fun SageClockWidget(
                 Text(
                     text = hourText,
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 72.sp,
-                        lineHeight = 68.sp,
+                        fontSize = 64.sp,
+                        lineHeight = 60.sp,
                         fontFeatureSettings = "tnum",
                         letterSpacing = pack.clockSpec.letterSpacingSp.sp
                     ),
@@ -185,8 +185,8 @@ fun SageClockWidget(
                 Text(
                     text = minuteText,
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 72.sp,
-                        lineHeight = 66.sp,
+                        fontSize = 64.sp,
+                        lineHeight = 58.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum",
                         letterSpacing = pack.clockSpec.letterSpacingSp.sp

@@ -38,6 +38,7 @@ fun MainHubScaffold(
     onOpenHomeLauncher: () -> Unit,
     onRequestDefaultHome: () -> Unit,
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    onOpenLauncherSettings: () -> Unit = {},
     onClearCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
@@ -113,6 +114,7 @@ fun MainHubScaffold(
                         onUpdateSettings = onUpdateSettings,
                         onRequestDefaultHome = onRequestDefaultHome,
                         onOpenHomeLauncher = onOpenHomeLauncher,
+                        onOpenLauncherSettings = onOpenLauncherSettings,
                         onClearCaches = onClearCaches
                     )
                 }

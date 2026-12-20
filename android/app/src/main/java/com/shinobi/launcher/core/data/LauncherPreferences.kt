@@ -9,11 +9,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.core.model.ClockStyle
 import com.shinobi.launcher.core.model.DrawerAppearance
 import com.shinobi.launcher.core.model.IconSizeScale
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.PerformanceMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -46,6 +48,12 @@ class LauncherPreferences(private val context: Context) {
         val SHOW_SYSTEM_APPS = booleanPreferencesKey("show_system_apps")
         val ANIMATION_INTENSITY = stringPreferencesKey("animation_intensity")
         val PERFORMANCE_MODE = stringPreferencesKey("performance_mode")
+        val HOME_PAGES_DATA = stringPreferencesKey("home_pages_data")
+        val DEFAULT_HOME_PAGE_INDEX = intPreferencesKey("default_home_page_index")
+        val HOME_GRID_COLUMNS = intPreferencesKey("home_grid_columns")
+        val HOME_GRID_ROWS = intPreferencesKey("home_grid_rows")
+        val SHOW_PAGE_INDICATOR = booleanPreferencesKey("show_page_indicator")
+        val PAGE_TRANSITION_STYLE = stringPreferencesKey("page_transition_style")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -68,6 +76,10 @@ class LauncherPreferences(private val context: Context) {
     suspend fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) {
         context.shinobiDataStore.edit { prefs ->
             val next = transform(prefs.toLauncherSettings())
+            val (safePages, safeDefaultPage) = HomeLayoutLogic.normalize(
+                next.homePages,
+                next.defaultHomePageIndex
+            )
             prefs[Keys.ONBOARDING_COMPLETED] = next.onboardingCompleted
             prefs[Keys.ACTIVE_THEME_ID] = next.activeThemeId
             if (next.customWallpaperUri.isNullOrBlank()) {
@@ -89,6 +101,12 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.SHOW_SYSTEM_APPS] = next.showSystemAppsInDrawer
             prefs[Keys.ANIMATION_INTENSITY] = next.animationIntensity.name
             prefs[Keys.PERFORMANCE_MODE] = next.performanceMode.name
+            prefs[Keys.HOME_PAGES_DATA] = HomeLayoutLogic.encodePages(safePages)
+            prefs[Keys.DEFAULT_HOME_PAGE_INDEX] = safeDefaultPage
+            prefs[Keys.HOME_GRID_COLUMNS] = HomeLayoutLogic.clampGridColumns(next.homeGridColumns)
+            prefs[Keys.HOME_GRID_ROWS] = HomeLayoutLogic.clampGridRows(next.homeGridRows)
+            prefs[Keys.SHOW_PAGE_INDICATOR] = next.showPageIndicator
+            prefs[Keys.PAGE_TRANSITION_STYLE] = next.pageTransitionStyle.name
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -100,6 +118,11 @@ class LauncherPreferences(private val context: Context) {
     private fun Preferences.toLauncherSettings(): LauncherSettings {
         val recentRaw = this[Keys.RECENTLY_VIEWED_CSV].orEmpty()
         val recentList = recentRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val decodedPages = HomeLayoutLogic.decodePages(this[Keys.HOME_PAGES_DATA])
+        val (safePages, safeDefaultPage) = HomeLayoutLogic.normalize(
+            decodedPages,
+            this[Keys.DEFAULT_HOME_PAGE_INDEX] ?: 0
+        )
 
         return LauncherSettings(
             onboardingCompleted = this[Keys.ONBOARDING_COMPLETED] ?: false,
@@ -119,6 +142,15 @@ class LauncherPreferences(private val context: Context) {
             showSystemAppsInDrawer = this[Keys.SHOW_SYSTEM_APPS] ?: true,
             animationIntensity = enumOrDefault(this[Keys.ANIMATION_INTENSITY], AnimationIntensity.BALANCED),
             performanceMode = enumOrDefault(this[Keys.PERFORMANCE_MODE], PerformanceMode.STANDARD),
+            homePages = safePages,
+            defaultHomePageIndex = safeDefaultPage,
+            homeGridColumns = HomeLayoutLogic.clampGridColumns(this[Keys.HOME_GRID_COLUMNS] ?: 4),
+            homeGridRows = HomeLayoutLogic.clampGridRows(this[Keys.HOME_GRID_ROWS] ?: 4),
+            showPageIndicator = this[Keys.SHOW_PAGE_INDICATOR] ?: true,
+            pageTransitionStyle = enumOrDefault(
+                this[Keys.PAGE_TRANSITION_STYLE],
+                PageTransitionStyle.SMOOTH_SLIDE
+            ),
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

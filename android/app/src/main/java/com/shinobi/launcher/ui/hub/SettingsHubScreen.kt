@@ -68,6 +68,7 @@ fun SettingsHubScreen(
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
     onRequestDefaultHome: () -> Unit,
     onOpenHomeLauncher: () -> Unit,
+    onOpenLauncherSettings: () -> Unit = {},
     onClearCaches: () -> Unit
 ) {
     val settings = uiState.settings
@@ -115,6 +116,12 @@ fun SettingsHubScreen(
                 title = if (uiState.isDefaultHome) "Open Home Screen" else "Set as Default Home",
                 subtitle = if (uiState.isDefaultHome) "Active launcher" else "Tap to assign home role",
                 onClick = { if (uiState.isDefaultHome) onOpenHomeLauncher() else onRequestDefaultHome() }
+            )
+            ActionSettingRow(
+                icon = Icons.Outlined.Home,
+                title = "Home-Screen Layout & All Settings",
+                subtitle = "${settings.homePages.size} pages · ${settings.homeGridColumns}×${settings.homeGridRows} grid · ${settings.pageTransitionStyle.displayName}",
+                onClick = onOpenLauncherSettings
             )
             ActionSettingRow(
                 icon = Icons.Outlined.Wallpaper,

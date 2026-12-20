@@ -5,10 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.shinobi.launcher.ShinobiLauncherApp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
+import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.DeviceStatus
+import com.shinobi.launcher.core.model.HomePageShortcut
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.core.system.HomeRoleManager
 import com.shinobi.launcher.theme.ShinobiThemePack
@@ -257,6 +260,153 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     )
                 )
             }
+        }
+    }
+
+    fun addHomePage(customTitle: String? = null) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.addPage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    customTitle = customTitle
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun removeHomePage(pageIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.removeEmptyPage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    pageIndex = pageIndex
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun setDefaultHomePage(pageIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.setDefaultPage(
+                    pages = current.homePages,
+                    targetIndex = pageIndex
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun moveHomePage(fromIndex: Int, toIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.movePage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    fromIndex = fromIndex,
+                    toIndex = toIndex
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun placeAppOnHomePage(entry: AppEntry, pageIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val shortcut = HomePageShortcut(
+                    packageName = entry.packageName,
+                    activityName = entry.activityName,
+                    label = entry.label
+                )
+                val result = HomeLayoutLogic.placeShortcut(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    pageIndex = pageIndex,
+                    shortcut = shortcut,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun moveShortcutBetweenPages(fromPageIndex: Int, shortcutKey: String, toPageIndex: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.moveShortcutToPage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    fromPageIndex = fromPageIndex,
+                    shortcutKey = shortcutKey,
+                    toPageIndex = toPageIndex,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun removeShortcutFromHomePage(pageIndex: Int, shortcutKey: String) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.removeShortcutFromPage(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    pageIndex = pageIndex,
+                    shortcutKey = shortcutKey
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun setHomeGrid(columns: Int, rows: Int) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                current.copy(
+                    homeGridColumns = HomeLayoutLogic.clampGridColumns(columns),
+                    homeGridRows = HomeLayoutLogic.clampGridRows(rows)
+                )
+            }
+        }
+    }
+
+    fun setPageTransitionStyle(style: PageTransitionStyle) {
+        viewModelScope.launch {
+            preferences.updateSettings { it.copy(pageTransitionStyle = style) }
         }
     }
 

@@ -1,9 +1,11 @@
 package com.shinobi.launcher.ui.drawer
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,13 +31,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +59,7 @@ import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 /**
  * Native Android App Drawer powered by real PackageManager discovery.
  * Shows genuine installed applications and their real launcher icons with live search.
- * Never displays fabricated placeholder applications.
+ * Long-press any app to pin a shortcut directly to the active home screen page.
  */
 @Composable
 fun AppDrawerSheet(
@@ -66,10 +74,13 @@ fun AppDrawerSheet(
     onSearchChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onLaunchApp: (AppEntry) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    targetHomePageTitle: String = "Home",
+    onPinToHome: ((AppEntry) -> Unit)? = null
 ) {
     val pack = LocalShinobiThemePack.current
     val palette = pack.palette
+    var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
 
     val baseBackdrop = if (appearance.tintWarmth > 0f) {
         androidx.compose.ui.graphics.lerp(palette.backgroundDeep, palette.sageAccent, appearance.tintWarmth)
@@ -94,20 +105,22 @@ fun AppDrawerSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Applications",
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.textPrimary
                     )
                     Text(
-                        text = if (searchQuery.isBlank()) {
-                            "$totalAppCount installed apps"
-                        } else {
-                            "${apps.size} matching \"$searchQuery\""
+                        text = when {
+                            searchQuery.isNotBlank() -> "${apps.size} matching \"$searchQuery\""
+                            onPinToHome != null -> "$totalAppCount apps · Hold an app to pin to $targetHomePageTitle"
+                            else -> "$totalAppCount installed apps"
                         },
                         style = MaterialTheme.typography.labelMedium,
-                        color = palette.textMuted
+                        color = palette.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -241,7 +254,12 @@ fun AppDrawerSheet(
                                 entry = app,
                                 iconSize = iconSize,
                                 showLabel = showLabels,
-                                onClick = { onLaunchApp(app) }
+                                onClick = { onLaunchApp(app) },
+                                onLongClick = if (onPinToHome != null) {
+                                    { selectedForAction = app }
+                                } else {
+                                    null
+                                }
                             )
                         }
                     }
@@ -249,21 +267,65 @@ fun AppDrawerSheet(
             }
         }
     }
+
+    val pendingApp = selectedForAction
+    if (pendingApp != null && onPinToHome != null) {
+        AlertDialog(
+            onDismissRequest = { selectedForAction = null },
+            containerColor = palette.surfaceGlassElevated,
+            titleContentColor = palette.textPrimary,
+            textContentColor = palette.textSecondary,
+            title = { Text(pendingApp.label) },
+            text = {
+                Text("Add a shortcut for ${pendingApp.label} to \"$targetHomePageTitle\" or open it now.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onPinToHome(pendingApp)
+                        selectedForAction = null
+                    }
+                ) {
+                    Text("Pin to Home", color = palette.secondaryAccent)
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            selectedForAction = null
+                            onLaunchApp(pendingApp)
+                        }
+                    ) {
+                        Text("Open", color = palette.textPrimary)
+                    }
+                    TextButton(onClick = { selectedForAction = null }) {
+                        Text("Cancel", color = palette.textMuted)
+                    }
+                }
+            }
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DrawerAppItem(
     entry: AppEntry,
     iconSize: Dp,
     showLabel: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?
 ) {
     val palette = LocalShinobiThemePack.current.palette
 
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
             .padding(vertical = 6.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

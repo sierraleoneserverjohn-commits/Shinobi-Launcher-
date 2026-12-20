@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.theme.ThemePackRegistry
 import com.shinobi.launcher.ui.home.HomeScreen
@@ -44,6 +45,15 @@ fun LauncherNavHost(
     onRequestDefaultHome: () -> Unit,
     onOpenHomeSettings: () -> Unit,
     onUpdateSettings: ((LauncherSettings) -> LauncherSettings) -> Unit,
+    onAddHomePage: () -> Unit,
+    onRemoveHomePage: (Int) -> Unit,
+    onSetDefaultHomePage: (Int) -> Unit,
+    onMoveHomePage: (Int, Int) -> Unit,
+    onPinAppToHomePage: (AppEntry, Int) -> Unit,
+    onMoveShortcutBetweenPages: (Int, String, Int) -> Unit,
+    onRemoveShortcutFromHomePage: (Int, String) -> Unit,
+    onSetHomeGrid: (Int, Int) -> Unit,
+    onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onLaunchShortcut: (ResolvedShortcut) -> Unit,
     onLaunchApp: (AppEntry) -> Boolean,
     onSearchChange: (String) -> Unit,
@@ -99,6 +109,7 @@ fun LauncherNavHost(
                 },
                 onRequestDefaultHome = onRequestDefaultHome,
                 onUpdateSettings = onUpdateSettings,
+                onOpenLauncherSettings = { navController.navigate(Routes.SETTINGS) },
                 onClearCaches = onRefreshCaches,
                 onClearFeedback = onClearFeedback
             )
@@ -162,12 +173,16 @@ fun LauncherNavHost(
         composable(Routes.HOME) {
             HomeScreen(
                 uiState = uiState,
+                homePressPulse = homePressPulse,
                 onLaunchShortcut = onLaunchShortcut,
                 onLaunchApp = onLaunchApp,
                 onSearchChange = onSearchChange,
                 onClearSearch = onClearSearch,
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenThemeGallery = { navController.navigate(Routes.HUB) },
+                onPinAppToPage = onPinAppToHomePage,
+                onMoveShortcutToPage = onMoveShortcutBetweenPages,
+                onRemoveShortcutFromPage = onRemoveShortcutFromHomePage,
                 onClearFeedback = onClearFeedback
             )
         }
@@ -176,6 +191,12 @@ fun LauncherNavHost(
             SettingsScreen(
                 uiState = uiState,
                 onUpdateSettings = onUpdateSettings,
+                onAddHomePage = onAddHomePage,
+                onRemoveHomePage = onRemoveHomePage,
+                onSetDefaultHomePage = onSetDefaultHomePage,
+                onMoveHomePage = onMoveHomePage,
+                onSetHomeGrid = onSetHomeGrid,
+                onSetPageTransitionStyle = onSetPageTransitionStyle,
                 onRequestDefaultHome = onRequestDefaultHome,
                 onOpenThemeGallery = { navController.navigate(Routes.HUB) },
                 onRefreshCaches = onRefreshCaches,

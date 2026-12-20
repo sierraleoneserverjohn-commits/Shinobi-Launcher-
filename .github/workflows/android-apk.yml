@@ -86,7 +86,13 @@ jobs:
           set -euo pipefail
           ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Verify APK exists and is non-empty
+      - name: Validate release build configuration (dry-run)
+        working-directory: android
+        run: |
+          set -euo pipefail
+          ./gradlew assembleRelease --dry-run --no-daemon --warning-mode=summary
+
+      - name: Verify APK exists, is non-empty, and inspect contents
         working-directory: android
         run: |
           set -euo pipefail
@@ -100,6 +106,15 @@ jobs:
           if [ "$APK_SIZE" -lt 100000 ]; then
             echo "ERROR: APK file appears unexpectedly small or empty ($APK_SIZE bytes)"
             exit 1
+          fi
+          echo "--- Largest entries inside APK (top 20) ---"
+          unzip -l "$APK_PATH" | sort -k1 -n -r | head -n 20 || true
+          echo "--- Native library check (.so files) ---"
+          unzip -l "$APK_PATH" | grep '\.so$' || echo "No native .so libraries bundled (pure Kotlin/Compose APK)."
+          APKSIGNER=$(command -v apksigner || find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)
+          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            echo "--- APK signature verification ---"
+            "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" || true
           fi
           sha256sum "$APK_PATH" > "$APK_PATH.sha256"
 

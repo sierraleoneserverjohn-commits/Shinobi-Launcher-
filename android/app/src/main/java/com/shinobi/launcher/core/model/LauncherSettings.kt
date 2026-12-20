@@ -1,5 +1,7 @@
 package com.shinobi.launcher.core.model
 
+import com.shinobi.launcher.core.domain.HomeLayoutLogic
+
 /**
  * User-configurable launcher and hub preferences persisted via Jetpack DataStore.
  */
@@ -21,6 +23,13 @@ data class LauncherSettings(
     val showSystemAppsInDrawer: Boolean = true,
     val animationIntensity: AnimationIntensity = AnimationIntensity.BALANCED,
     val performanceMode: PerformanceMode = PerformanceMode.STANDARD,
+    // Multi-page home screen layout state
+    val homePages: List<HomePageData> = HomeLayoutLogic.defaultPages(),
+    val defaultHomePageIndex: Int = 0,
+    val homeGridColumns: Int = 4,
+    val homeGridRows: Int = 4,
+    val showPageIndicator: Boolean = true,
+    val pageTransitionStyle: PageTransitionStyle = PageTransitionStyle.SMOOTH_SLIDE,
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),

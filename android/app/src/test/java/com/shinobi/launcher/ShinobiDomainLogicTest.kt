@@ -349,7 +349,7 @@ class ShinobiDomainLogicTest {
                 label = "Alpha Audio Viewer",
                 isAppEnabled = true,
                 isActivityEnabled = true,
-                hasAudioViewIntent = true
+                handlesAudioView = true
             ),
             com.shinobi.launcher.core.domain.MusicAppCandidate(
                 packageName = "com.example.musicbox",
@@ -357,7 +357,7 @@ class ShinobiDomainLogicTest {
                 label = "Beta Music Box",
                 isAppEnabled = true,
                 isActivityEnabled = true,
-                hasAudioViewIntent = true
+                handlesAudioView = true
             ),
             com.shinobi.launcher.core.domain.MusicAppCandidate(
                 packageName = "com.example.musicbox",

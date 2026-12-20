@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify-and-build:
     name: Test, Lint, Build Debug & Release APKs
@@ -26,22 +30,86 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Check preinstalled Android SDK
+        id: sdk_check
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT" ]; then
+            echo "sdk_root=$SDK_ROOT" >> "$GITHUB_OUTPUT"
+            SDKMANAGER_PATH=""
+            if command -v sdkmanager >/dev/null 2>&1; then
+              SDKMANAGER_PATH="$(command -v sdkmanager)"
+            elif [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+              SDKMANAGER_PATH="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+              echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+            else
+              LATEST_CMDTOOLS=$(find "$SDK_ROOT/cmdline-tools" -mindepth 2 -maxdepth 3 -name sdkmanager -type f 2>/dev/null | sort -V | tail -n1 || true)
+              if [ -n "$LATEST_CMDTOOLS" ] && [ -x "$LATEST_CMDTOOLS" ]; then
+                SDKMANAGER_PATH="$LATEST_CMDTOOLS"
+                echo "$(dirname "$LATEST_CMDTOOLS")" >> "$GITHUB_PATH"
+              fi
+            fi
+
+            if [ -n "$SDKMANAGER_PATH" ]; then
+              echo "has_sdkmanager=true" >> "$GITHUB_OUTPUT"
+              echo "Found preinstalled sdkmanager at $SDKMANAGER_PATH"
+            else
+              echo "has_sdkmanager=false" >> "$GITHUB_OUTPUT"
+            fi
+
+            if [ -x "$SDK_ROOT/platform-tools/adb" ] && \
+               [ -f "$SDK_ROOT/platforms/android-35/android.jar" ] && \
+               [ -x "$SDK_ROOT/build-tools/35.0.0/zipalign" ]; then
+              echo "has_required_sdk=true" >> "$GITHUB_OUTPUT"
+              echo "Required Android SDK components (platform-tools, android-35, build-tools;35.0.0) are already present."
+            else
+              echo "has_required_sdk=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "has_sdkmanager=false" >> "$GITHUB_OUTPUT"
+            echo "has_required_sdk=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Android SDK
+        if: steps.sdk_check.outputs.has_sdkmanager != 'true'
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
 
-      - name: Accept Android SDK licenses and install Platform 35
+      - name: Install missing Android SDK Platform 35 components
+        if: steps.sdk_check.outputs.has_required_sdk != 'true'
         run: |
           set -euo pipefail
-          (yes || true) | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT" ]; then
+            echo "ERROR: ANDROID_HOME / ANDROID_SDK_ROOT is not set to a valid directory."
+            exit 1
+          fi
+
+          MISSING=()
+          [ -x "$SDK_ROOT/platform-tools/adb" ] || MISSING+=("platform-tools")
+          [ -f "$SDK_ROOT/platforms/android-35/android.jar" ] || MISSING+=("platforms;android-35")
+          [ -x "$SDK_ROOT/build-tools/35.0.0/zipalign" ] || MISSING+=("build-tools;35.0.0")
+
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            echo "Installing missing Android SDK components: ${MISSING[*]}"
+            (yes || true) | sdkmanager --licenses > /dev/null
+            sdkmanager "${MISSING[@]}"
+          else
+            echo "All required Android SDK components are already installed."
+          fi
+
+          test -x "$SDK_ROOT/platform-tools/adb"
+          test -f "$SDK_ROOT/platforms/android-35/android.jar"
+          test -x "$SDK_ROOT/build-tools/35.0.0/zipalign"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-          cache-read-only: false
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-cleanup: on-success
 
       - name: Ensure Gradle 8.9 wrapper exists
         id: wrapper
@@ -68,23 +136,29 @@ jobs:
           set -euo pipefail
           ./gradlew tasks --no-daemon --stacktrace --warning-mode=summary
 
+      - name: Compile Debug Kotlin
+        working-directory: android
+        run: |
+          set -euo pipefail
+          ./gradlew :app:compileDebugKotlin --no-daemon --stacktrace --console=plain
+
       - name: Run unit tests
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace --console=plain
 
       - name: Run Android Lint
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew :app:lintDebug --no-daemon --stacktrace
+          ./gradlew :app:lintDebug --no-daemon --stacktrace --console=plain
 
       - name: Build Debug APK (for development)
         working-directory: android
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace --console=plain
 
       - name: Build Release APK (R8 minified & resource-shrunk)
         id: build_release

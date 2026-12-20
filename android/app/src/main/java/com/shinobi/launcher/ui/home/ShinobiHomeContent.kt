@@ -547,7 +547,7 @@ fun ShinobiHomeContent(
                 )
 
                 // Drop-to-remove zone shown only when dragging a pinned home shortcut
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = activeDrag != null && !activeDrag.isFromDrawer,
                     enter = fadeIn(),
                     exit = fadeOut(),

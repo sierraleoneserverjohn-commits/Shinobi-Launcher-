@@ -18,11 +18,13 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.shinobi.launcher.core.domain.LaunchableActivityCandidate
+import com.shinobi.launcher.core.domain.MusicAppCandidate
 import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
@@ -55,19 +57,8 @@ class AppRepository(private val context: Context) {
 
     suspend fun loadInstalledApps(includeSystemApps: Boolean = true): List<AppEntry> =
         withContext(Dispatchers.IO) {
-            val intent = Intent(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-            }
-
-            val resolveInfos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                packageManager.queryIntentActivities(
-                    intent,
-                    PackageManager.ResolveInfoFlags.of(0L)
-                )
-            } else {
-                @Suppress("DEPRECATION")
-                packageManager.queryIntentActivities(intent, 0)
-            }
+            val musicCapabilitySignals = queryMusicCapabilityPackages()
+            val resolveInfos = queryLauncherActivities()
 
             val selfPackage = context.packageName
             val primaryLaunchActivities = mutableMapOf<String, String?>()
@@ -165,6 +156,10 @@ class AppRepository(private val context: Context) {
                         processed
                     }
 
+                    val isMusicPlayer = resolved.appInfo.category == ApplicationInfo.CATEGORY_AUDIO ||
+                        pkg in musicCapabilitySignals.musicCategoryPackages ||
+                        pkg in musicCapabilitySignals.musicPlayerActionPackages
+
                     AppEntry(
                         packageName = pkg,
                         activityName = activity,
@@ -173,11 +168,173 @@ class AppRepository(private val context: Context) {
                         isSystemApp = resolved.isSystemApp,
                         category = classifyApp(resolved.appInfo, pkg, label),
                         iconIsIsolatedGlyph = cachedIcon?.isIsolatedGlyph ?: false,
-                        isFrozen = false
+                        isFrozen = false,
+                        isMusicPlayer = isMusicPlayer
                     )
                 }
                 .sortedBy { it.label.lowercase() }
                 .toList()
+        }
+
+    /**
+     * Dynamically discovers enabled launchable applications that can function as music players
+     * (including preinstalled system music players even if system apps are hidden from Drawer).
+     */
+    suspend fun loadMusicPlayerApps(): List<AppEntry> = withContext(Dispatchers.IO) {
+        val signals = queryMusicCapabilityPackages()
+        val resolveInfos = queryLauncherActivities()
+        val selfPackage = context.packageName
+        val primaryLaunchActivities = mutableMapOf<String, String?>()
+
+        data class RawMusicEntry(
+            val candidate: MusicAppCandidate,
+            val resolveInfo: ResolveInfo,
+            val isSystemApp: Boolean,
+            val appInfo: ApplicationInfo
+        )
+
+        val rawCandidates = resolveInfos.mapNotNull { info ->
+            val activityInfo = info.activityInfo ?: return@mapNotNull null
+            val pkg = activityInfo.packageName ?: return@mapNotNull null
+            val activity = activityInfo.name ?: return@mapNotNull null
+            val isSelfHub = pkg == selfPackage
+            val appInfo = activityInfo.applicationInfo
+            val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+
+            val appEnabledSetting = runCatching {
+                packageManager.getApplicationEnabledSetting(pkg)
+            }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            val componentEnabledSetting = runCatching {
+                packageManager.getComponentEnabledSetting(ComponentName(pkg, activity))
+            }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+
+            val appDisabled = !appInfo.enabled ||
+                appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
+
+            val componentDisabled =
+                componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                    componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED ||
+                    (componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && !activityInfo.enabled)
+
+            val isSuspended = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+
+            val primaryActivity = primaryLaunchActivities.getOrPut(pkg) {
+                runCatching {
+                    packageManager.getLaunchIntentForPackage(pkg)?.component?.className
+                }.getOrNull()
+            }
+            if (primaryActivity != null && primaryActivity != activity) {
+                return@mapNotNull null
+            }
+
+            val label = info.loadLabel(packageManager)?.toString()?.trim().orEmpty().ifEmpty { pkg }
+            RawMusicEntry(
+                candidate = MusicAppCandidate(
+                    packageName = pkg,
+                    activityName = activity,
+                    label = label,
+                    isSelfHub = isSelfHub,
+                    isAppEnabled = !appDisabled,
+                    isActivityEnabled = !componentDisabled,
+                    isSuspended = isSuspended,
+                    hasMusicCategoryIntent = pkg in signals.musicCategoryPackages,
+                    hasMusicPlayerAction = pkg in signals.musicPlayerActionPackages,
+                    hasAudioAppCategory = appInfo.category == ApplicationInfo.CATEGORY_AUDIO,
+                    handlesAudioView = pkg in signals.audioViewPackages
+                ),
+                resolveInfo = info,
+                isSystemApp = isSystem,
+                appInfo = appInfo
+            )
+        }
+
+        val selectedPackages = ShinobiDomainLogic
+            .selectMusicPlayerCandidates(rawCandidates.map { it.candidate })
+            .associateBy { it.packageName }
+
+        rawCandidates
+            .asSequence()
+            .filter { it.candidate.packageName in selectedPackages }
+            .distinctBy { it.candidate.packageName }
+            .map { raw ->
+                val pkg = raw.candidate.packageName
+                val activity = raw.candidate.activityName
+                val cacheKey = "$pkg/$activity"
+                val cachedIcon = iconCache.get(cacheKey) ?: run {
+                    val drawable = runCatching { raw.resolveInfo.loadIcon(packageManager) }.getOrNull()
+                    val processed = drawable?.let { extractSageModeIcon(it, targetSizePx = 144) }
+                    if (processed != null) iconCache.put(cacheKey, processed)
+                    processed
+                }
+                AppEntry(
+                    packageName = pkg,
+                    activityName = activity,
+                    label = raw.candidate.label,
+                    icon = cachedIcon?.bitmap,
+                    isSystemApp = raw.isSystemApp,
+                    category = classifyApp(raw.appInfo, pkg, raw.candidate.label),
+                    iconIsIsolatedGlyph = cachedIcon?.isIsolatedGlyph ?: false,
+                    isFrozen = false,
+                    isMusicPlayer = true
+                )
+            }
+            .sortedWith(
+                compareByDescending<AppEntry> {
+                    selectedPackages[it.packageName]?.isDedicatedMusicSignal == true
+                }.thenBy { it.label.lowercase() }
+            )
+            .toList()
+    }
+
+    private data class MusicCapabilitySignals(
+        val musicCategoryPackages: Set<String>,
+        val musicPlayerActionPackages: Set<String>,
+        val audioViewPackages: Set<String>
+    )
+
+    private fun queryLauncherActivities(): List<ResolveInfo> {
+        val intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+        return queryIntentActivitiesCompat(intent)
+    }
+
+    private fun queryMusicCapabilityPackages(): MusicCapabilitySignals {
+        val musicCatIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_APP_MUSIC)
+        }
+        @Suppress("DEPRECATION")
+        val musicActionIntent = Intent(MediaStore.INTENT_ACTION_MUSIC_PLAYER)
+        val audioViewIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.parse("content://shinobi/sample.mp3"), "audio/*")
+        }
+        val audioViewTypeOnlyIntent = Intent(Intent.ACTION_VIEW).setType("audio/*")
+
+        fun extractPackages(intent: Intent): Set<String> =
+            queryIntentActivitiesCompat(intent)
+                .mapNotNull { it.activityInfo?.packageName }
+                .toSet()
+
+        return MusicCapabilitySignals(
+            musicCategoryPackages = extractPackages(musicCatIntent),
+            musicPlayerActionPackages = extractPackages(musicActionIntent),
+            audioViewPackages = extractPackages(audioViewIntent) + extractPackages(audioViewTypeOnlyIntent)
+        )
+    }
+
+    private fun queryIntentActivitiesCompat(intent: Intent): List<ResolveInfo> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentActivities(
+                intent,
+                PackageManager.ResolveInfoFlags.of(0L)
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(intent, 0)
         }
 
     fun launchApp(entry: AppEntry): Boolean {

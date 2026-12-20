@@ -205,11 +205,20 @@
     {
       "assetId": "itachi_akatsuki_pack",
       "character": "Itachi Uchiha",
-      "transformation": "Akatsuki",
+      "transformation": "Itachi Uchiha Edition — The Shinobi of Sacrifice",
       "filePath": "android/app/src/main/assets/themes/itachi_akatsuki/",
-      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
-      "sourceAndLicense": "UNSUPPLIED",
-      "verificationStatus": "MISSING_PLANNED_EDITION"
+      "bundledFiles": [
+        "itachi_home.webp (9:16 portrait wallpaper, 768x1376)",
+        "itachi_banner.webp (16:9 widescreen hero & library card, 1280x714)",
+        "itachi_portrait.webp (3:4 vertical portrait, 896x1200)",
+        "itachi_susanoo.webp (9:16 isolated spectral Susanoo aura overlay, 714x1280)"
+      ],
+      "missingLayeredAnimationAssets": [
+        "themes/itachi_akatsuki/layers/akatsuki_cloak_cloth.webp (separate foreground cloak layer required for genuine independent cloth physics)"
+      ],
+      "assetPurpose": "Independent Itachi Uchiha Edition theme pack with obsidian/crimson atmospheric lighting, animated wing-flapping crows, crimson chakra particles, optional screen-blended Susanoo spectral aura, Mangekyo clock centerpiece, circular Sharingan navigation ring, dark music strip, and obsidian dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_SUSANOO_LAYER"
     },
     {
       "assetId": "minato_yellow_flash_pack",

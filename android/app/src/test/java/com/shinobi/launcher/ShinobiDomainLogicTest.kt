@@ -8,6 +8,7 @@ import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.theme.packs.ItachiUchihaPack
 import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 import org.junit.Assert.assertEquals
@@ -45,15 +46,24 @@ class ShinobiDomainLogicTest {
     fun registryOrganizesAnimeCollectionsWithoutFakeAvailablePacks() {
         val availableCollections = ThemePackRegistry.availableCollections
         assertTrue(availableCollections.any { it.id == "naruto" && it.isAvailable })
+        assertTrue(availableCollections.any { it.id == "itachi" && it.isAvailable })
 
         val narutoPacks = ThemePackRegistry.packsInCollection("naruto")
         assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack), narutoPacks)
         assertTrue(narutoPacks.contains(NarutoSageModePack))
         assertTrue(narutoPacks.contains(NarutoKuramaPack))
         assertEquals(listOf("naruto_sage_mode", "naruto_kurama"), narutoPacks.map { it.themeId })
+
+        val itachiPacks = ThemePackRegistry.packsInCollection("itachi")
+        assertEquals(listOf(ItachiUchihaPack), itachiPacks)
+
         assertEquals(NarutoSageModePack, ThemePackRegistry.findById("naruto_sage_mode"))
         assertEquals(NarutoKuramaPack, ThemePackRegistry.findById("naruto_kurama"))
-        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack), ThemePackRegistry.availablePacks)
+        assertEquals(ItachiUchihaPack, ThemePackRegistry.findById("itachi_akatsuki"))
+        assertEquals(
+            listOf(NarutoSageModePack, NarutoKuramaPack, ItachiUchihaPack),
+            ThemePackRegistry.availablePacks
+        )
 
         assertTrue(ThemePackRegistry.packsInCollection("other_anime").isEmpty())
         assertTrue(ThemePackRegistry.collections.any { !it.isAvailable })
@@ -311,5 +321,157 @@ class ShinobiDomainLogicTest {
         assertEquals(1, selected.size)
         assertEquals("com.duolingo", selected.single().packageName)
         assertEquals("com.duolingo.app.LoginActivity", selected.single().activityName)
+    }
+
+    @Test
+    fun selectMusicPlayerCandidatesDiscoversRanksDeduplicatesAndExcludesFrozenOrSelf() {
+        val candidates = listOf(
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.shinobi.launcher",
+                activityName = ".MainActivity",
+                label = "Shinobi Launcher",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isSelfHub = true,
+                hasMusicCategoryIntent = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.frozen.player",
+                activityName = ".MainActivity",
+                label = "Frozen Player",
+                isAppEnabled = false,
+                isActivityEnabled = true,
+                hasMusicCategoryIntent = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.example.filemanager",
+                activityName = ".AudioViewer",
+                label = "Alpha Audio Viewer",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                hasAudioViewIntent = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.example.musicbox",
+                activityName = ".AliasOne",
+                label = "Beta Music Box",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                hasAudioViewIntent = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.example.musicbox",
+                activityName = ".PlayerMain",
+                label = "Beta Music Box",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                hasMusicCategoryIntent = true,
+                hasMusicPlayerAction = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.example.soundwave",
+                activityName = ".PlayerActivity",
+                label = "Aardvark SoundWave",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                hasAudioAppCategory = true
+            ),
+            com.shinobi.launcher.core.domain.MusicAppCandidate(
+                packageName = "com.example.browser",
+                activityName = ".BrowserActivity",
+                label = "Web Browser",
+                isAppEnabled = true,
+                isActivityEnabled = true
+            )
+        )
+
+        val selected = ShinobiDomainLogic.selectMusicPlayerCandidates(candidates)
+        // Only the 3 enabled music-capable apps remain; dedicated music apps rank ahead of generic audio viewers
+        assertEquals(
+            listOf("com.example.soundwave", "com.example.musicbox", "com.example.filemanager"),
+            selected.map { it.packageName }
+        )
+        assertEquals(".PlayerMain", selected.first { it.packageName == "com.example.musicbox" }.activityName)
+    }
+
+    @Test
+    fun resolvePreferredMusicPackageHonorsSelectionUpdatesAndFallsBackWhenUninstalled() {
+        val installedMusicPackages = setOf("com.example.player1", "com.example.player2")
+
+        // User selected player2 -> honors explicit selection
+        assertEquals(
+            "com.example.player2",
+            ShinobiDomainLogic.resolvePreferredMusicPackage(
+                preferredPackage = "com.example.player2",
+                availableEnabledPackages = installedMusicPackages,
+                systemResolvedPackage = "com.example.player1"
+            )
+        )
+
+        // Changing preference updates immediately
+        assertEquals(
+            "com.example.player1",
+            ShinobiDomainLogic.resolvePreferredMusicPackage(
+                preferredPackage = "com.example.player1",
+                availableEnabledPackages = installedMusicPackages,
+                systemResolvedPackage = "com.example.player2"
+            )
+        )
+
+        // Preferred app uninstalled/disabled -> safely falls back to system default, then first available
+        assertEquals(
+            "com.example.player1",
+            ShinobiDomainLogic.resolvePreferredMusicPackage(
+                preferredPackage = "com.removed.player",
+                availableEnabledPackages = installedMusicPackages,
+                systemResolvedPackage = "com.example.player1"
+            )
+        )
+        assertEquals(
+            "com.example.player2",
+            ShinobiDomainLogic.resolvePreferredMusicPackage(
+                preferredPackage = "com.removed.player",
+                availableEnabledPackages = setOf("com.example.player2"),
+                systemResolvedPackage = null
+            )
+        )
+
+        // No enabled music packages -> null instead of crashing
+        assertEquals(
+            null,
+            ShinobiDomainLogic.resolvePreferredMusicPackage(
+                preferredPackage = "com.removed.player",
+                availableEnabledPackages = emptySet(),
+                systemResolvedPackage = null
+            )
+        )
+    }
+
+    @Test
+    fun sageModeKuramaAndItachiThemesDeclareDistinctPageZeroVariantsWhileSharingRegistry() {
+        assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.SAGE_MODE,
+            NarutoSageModePack.layoutVariant
+        )
+        assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.KURAMA_ORBIT,
+            NarutoKuramaPack.layoutVariant
+        )
+        assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.ITACHI_MANGEKYO,
+            ItachiUchihaPack.layoutVariant
+        )
+        assertTrue(ThemePackRegistry.availablePacks.all { it.themeId.isNotBlank() })
+        assertEquals(HomeShortcutType.entries.size, ItachiUchihaPack.shortcutVisuals.size)
+
+        val itachiSearchHits = ShinobiDomainLogic.filterThemePacks(
+            packs = ThemePackRegistry.availablePacks,
+            rawQuery = "mangeky",
+            category = ThemeFilterCategory.ALL,
+            savedThemeIds = emptySet(),
+            installedThemeIds = setOf("itachi_akatsuki"),
+            collectionId = "itachi"
+        )
+        assertEquals(listOf(ItachiUchihaPack), itachiSearchHits)
     }
 }

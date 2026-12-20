@@ -16,6 +16,7 @@ data class LauncherSettings(
     val showBatteryWidget: Boolean = true,
     val showMusicWidget: Boolean = true,
     val showGreeting: Boolean = true,
+    val defaultMusicAppPackage: String? = null,
     val iconSizeScale: IconSizeScale = IconSizeScale.STANDARD,
     val gridSpacingScale: GridSpacingScale = GridSpacingScale.STANDARD,
     val dockStyle: DockStyle = DockStyle.GLASS_GOLD,
@@ -36,6 +37,14 @@ data class LauncherSettings(
     // Independent Kurama Edition Chakra Orbit shortcuts & per-theme saved snapshots
     val kuramaOrbitSlots: List<OrbitSlotConfig> = HomeLayoutLogic.defaultOrbitSlots(),
     val themeConfigSnapshots: Map<String, ThemePreferencesSnapshot> = emptyMap(),
+    // Independent Itachi Uchiha Edition customization (never alters global/other-theme behavior)
+    val itachiSharinganIntensity: AnimationIntensity = AnimationIntensity.BALANCED,
+    val itachiCrowsEnabled: Boolean = true,
+    val itachiChakraEffectsEnabled: Boolean = true,
+    val itachiSusanooEnabled: Boolean = true,
+    val itachiHapticFeedbackEnabled: Boolean = true,
+    val itachiSoundEffectsEnabled: Boolean = false,
+    val itachiReducedMotion: Boolean = false,
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),

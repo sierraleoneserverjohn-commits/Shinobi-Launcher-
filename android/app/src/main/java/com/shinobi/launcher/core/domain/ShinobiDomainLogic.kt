@@ -52,6 +52,26 @@ data class LaunchableActivityCandidate(
     val priority: Int = 0
 )
 
+data class MusicAppCandidate(
+    val packageName: String,
+    val activityName: String,
+    val label: String,
+    val isSelfHub: Boolean = false,
+    val isAppEnabled: Boolean = true,
+    val isActivityEnabled: Boolean = true,
+    val isSuspended: Boolean = false,
+    val hasMusicCategoryIntent: Boolean = false,
+    val hasMusicPlayerAction: Boolean = false,
+    val hasAudioAppCategory: Boolean = false,
+    val handlesAudioView: Boolean = false
+) {
+    val isDedicatedMusicSignal: Boolean
+        get() = hasMusicCategoryIntent || hasMusicPlayerAction || hasAudioAppCategory
+
+    val isMusicCapable: Boolean
+        get() = isDedicatedMusicSignal || handlesAudioView
+}
+
 /**
  * Pure, Android-free domain logic shared by ViewModel, Hub screens, and JVM unit tests.
  */
@@ -217,5 +237,56 @@ object ShinobiDomainLogic {
             .values
             .mapNotNull { perPackage -> perPackage.minWithOrNull(rankComparator) }
             .toList()
+    }
+
+    /**
+     * Filters and ranks installed music-capable applications without hardcoding player names.
+     * Excludes disabled/frozen/suspended apps and the launcher itself, deduplicates by package,
+     * and ranks explicit music-player capabilities ahead of generic audio viewers.
+     */
+    fun selectMusicPlayerCandidates(
+        candidates: List<MusicAppCandidate>
+    ): List<MusicAppCandidate> {
+        val rankComparator = compareByDescending<MusicAppCandidate> { it.isDedicatedMusicSignal }
+            .thenByDescending { it.hasMusicCategoryIntent }
+            .thenByDescending { it.hasMusicPlayerAction }
+            .thenByDescending { it.hasAudioAppCategory }
+            .thenBy { it.label.lowercase() }
+            .thenBy { it.packageName }
+
+        return candidates
+            .asSequence()
+            .filter { candidate ->
+                !candidate.isSelfHub &&
+                    candidate.isAppEnabled &&
+                    candidate.isActivityEnabled &&
+                    !candidate.isSuspended &&
+                    candidate.isMusicCapable
+            }
+            .groupBy { it.packageName }
+            .values
+            .mapNotNull { perPackage -> perPackage.minWithOrNull(rankComparator) }
+            .sortedWith(
+                compareByDescending<MusicAppCandidate> { it.isDedicatedMusicSignal }
+                    .thenBy { it.label.lowercase() }
+            )
+            .toList()
+    }
+
+    /**
+     * Selects the active music package from user preference with safe fallback if the
+     * chosen app was uninstalled or disabled.
+     */
+    fun resolvePreferredMusicPackage(
+        preferredPackage: String?,
+        availableEnabledPackages: Set<String>,
+        systemResolvedPackage: String?
+    ): String? {
+        val cleanPreferred = preferredPackage?.trim()?.takeIf { it.isNotEmpty() }
+        if (cleanPreferred != null && cleanPreferred in availableEnabledPackages) {
+            return cleanPreferred
+        }
+        return systemResolvedPackage?.trim()?.takeIf { it.isNotEmpty() && it in availableEnabledPackages }
+            ?: availableEnabledPackages.firstOrNull()
     }
 }

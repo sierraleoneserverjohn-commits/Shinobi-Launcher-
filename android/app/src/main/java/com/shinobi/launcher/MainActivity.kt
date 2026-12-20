@@ -93,8 +93,10 @@ class MainActivity : ComponentActivity() {
                         onMoveHomePage = viewModel::moveHomePage,
                         onPinAppToHomePage = viewModel::placeAppOnHomePage,
                         onPlaceAppOnPageAt = viewModel::placeAppOnPageAt,
+                        onCreatePageAndPlaceApp = viewModel::createPageAndPlaceApp,
                         onReorderShortcutOnPage = viewModel::reorderShortcutOnPage,
                         onMoveShortcutBetweenPagesAt = viewModel::moveShortcutBetweenPagesAt,
+                        onCreatePageAndMoveShortcut = viewModel::createPageAndMoveShortcut,
                         onRemoveShortcutFromHomePage = viewModel::removeShortcutFromHomePage,
                         onAssignHomeCardSlot = viewModel::assignHomeCardSlot,
                         onResetHomeCardSlot = viewModel::resetHomeCardSlot,
@@ -102,6 +104,7 @@ class MainActivity : ComponentActivity() {
                         onResetOrbitSlot = viewModel::resetOrbitSlot,
                         onSetHomeGrid = viewModel::setHomeGrid,
                         onSetPageTransitionStyle = viewModel::setPageTransitionStyle,
+                        onSelectDefaultMusicApp = viewModel::setDefaultMusicApp,
                         onLaunchShortcut = viewModel::launchShortcut,
                         onLaunchApp = viewModel::launchApp,
                         onOpenAppInfo = viewModel::openAppInfo,
@@ -132,6 +135,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshDefaultHomeStatus()
+        viewModel.refreshMusicCandidates()
         viewModel.refreshShortcuts()
     }
 

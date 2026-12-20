@@ -38,6 +38,7 @@ import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.compose.ShinobiComposeTheme
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
+import com.shinobi.launcher.ui.itachi.ItachiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import kotlinx.coroutines.launch
 
@@ -77,6 +78,24 @@ fun ThemePreviewScreen(
             // Exact live home-screen composable in safe interactive preview mode
             if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
                 KuramaHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            } else if (pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO) {
+                ItachiHomeContent(
                     settings = previewSettings,
                     deviceStatus = deviceStatus,
                     shortcuts = emptyList(),

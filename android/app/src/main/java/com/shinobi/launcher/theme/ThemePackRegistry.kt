@@ -1,5 +1,6 @@
 package com.shinobi.launcher.theme
 
+import com.shinobi.launcher.theme.packs.ItachiUchihaPack
 import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 
@@ -23,14 +24,16 @@ data class AnimeCollection(
  * Central registry for Shinobi Launcher anime collections and theme packs.
  *
  * Naruto Sage Mode remains unchanged as the original default pack.
- * Kurama Edition — The Nine-Tails Awakened is registered as a completely independent
- * selectable theme with its own layout variant, persistence snapshot, and assets.
+ * Kurama Edition — The Nine-Tails Awakened and Itachi Uchiha Edition — The Shinobi of Sacrifice
+ * are registered as completely independent selectable themes with their own layout variants,
+ * preference snapshots, and artwork assets.
  */
 object ThemePackRegistry {
 
     val availablePacks: List<ShinobiThemePack> = listOf(
         NarutoSageModePack,
-        NarutoKuramaPack
+        NarutoKuramaPack,
+        ItachiUchihaPack
     )
 
     val defaultPack: ShinobiThemePack = NarutoSageModePack
@@ -43,6 +46,14 @@ object ThemePackRegistry {
             isAvailable = true,
             previewAssetPath = NarutoKuramaPack.assets.themePreviewHeroAssetPath,
             accentHex = 0xFFE85A24
+        ),
+        AnimeCollection(
+            id = "itachi",
+            name = "Itachi Uchiha",
+            subtitle = "Mangekyō Awakening",
+            isAvailable = true,
+            previewAssetPath = ItachiUchihaPack.assets.themePreviewHeroAssetPath,
+            accentHex = 0xFFD92738
         ),
         AnimeCollection(
             id = "other_anime",

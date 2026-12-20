@@ -47,6 +47,7 @@ fun MainHubScaffold(
     onMoveHomePage: (Int, Int) -> Unit,
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
+    onSelectDefaultMusicApp: (String?) -> Unit = {},
     onClearCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
@@ -134,6 +135,7 @@ fun MainHubScaffold(
                         onOpenHomeSettings = onOpenHomeSettings,
                         onOpenHomeLauncher = onOpenHomeLauncher,
                         onOpenThemes = { activeTab = MainTab.THEMES },
+                        onSelectDefaultMusicApp = onSelectDefaultMusicApp,
                         onClearCaches = onClearCaches
                     )
                 }

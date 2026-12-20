@@ -25,6 +25,7 @@ fun SettingsHubScreen(
     onOpenHomeSettings: () -> Unit,
     onOpenHomeLauncher: () -> Unit,
     onOpenThemes: () -> Unit,
+    onSelectDefaultMusicApp: (String?) -> Unit = {},
     onClearCaches: () -> Unit
 ) {
     ShinobiSettingsContent(
@@ -43,6 +44,7 @@ fun SettingsHubScreen(
         onOpenHomeLauncher = onOpenHomeLauncher,
         onOpenThemes = onOpenThemes,
         onOpenHub = null,
+        onSelectDefaultMusicApp = onSelectDefaultMusicApp,
         onRefreshCaches = onClearCaches
     )
 }

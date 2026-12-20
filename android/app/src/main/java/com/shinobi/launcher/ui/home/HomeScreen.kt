@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -38,7 +37,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,6 +60,7 @@ import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.drawer.AppDrawerSheet
+import com.shinobi.launcher.ui.itachi.ItachiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import com.shinobi.launcher.ui.state.LauncherUiState
 import kotlin.math.abs
@@ -70,9 +69,8 @@ import kotlinx.coroutines.launch
 /**
  * Live activated Shinobi Launcher Home Screen.
  *
- * Delegates all visual layout directly to [ShinobiHomeContent] so the real home screen,
- * full-screen [com.shinobi.launcher.ui.preview.ThemePreviewScreen], and miniature
- * [com.shinobi.launcher.ui.hub.ThemeDetailScreen] preview share ONE layout implementation.
+ * Delegates all multi-page and drag-and-drop workspace management to [HomeWorkspaceState]
+ * and renders theme-specific Page 0 layouts cleanly through [ShinobiHomeContent], [KuramaHomeContent], and [ItachiHomeContent].
  */
 @Composable
 fun HomeScreen(
@@ -87,9 +85,11 @@ fun HomeScreen(
     onOpenThemeGallery: () -> Unit,
     onPinAppToPage: (AppEntry, Int) -> Unit,
     onPlaceAppOnPageAt: (AppEntry, Int, Int) -> Unit,
+    onCreatePageAndPlaceApp: (AppEntry) -> Unit = {},
     onReorderShortcutOnPage: (Int, Int, Int) -> Unit,
     onMoveShortcutBetweenPagesAt: (Int, String, Int, Int) -> Unit,
-    onRemoveShortcutFromPage: (Int, String) -> Unit,
+    onCreatePageAndMoveShortcut: (Int, String) -> Unit = { _, _ -> },
+    onRemoveShortcutFromPage: (Int, String, String?) -> Unit,
     onAssignHomeCardSlot: (HomeCardSlotId, AppEntry) -> Unit,
     onResetHomeCardSlot: (HomeCardSlotId) -> Unit,
     onAssignOrbitSlot: (OrbitSlotId, AppEntry) -> Unit = { _, _ -> },
@@ -101,15 +101,17 @@ fun HomeScreen(
     val settings = uiState.settings
     val iconSize = settings.iconSizeScale.dpValue.dp
 
-    val pages = remember(settings.homePages) {
+    val pages = remember(settings.homePages, settings.defaultHomePageIndex) {
         HomeLayoutLogic.normalize(settings.homePages, settings.defaultHomePageIndex).first
     }
     val safeDefaultIndex = HomeLayoutLogic.clampDefaultPageIndex(settings.defaultHomePageIndex, pages.size)
 
-    val pagerState = rememberPagerState(
-        initialPage = safeDefaultIndex,
-        pageCount = { pages.size }
+    val workspaceState = rememberHomeWorkspaceState(
+        pages = pages,
+        defaultPageIndex = safeDefaultIndex,
+        isMiniPreview = false
     )
+    val pagerState = workspaceState.pagerState
     val scope = rememberCoroutineScope()
 
     var drawerOpen by remember { mutableStateOf(false) }
@@ -119,19 +121,13 @@ fun HomeScreen(
 
     // Drag-out-from-drawer session state (keeps AppDrawerSheet mounted invisibly while dragging)
     var drawerDragSession by remember { mutableStateOf<HomeDragSession?>(null) }
-    var externalDropPage by remember { mutableIntStateOf(if (pages.size > 1) 1 else 0) }
-    var externalDropIndex by remember { mutableIntStateOf(0) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(pages.size) {
-        if (pagerState.currentPage >= pages.size) {
-            pagerState.scrollToPage(pages.lastIndex.coerceAtLeast(0))
-        }
-    }
-
     LaunchedEffect(homePressPulse) {
         if (homePressPulse > 0) {
+            workspaceState.clearPendingOverflowPage()
+            workspaceState.internalDrag = null
             drawerOpen = false
             drawerAutoFocusSearch = false
             drawerDragSession = null
@@ -143,6 +139,7 @@ fun HomeScreen(
     }
 
     BackHandler(enabled = drawerOpen) {
+        workspaceState.clearPendingOverflowPage()
         drawerDragSession = null
         drawerOpen = false
         drawerAutoFocusSearch = false
@@ -167,8 +164,8 @@ fun HomeScreen(
     val appsByKey = remember(uiState.installedApps) { uiState.installedApps.associateBy { it.uniqueKey } }
     val appsByPackage = remember(uiState.installedApps) { uiState.installedApps.associateBy { it.packageName } }
 
-    val currentPageIndex = pagerState.currentPage.coerceIn(0, pages.lastIndex)
-    val currentPageTitle = pages.getOrNull(currentPageIndex)?.title ?: "Home"
+    val currentPageIndex = pagerState.currentPage.coerceIn(0, workspaceState.displayedPages.lastIndex)
+    val currentPageTitle = workspaceState.displayedPages.getOrNull(currentPageIndex)?.title ?: "Home"
     val isDraggingFromDrawer = drawerDragSession != null
     val drawerVisuallyActive = drawerOpen && !isDraggingFromDrawer
 
@@ -278,7 +275,8 @@ fun HomeScreen(
                 }
             }
     ) {
-        // 1. Shared live Home Screen layout (dispatches independently per theme pack layoutVariant)
+        // 1. Shared live Home Screen layout (dispatches independently per theme pack layoutVariant
+        // while sharing UniversalHomeWorkspace multi-page & drag-and-drop across all themes)
         if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
             KuramaHomeContent(
                 settings = settings,
@@ -288,7 +286,10 @@ fun HomeScreen(
                 isPreview = false,
                 isMiniPreview = false,
                 contentVisible = !drawerVisuallyActive,
+                workspaceState = workspaceState,
+                externalDragSession = drawerDragSession,
                 onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
                 onOpenDrawer = {
                     drawerAutoFocusSearch = false
                     drawerOpen = true
@@ -304,7 +305,67 @@ fun HomeScreen(
                     }
                 },
                 onOrbitClick = ::handleOrbitClick,
-                onOrbitLongClick = { slot -> orbitToAssign = slot }
+                onOrbitLongClick = { slot -> orbitToAssign = slot },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
+                }
+            )
+        } else if (pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO) {
+            ItachiHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                musicAppCandidates = uiState.musicAppCandidates,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                workspaceState = workspaceState,
+                externalDragSession = drawerDragSession,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onOpenDrawer = {
+                    drawerAutoFocusSearch = false
+                    drawerOpen = true
+                },
+                onOpenSettings = onOpenSettings,
+                onOpenMusicApp = {
+                    val music = byType[HomeShortcutType.MUSIC]
+                    if (music != null && music.isAvailable) {
+                        onLaunchShortcut(music)
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("No music app detected on this device")
+                        }
+                    }
+                },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
+                }
             )
         } else {
             ShinobiHomeContent(
@@ -315,7 +376,7 @@ fun HomeScreen(
                 isPreview = false,
                 isMiniPreview = false,
                 contentVisible = !drawerVisuallyActive,
-                pagerState = pagerState,
+                workspaceState = workspaceState,
                 externalDragSession = drawerDragSession,
                 onLaunchShortcut = onLaunchShortcut,
                 onLaunchApp = onLaunchApp,
@@ -329,11 +390,18 @@ fun HomeScreen(
                 onCardLongClick = { slot -> cardToAssign = slot },
                 onReorderShortcutOnPage = onReorderShortcutOnPage,
                 onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
                 onPlaceAppAt = onPlaceAppOnPageAt,
-                onRemoveShortcut = onRemoveShortcutFromPage,
-                onExternalDropTargetChanged = { pageIdx, targetIdx ->
-                    externalDropPage = pageIdx
-                    externalDropIndex = targetIdx
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
                 }
             )
         }
@@ -383,9 +451,15 @@ fun HomeScreen(
                         sourcePageIndex = null,
                         currentRootPosition = startRoot
                     )
-                    // Switch smoothly to first Apps page if starting from hero page 0 so user sees drop slots right away
-                    if (currentPageIndex == 0 && pages.size > 1) {
-                        scope.launch { pagerState.animateScrollToPage(1) }
+                    // Switch smoothly to first Apps page (or create one if only Hero page exists)
+                    if (currentPageIndex == 0) {
+                        if (pages.size > 1) {
+                            scope.launch { pagerState.animateScrollToPage(1) }
+                        } else if (workspaceState.createPendingOverflowPage()) {
+                            scope.launch {
+                                pagerState.animateScrollToPage(workspaceState.displayedPages.lastIndex)
+                            }
+                        }
                     }
                 },
                 onDragToHomeMove = { rootPoint ->
@@ -394,26 +468,38 @@ fun HomeScreen(
                 onDragToHomeEnd = {
                     val active = drawerDragSession
                     val draggedApp = active?.app
+                    val dropTarget = workspaceState.latestDropTarget
                     if (draggedApp != null) {
-                        val destPage = if (externalDropPage > 0) externalDropPage else if (pages.size > 1) 1 else 0
-                        if (destPage > 0) {
-                            onPlaceAppOnPageAt(draggedApp, destPage, externalDropIndex)
-                        } else {
-                            scope.launch {
-                                snackbarHostState.showSnackbar("Add an Apps page in Settings to drop shortcuts")
+                        when {
+                            dropTarget.isOverflowNewPage -> {
+                                onCreatePageAndPlaceApp(draggedApp)
+                            }
+                            dropTarget.pageIndex > 0 -> {
+                                onPlaceAppOnPageAt(draggedApp, dropTarget.pageIndex, dropTarget.targetIndex)
+                            }
+                            pages.size > 1 -> {
+                                onPlaceAppOnPageAt(draggedApp, 1, pages[1].shortcuts.size)
+                            }
+                            else -> {
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("Drag right to create an Apps page to drop shortcuts")
+                                }
                             }
                         }
                     }
+                    workspaceState.clearPendingOverflowPage()
                     drawerDragSession = null
                     drawerOpen = false
                     drawerAutoFocusSearch = false
                     onClearSearch()
                 },
                 onDragToHomeCancel = {
+                    workspaceState.clearPendingOverflowPage()
                     drawerDragSession = null
                 },
                 isDragTransparent = isDraggingFromDrawer,
                 onClose = {
+                    workspaceState.clearPendingOverflowPage()
                     drawerDragSession = null
                     drawerOpen = false
                     drawerAutoFocusSearch = false

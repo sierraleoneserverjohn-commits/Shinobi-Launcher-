@@ -540,6 +540,157 @@ object HomeLayoutLogic {
         )
     }
 
+    /**
+     * Atomically creates a new home page at the end and places [shortcut] onto it
+     * (used when dragging beyond the last page from App Drawer).
+     */
+    fun createPageAndPlaceShortcut(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        shortcut: HomePageShortcut,
+        maxPerPage: Int = 25,
+        customTitle: String? = null
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (shortcut.packageName.isBlank() || shortcut.activityName.isBlank()) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid app shortcut")
+        }
+        if (maxPerPage <= 0) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Target page capacity is zero")
+        }
+        val addedResult = addPage(safePages, safeDefault, customTitle)
+        if (!addedResult.changed) {
+            return addedResult
+        }
+        val newPageIndex = addedResult.pages.lastIndex
+        val newPage = addedResult.pages[newPageIndex].copy(shortcuts = listOf(shortcut))
+        val updated = addedResult.pages.toMutableList().apply { set(newPageIndex, newPage) }
+        return HomeLayoutMutationResult(
+            pages = updated,
+            defaultPageIndex = addedResult.defaultPageIndex,
+            changed = true,
+            message = "Created \"${newPage.title}\" with ${shortcut.label}"
+        )
+    }
+
+    /**
+     * Atomically creates a new overflow home page at the end and moves [shortcutKey]
+     * from [fromPageIndex] onto that newly created page. If [fromPageIndex] was an extra
+     * overflow page (>= 2) that is now empty and not the default page, it is cleaned up.
+     */
+    fun createPageAndMoveShortcut(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        fromPageIndex: Int,
+        shortcutKey: String,
+        maxPerPage: Int = 25,
+        customTitle: String? = null
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (fromPageIndex !in safePages.indices) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Invalid source home page")
+        }
+        if (maxPerPage <= 0) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Target page capacity is zero")
+        }
+        val sourcePage = safePages[fromPageIndex]
+        val shortcut = sourcePage.shortcuts.firstOrNull { it.uniqueKey == shortcutKey }
+            ?: return HomeLayoutMutationResult(safePages, safeDefault, false, "Shortcut not found")
+
+        val addedResult = addPage(safePages, safeDefault, customTitle)
+        if (!addedResult.changed) {
+            return addedResult
+        }
+        val newPageIndex = addedResult.pages.lastIndex
+        val updated = addedResult.pages.toMutableList()
+        updated[fromPageIndex] = sourcePage.copy(
+            shortcuts = sourcePage.shortcuts.filterNot { it.uniqueKey == shortcutKey }
+        )
+        val createdTitle = updated[newPageIndex].title
+        updated[newPageIndex] = updated[newPageIndex].copy(shortcuts = listOf(shortcut))
+
+        val cleaned = cleanupEmptyOverflowPage(
+            pages = updated,
+            defaultPageIndex = addedResult.defaultPageIndex,
+            candidatePageIndex = fromPageIndex
+        )
+        return HomeLayoutMutationResult(
+            pages = cleaned.pages,
+            defaultPageIndex = cleaned.defaultPageIndex,
+            changed = true,
+            message = "Moved ${shortcut.label} to \"$createdTitle\""
+        )
+    }
+
+    /**
+     * Cleans up an unnecessary empty overflow page (index >= 2) if it became empty
+     * after moving or removing its last shortcut, while always preserving the Hero
+     * page (index 0), primary Apps page (index 1), and current default page.
+     */
+    fun cleanupEmptyOverflowPage(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        candidatePageIndex: Int
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        if (candidatePageIndex < 2 ||
+            candidatePageIndex !in safePages.indices ||
+            candidatePageIndex == safeDefault ||
+            safePages.size <= MIN_PAGES
+        ) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Page preserved")
+        }
+        val target = safePages[candidatePageIndex]
+        if (target.shortcuts.isNotEmpty()) {
+            return HomeLayoutMutationResult(safePages, safeDefault, false, "Page is not empty")
+        }
+        val updated = safePages.toMutableList().apply { removeAt(candidatePageIndex) }
+        val updatedDefault = when {
+            safeDefault > candidatePageIndex -> safeDefault - 1
+            safeDefault >= updated.size -> updated.lastIndex
+            else -> safeDefault
+        }
+        return HomeLayoutMutationResult(
+            pages = updated,
+            defaultPageIndex = updatedDefault,
+            changed = true,
+            message = "Cleaned up empty page \"${target.title}\""
+        )
+    }
+
+    /**
+     * Resolves a persisted shortcut against currently installed apps by exact activity key first,
+     * falling back cleanly to package name if an app update changed its launcher activity alias.
+     */
+    fun <T> resolveShortcutMatch(
+        shortcut: HomePageShortcut,
+        byKey: Map<String, T>,
+        byPackage: Map<String, T>
+    ): T? = byKey[shortcut.uniqueKey] ?: byPackage[shortcut.packageName]
+
+    /**
+     * Safely strips shortcuts whose packages are confirmed uninstalled without crashing or dropping valid pages.
+     */
+    fun pruneUnavailableShortcuts(
+        pages: List<HomePageData>,
+        defaultPageIndex: Int,
+        installedPackages: Set<String>
+    ): HomeLayoutMutationResult {
+        val (safePages, safeDefault) = normalize(pages, defaultPageIndex)
+        var anyChanged = false
+        val pruned = safePages.map { page ->
+            val kept = page.shortcuts.filter { it.packageName in installedPackages }
+            if (kept.size != page.shortcuts.size) anyChanged = true
+            page.copy(shortcuts = kept)
+        }
+        return HomeLayoutMutationResult(
+            pages = pruned,
+            defaultPageIndex = safeDefault,
+            changed = anyChanged,
+            message = if (anyChanged) "Removed unavailable app shortcuts" else "All shortcuts available"
+        )
+    }
+
     // --- Permanent 4 Home Shortcut Card Slot Persistence ---
 
     private const val CARD_SLOTS_HEADER = "cards_v1"

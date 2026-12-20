@@ -236,4 +236,165 @@ class HomeLayoutLogicTest {
         assertEquals(defaults, HomeLayoutLogic.decodeCardSlots(null))
         assertEquals(defaults, HomeLayoutLogic.decodeCardSlots("invalid_header"))
     }
+
+    @Test
+    fun dragBeyondLastPageCreatesNewPagePlacesOrMovesShortcutAndRespectsMaxPages() {
+        val basePages = HomeLayoutLogic.defaultPages()
+
+        // Placing from drawer onto a newly created overflow page
+        val createdFromDrawer = HomeLayoutLogic.createPageAndPlaceShortcut(
+            pages = basePages,
+            defaultPageIndex = 0,
+            shortcut = spotify
+        )
+        assertTrue(createdFromDrawer.changed)
+        assertEquals(3, createdFromDrawer.pages.size)
+        assertEquals(listOf(spotify), createdFromDrawer.pages[2].shortcuts)
+
+        // Add WhatsApp onto page 1, then drag WhatsApp beyond last page -> creates page 4 and moves it
+        val withWhatsappOnApps = HomeLayoutLogic.placeShortcut(
+            pages = createdFromDrawer.pages,
+            defaultPageIndex = 0,
+            pageIndex = 1,
+            shortcut = whatsapp
+        )
+        assertTrue(withWhatsappOnApps.changed)
+
+        val movedToOverflow = HomeLayoutLogic.createPageAndMoveShortcut(
+            pages = withWhatsappOnApps.pages,
+            defaultPageIndex = 0,
+            fromPageIndex = 1,
+            shortcutKey = whatsapp.uniqueKey
+        )
+        assertTrue(movedToOverflow.changed)
+        assertEquals(4, movedToOverflow.pages.size)
+        assertTrue(movedToOverflow.pages[1].shortcuts.isEmpty())
+        assertEquals(listOf(whatsapp), movedToOverflow.pages[3].shortcuts)
+
+        // Fill up to MAX_PAGES and verify overflow page creation is blocked safely without modifying pages
+        var maxedPages = movedToOverflow.pages
+        while (maxedPages.size < HomeLayoutLogic.MAX_PAGES) {
+            maxedPages = HomeLayoutLogic.addPage(maxedPages, 0).pages
+        }
+        val blockedOverflow = HomeLayoutLogic.createPageAndPlaceShortcut(maxedPages, 0, camera)
+        assertFalse(blockedOverflow.changed)
+        assertEquals(HomeLayoutLogic.MAX_PAGES, blockedOverflow.pages.size)
+        assertTrue(blockedOverflow.pages.none { page -> page.shortcuts.any { it.uniqueKey == camera.uniqueKey } })
+    }
+
+    @Test
+    fun dragLastShortcutFromExtraOverflowPageToNewOverflowCleansUpEmptiedPage() {
+        val pages = listOf(
+            HomePageData("p0", "Sage Home", emptyList()),
+            HomePageData("p1", "Apps", listOf(camera)),
+            HomePageData("p2", "Page 3", listOf(spotify))
+        )
+        val result = HomeLayoutLogic.createPageAndMoveShortcut(
+            pages = pages,
+            defaultPageIndex = 0,
+            fromPageIndex = 2,
+            shortcutKey = spotify.uniqueKey
+        )
+        assertTrue(result.changed)
+        // Old empty overflow page 2 is cleaned up so we still have 3 pages, with Spotify now on the new trailing page
+        assertEquals(3, result.pages.size)
+        assertEquals("page_4", result.pages.last().id)
+        assertEquals(listOf(spotify), result.pages.last().shortcuts)
+    }
+
+    @Test
+    fun cleanupEmptyOverflowPagePreservesHeroAppsDefaultAndNonEmptyPages() {
+        val pages = listOf(
+            HomePageData("p0", "Sage Home", emptyList()),
+            HomePageData("p1", "Apps", emptyList()),
+            HomePageData("p2", "Extra Empty", emptyList()),
+            HomePageData("p3", "Default Extra Empty", emptyList()),
+            HomePageData("p4", "Populated Extra", listOf(whatsapp))
+        )
+
+        // Index 0 and Index 1 are preserved even when empty
+        assertFalse(HomeLayoutLogic.cleanupEmptyOverflowPage(pages, defaultPageIndex = 3, candidatePageIndex = 0).changed)
+        assertFalse(HomeLayoutLogic.cleanupEmptyOverflowPage(pages, defaultPageIndex = 3, candidatePageIndex = 1).changed)
+
+        // Default page (index 3) and non-empty page (index 4) are preserved
+        assertFalse(HomeLayoutLogic.cleanupEmptyOverflowPage(pages, defaultPageIndex = 3, candidatePageIndex = 3).changed)
+        assertFalse(HomeLayoutLogic.cleanupEmptyOverflowPage(pages, defaultPageIndex = 3, candidatePageIndex = 4).changed)
+
+        // Extra non-default empty overflow page (index 2) is cleaned up and defaultPageIndex shifts cleanly from 3 -> 2
+        val cleaned = HomeLayoutLogic.cleanupEmptyOverflowPage(pages, defaultPageIndex = 3, candidatePageIndex = 2)
+        assertTrue(cleaned.changed)
+        assertEquals(listOf("p0", "p1", "p3", "p4"), cleaned.pages.map { it.id })
+        assertEquals(2, cleaned.defaultPageIndex)
+        assertEquals("p3", cleaned.pages[cleaned.defaultPageIndex].id)
+    }
+
+    @Test
+    fun resolveShortcutMatchAndPruneHandleUpdatedAndUninstalledAppsSafely() {
+        val appsByKey = mapOf(
+            "com.whatsapp/.MainAliasV2" to "WhatsAppUpdated",
+            "com.spotify.music/.MainActivity" to "Spotify"
+        )
+        val appsByPkg = mapOf(
+            "com.whatsapp" to "WhatsAppUpdated",
+            "com.spotify.music" to "Spotify"
+        )
+
+        // Exact key matches Spotify
+        assertEquals("Spotify", HomeLayoutLogic.resolveShortcutMatch(spotify, appsByKey, appsByPkg))
+        // Activity rename falls back cleanly by packageName without crashing
+        assertEquals("WhatsAppUpdated", HomeLayoutLogic.resolveShortcutMatch(whatsapp, appsByKey, appsByPkg))
+        // Uninstalled app returns null safely
+        assertEquals(null, HomeLayoutLogic.resolveShortcutMatch(camera, appsByKey, appsByPkg))
+
+        // Pruning uninstalled package strips Camera safely while keeping installed pages intact
+        val pages = listOf(
+            HomePageData("p0", "Sage Home", emptyList()),
+            HomePageData("p1", "Apps", listOf(whatsapp, camera, spotify))
+        )
+        val pruned = HomeLayoutLogic.pruneUnavailableShortcuts(
+            pages = pages,
+            defaultPageIndex = 1,
+            installedPackages = setOf("com.whatsapp", "com.spotify.music")
+        )
+        assertTrue(pruned.changed)
+        assertEquals(listOf(whatsapp, spotify), pruned.pages[1].shortcuts)
+        assertEquals(1, pruned.defaultPageIndex)
+    }
+
+    @Test
+    fun sharedPagesPersistAcrossThemeSwitchingAndMultiPageEncodeDecodeRestart() {
+        val customPages = listOf(
+            HomePageData("page_sage_home", "Sage Home", emptyList()),
+            HomePageData("page_apps_1", "Apps", listOf(whatsapp, camera)),
+            HomePageData("page_3", "Media", listOf(spotify))
+        )
+        val encoded = HomeLayoutLogic.encodePages(customPages)
+        val restored = HomeLayoutLogic.decodePages(encoded)
+        assertEquals(customPages, restored)
+
+        val sageSettings = com.shinobi.launcher.core.model.LauncherSettings(
+            activeThemeId = "naruto_sage_mode",
+            homePages = restored,
+            defaultHomePageIndex = 1,
+            defaultMusicAppPackage = "com.spotify.music"
+        )
+        val kuramaSettings = sageSettings.copy(activeThemeId = "naruto_kurama")
+        assertEquals(sageSettings.homePages, kuramaSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, kuramaSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, kuramaSettings.defaultMusicAppPackage)
+
+        val itachiSettings = kuramaSettings.copy(
+            activeThemeId = "itachi_akatsuki",
+            itachiCrowsEnabled = false,
+            itachiSusanooEnabled = false,
+            itachiReducedMotion = true
+        )
+        assertEquals(sageSettings.homePages, itachiSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, itachiSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, itachiSettings.defaultMusicAppPackage)
+        assertEquals(sageSettings.homeCardSlots, itachiSettings.homeCardSlots)
+        assertEquals(sageSettings.kuramaOrbitSlots, itachiSettings.kuramaOrbitSlots)
+        assertTrue(itachiSettings.itachiReducedMotion)
+        assertFalse(itachiSettings.itachiCrowsEnabled)
+    }
 }

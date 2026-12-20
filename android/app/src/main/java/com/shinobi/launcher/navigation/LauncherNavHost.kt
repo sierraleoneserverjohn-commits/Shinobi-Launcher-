@@ -56,15 +56,18 @@ fun LauncherNavHost(
     onMoveHomePage: (Int, Int) -> Unit,
     onPinAppToHomePage: (AppEntry, Int) -> Unit,
     onPlaceAppOnPageAt: (AppEntry, Int, Int) -> Unit,
+    onCreatePageAndPlaceApp: (AppEntry) -> Unit = {},
     onReorderShortcutOnPage: (Int, Int, Int) -> Unit,
     onMoveShortcutBetweenPagesAt: (Int, String, Int, Int) -> Unit,
-    onRemoveShortcutFromHomePage: (Int, String) -> Unit,
+    onCreatePageAndMoveShortcut: (Int, String) -> Unit = { _, _ -> },
+    onRemoveShortcutFromHomePage: (Int, String, String?) -> Unit,
     onAssignHomeCardSlot: (HomeCardSlotId, AppEntry) -> Unit,
     onResetHomeCardSlot: (HomeCardSlotId) -> Unit,
     onAssignOrbitSlot: (OrbitSlotId, AppEntry) -> Unit = { _, _ -> },
     onResetOrbitSlot: (OrbitSlotId) -> Unit = {},
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
+    onSelectDefaultMusicApp: (String?) -> Unit = {},
     onLaunchShortcut: (ResolvedShortcut) -> Unit,
     onLaunchApp: (AppEntry) -> Boolean,
     onOpenAppInfo: (String) -> Unit,
@@ -147,6 +150,7 @@ fun LauncherNavHost(
                 onMoveHomePage = onMoveHomePage,
                 onSetHomeGrid = onSetHomeGrid,
                 onSetPageTransitionStyle = onSetPageTransitionStyle,
+                onSelectDefaultMusicApp = onSelectDefaultMusicApp,
                 onClearCaches = onRefreshCaches,
                 onClearFeedback = onClearFeedback
             )
@@ -232,8 +236,10 @@ fun LauncherNavHost(
                 onOpenThemeGallery = { navController.navigate(Routes.HUB) },
                 onPinAppToPage = onPinAppToHomePage,
                 onPlaceAppOnPageAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
                 onReorderShortcutOnPage = onReorderShortcutOnPage,
                 onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
                 onRemoveShortcutFromPage = onRemoveShortcutFromHomePage,
                 onAssignHomeCardSlot = onAssignHomeCardSlot,
                 onResetHomeCardSlot = onResetHomeCardSlot,
@@ -266,6 +272,7 @@ fun LauncherNavHost(
                         launchSingleTop = true
                     }
                 },
+                onSelectDefaultMusicApp = onSelectDefaultMusicApp,
                 onRefreshCaches = onRefreshCaches,
                 onBack = { navController.popBackStack() }
             )

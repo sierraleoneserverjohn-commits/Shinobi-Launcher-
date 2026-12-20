@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -53,15 +55,19 @@ import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.R
 import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.model.AnimationIntensity
+import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.ClockStyle
 import com.shinobi.launcher.core.model.DockStyle
 import com.shinobi.launcher.core.model.DrawerAppearance
 import com.shinobi.launcher.core.model.GridSpacingScale
+import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.core.model.IconSizeScale
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.PerformanceMode
+import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
+import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
 import com.shinobi.launcher.ui.designsystem.ShinobiConfirmDialog
 import com.shinobi.launcher.ui.designsystem.ShinobiFullLogo
@@ -89,6 +95,7 @@ fun SettingsScreen(
     onOpenHomeSettings: () -> Unit,
     onOpenHomeLauncher: () -> Unit,
     onOpenThemeGallery: () -> Unit,
+    onSelectDefaultMusicApp: (String?) -> Unit = {},
     onRefreshCaches: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -108,6 +115,7 @@ fun SettingsScreen(
         onOpenHomeLauncher = onOpenHomeLauncher,
         onOpenThemes = onOpenThemeGallery,
         onOpenHub = onOpenThemeGallery,
+        onSelectDefaultMusicApp = onSelectDefaultMusicApp,
         onRefreshCaches = onRefreshCaches
     )
 }
@@ -142,6 +150,7 @@ fun ShinobiSettingsContent(
     onOpenHomeLauncher: () -> Unit,
     onOpenThemes: () -> Unit,
     onOpenHub: (() -> Unit)? = null,
+    onSelectDefaultMusicApp: (String?) -> Unit = {},
     onRefreshCaches: () -> Unit
 ) {
     val pack = LocalShinobiThemePack.current
@@ -151,6 +160,7 @@ fun ShinobiSettingsContent(
     var showClearCacheDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showLicensesDialog by remember { mutableStateOf(false) }
+    var showMusicAppPickerDialog by remember { mutableStateOf(false) }
 
     val pages = HomeLayoutLogic.normalize(settings.homePages, settings.defaultHomePageIndex).first
     val safeDefaultIndex = HomeLayoutLogic.clampDefaultPageIndex(settings.defaultHomePageIndex, pages.size)
@@ -446,6 +456,98 @@ fun ShinobiSettingsContent(
                 }
             }
 
+            if (pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO) {
+                item(key = "sec_itachi") {
+                    SettingsSectionBlock(
+                        iconRes = R.drawable.ic_emblem_sharingan,
+                        title = "Itachi Uchiha Edition",
+                        subtitle = "Dedicated wallpaper, Mangekyō Sharingan motion, crows, chakra, Susanoo & feedback (isolated from Sage Mode and Kurama)"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFFA8172D).copy(alpha = 0.55f))
+                            ) {
+                                Text("Itachi Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
+                            }
+                            if (!settings.customWallpaperUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                                ) {
+                                    Text("Use Default Art", color = Color(0xFFD92738), maxLines = 1)
+                                }
+                            }
+                        }
+                        SegmentRow(
+                            label = "Itachi clock appearance",
+                            options = ClockStyle.entries.map {
+                                it to when (it) {
+                                    ClockStyle.EDITORIAL_STACK -> "Mangekyō Bold"
+                                    ClockStyle.CLASSIC_INLINE -> "Inline"
+                                    ClockStyle.MINIMAL_COMPACT -> "Compact"
+                                }
+                            },
+                            selected = settings.clockStyle,
+                            onSelect = { style -> onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
+                        SwitchRow(
+                            title = "24-hour Sharingan clock",
+                            subtitle = "Display hours 00–23 on the Mangekyō centerpiece",
+                            checked = settings.use24HourClock,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                        )
+                        SettingsDivider()
+                        SegmentRow(
+                            label = "Sharingan animation intensity",
+                            options = AnimationIntensity.entries.map { it to it.displayName },
+                            selected = settings.itachiSharinganIntensity,
+                            onSelect = { level -> onUpdateSettings { it.copy(itachiSharinganIntensity = level) } }
+                        )
+                        SwitchRow(
+                            title = "Animated crows",
+                            subtitle = "Flapping black crow flights and drifting ash feathers across the crimson moon",
+                            checked = settings.itachiCrowsEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiCrowsEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Crimson chakra effects",
+                            subtitle = "Floating crimson embers and Sharingan horizon glow",
+                            checked = settings.itachiChakraEffectsEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiChakraEffectsEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Susanoo spectral presence",
+                            subtitle = "Screen-blended crimson spectral armor layer behind Itachi",
+                            checked = settings.itachiSusanooEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiSusanooEnabled = c) } }
+                        )
+                        SettingsDivider()
+                        SwitchRow(
+                            title = "Sound effects",
+                            subtitle = "Subtle audio click feedback on Sharingan radial ring taps",
+                            checked = settings.itachiSoundEffectsEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiSoundEffectsEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Haptic feedback",
+                            subtitle = "Tactile impulse when activating Sharingan navigation destinations",
+                            checked = settings.itachiHapticFeedbackEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiHapticFeedbackEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Reduced motion (Itachi Edition)",
+                            subtitle = "Pauses rotating Mangekyō crest, flapping crows, chakra embers & wallpaper breathing",
+                            checked = settings.itachiReducedMotion,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(itachiReducedMotion = c) } }
+                        )
+                    }
+                }
+            }
+
             // C. HOME SCREEN
             item(key = "sec_home") {
                 SettingsSectionBlock(
@@ -684,6 +786,31 @@ fun ShinobiSettingsContent(
                         checked = settings.showMusicWidget,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showMusicWidget = c) } }
                     )
+
+                    val selectedMusicPkg = settings.defaultMusicAppPackage
+                    val resolvedMusicShortcut = uiState.shortcuts.firstOrNull { it.type == HomeShortcutType.MUSIC }
+                    val selectedMusicEntry = remember(selectedMusicPkg, uiState.musicAppCandidates, uiState.installedApps) {
+                        selectedMusicPkg?.let { pkg ->
+                            uiState.musicAppCandidates.firstOrNull { it.packageName == pkg }
+                                ?: uiState.installedApps.firstOrNull { it.packageName == pkg && !it.isFrozen }
+                        }
+                    }
+                    val musicSubtitle = when {
+                        selectedMusicPkg.isNullOrBlank() ->
+                            if (resolvedMusicShortcut?.isAvailable == true) {
+                                "System Default (${resolvedMusicShortcut.resolvedPackageName ?: "Auto"})"
+                            } else {
+                                "System Default (Auto)"
+                            }
+                        selectedMusicEntry != null -> selectedMusicEntry.label
+                        else -> "Unavailable ($selectedMusicPkg) · using fallback"
+                    }
+                    DefaultMusicAppSelectorRow(
+                        selectedApp = selectedMusicEntry,
+                        subtitle = musicSubtitle,
+                        onClick = { showMusicAppPickerDialog = true }
+                    )
+
                     SwitchRow(
                         title = "Date readout",
                         subtitle = "Show current day and date on the Home screen",
@@ -905,6 +1032,20 @@ fun ShinobiSettingsContent(
                     Text("Close", color = ShinobiTokens.ChakraOrange)
                 }
             }
+        )
+    }
+
+    if (showMusicAppPickerDialog) {
+        DefaultMusicAppPickerDialog(
+            selectedPackage = settings.defaultMusicAppPackage,
+            musicCandidates = uiState.musicAppCandidates,
+            allInstalledApps = uiState.installedApps,
+            selfPackageName = context.packageName,
+            onSelect = { pkg ->
+                onSelectDefaultMusicApp(pkg)
+                showMusicAppPickerDialog = false
+            },
+            onDismiss = { showMusicAppPickerDialog = false }
         )
     }
 }
@@ -1165,6 +1306,294 @@ private fun <T> SegmentRow(
                         modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DefaultMusicAppSelectorRow(
+    selectedApp: AppEntry?,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (selectedApp != null) {
+            SageModeAppIcon(
+                icon = selectedApp.icon,
+                label = selectedApp.label,
+                size = 32.dp,
+                isIsolatedGlyph = selectedApp.iconIsIsolatedGlyph,
+                elevatedFrame = false
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(ShinobiTokens.BgCharcoal),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_ui_graphic_eq),
+                    contentDescription = null,
+                    tint = ShinobiTokens.MutedGold,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = "Default Music App",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                color = ShinobiTokens.TextPrimary
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = ShinobiTokens.TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_ui_chevron_right),
+            contentDescription = null,
+            tint = ShinobiTokens.TextMuted,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+@Composable
+private fun DefaultMusicAppPickerDialog(
+    selectedPackage: String?,
+    musicCandidates: List<AppEntry>,
+    allInstalledApps: List<AppEntry>,
+    selfPackageName: String,
+    onSelect: (String?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var showAllApps by remember { mutableStateOf(musicCandidates.isEmpty()) }
+    val musicPackages = remember(musicCandidates) { musicCandidates.map { it.packageName }.toSet() }
+    val otherInstalledApps = remember(allInstalledApps, musicPackages, selfPackageName) {
+        allInstalledApps
+            .filter { !it.isFrozen && it.packageName != selfPackageName && it.packageName !in musicPackages }
+            .sortedBy { it.label.lowercase() }
+    }
+    val selectedMissing = !selectedPackage.isNullOrBlank() &&
+        musicCandidates.none { it.packageName == selectedPackage } &&
+        allInstalledApps.none { it.packageName == selectedPackage && !it.isFrozen }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ShinobiTokens.SurfaceElevated,
+        titleContentColor = ShinobiTokens.TextPrimary,
+        textContentColor = ShinobiTokens.TextSecondary,
+        title = { Text("Default Music App", style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Select the app launched by Home music widgets and Music shortcuts.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ShinobiTokens.TextSecondary
+                )
+                if (selectedMissing) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = ShinobiTokens.ChakraOrange.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, ShinobiTokens.ChakraOrange.copy(alpha = 0.4f))
+                    ) {
+                        Text(
+                            text = "Previously selected app ($selectedPackage) is currently unavailable. Falling back automatically until updated.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ShinobiTokens.TextPrimary,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
+                HorizontalDivider(color = ShinobiTokens.BorderHairline)
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 310.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    item(key = "music_system_default") {
+                        MusicAppOptionItem(
+                            label = "System Default (Auto)",
+                            subtitle = "Automatically picks the device's default music player",
+                            app = null,
+                            isSelected = selectedPackage.isNullOrBlank(),
+                            onClick = { onSelect(null) }
+                        )
+                    }
+
+                    if (musicCandidates.isNotEmpty()) {
+                        item(key = "header_detected") {
+                            Text(
+                                text = "Detected music & audio apps",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.MutedGold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                        items(musicCandidates, key = { "music_${it.packageName}" }) { app ->
+                            MusicAppOptionItem(
+                                label = app.label,
+                                subtitle = app.packageName,
+                                app = app,
+                                isSelected = selectedPackage == app.packageName,
+                                onClick = { onSelect(app.packageName) }
+                            )
+                        }
+                    }
+
+                    if (otherInstalledApps.isNotEmpty()) {
+                        item(key = "toggle_all_apps") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { showAllApps = !showAllApps }
+                                    .padding(vertical = 6.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = if (showAllApps) "Hide other installed apps" else "Show all installed apps (${otherInstalledApps.size})",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = ShinobiTokens.ChakraOrange
+                                )
+                                Icon(
+                                    painter = painterResource(
+                                        id = if (showAllApps) R.drawable.ic_ui_keyboard_arrow_up
+                                        else R.drawable.ic_ui_keyboard_arrow_down
+                                    ),
+                                    contentDescription = null,
+                                    tint = ShinobiTokens.ChakraOrange,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                        if (showAllApps) {
+                            items(otherInstalledApps, key = { "other_${it.packageName}" }) { app ->
+                                MusicAppOptionItem(
+                                    label = app.label,
+                                    subtitle = app.packageName,
+                                    app = app,
+                                    isSelected = selectedPackage == app.packageName,
+                                    onClick = { onSelect(app.packageName) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (!selectedPackage.isNullOrBlank()) {
+                TextButton(onClick = { onSelect(null) }) {
+                    Text("Reset to Auto", color = ShinobiTokens.MutedGold)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = ShinobiTokens.TextSecondary)
+            }
+        }
+    )
+}
+
+@Composable
+private fun MusicAppOptionItem(
+    label: String,
+    subtitle: String,
+    app: AppEntry?,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = if (isSelected) ShinobiTokens.ChakraOrange.copy(alpha = 0.16f) else ShinobiTokens.BgCharcoal,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isSelected) ShinobiTokens.MutedGold.copy(alpha = 0.7f) else ShinobiTokens.BorderHairline
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (app != null) {
+                SageModeAppIcon(
+                    icon = app.icon,
+                    label = app.label,
+                    size = 34.dp,
+                    isIsolatedGlyph = app.iconIsIsolatedGlyph,
+                    elevatedFrame = false
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ShinobiTokens.SurfaceCard),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_ui_graphic_eq),
+                        contentDescription = null,
+                        tint = ShinobiTokens.MutedGold,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    color = ShinobiTokens.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.TextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (isSelected) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_ui_check_circle),
+                    contentDescription = "Selected",
+                    tint = ShinobiTokens.MutedGold,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }

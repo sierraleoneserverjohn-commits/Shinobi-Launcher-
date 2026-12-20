@@ -53,6 +53,7 @@ import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
+import com.shinobi.launcher.ui.itachi.ItachiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 
 /**
@@ -377,6 +378,16 @@ private fun LiveMiniHomePreviewTile(
                         }
                     if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
                         KuramaHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else if (pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO) {
+                        ItachiHomeContent(
                             settings = previewSettings,
                             deviceStatus = deviceStatus,
                             shortcuts = emptyList(),

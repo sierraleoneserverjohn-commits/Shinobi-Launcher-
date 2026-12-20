@@ -117,6 +117,7 @@ fun AppDrawerSheet(
     val pack = LocalShinobiThemePack.current
     val palette = pack.palette
     val isKurama = pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT
+    val isItachi = pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
     var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
     val drawerInteractionSource = remember { MutableInteractionSource() }
@@ -188,14 +189,18 @@ fun AppDrawerSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    if (isKurama) {
-                        Brush.verticalGradient(
+                    when {
+                        isKurama -> Brush.verticalGradient(
                             0.0f to Color(0xFF0A0405).copy(alpha = (overlayAlpha + 0.14f).coerceAtMost(0.95f)),
                             0.42f to Color(0xFF1A0708).copy(alpha = (overlayAlpha + 0.04f).coerceAtMost(0.88f)),
                             1.0f to Color(0xFF070506).copy(alpha = 0.96f)
                         )
-                    } else {
-                        Brush.verticalGradient(
+                        isItachi -> Brush.verticalGradient(
+                            0.0f to Color(0xFF08090D).copy(alpha = (overlayAlpha + 0.16f).coerceAtMost(0.96f)),
+                            0.45f to Color(0xFF17171D).copy(alpha = (overlayAlpha + 0.06f).coerceAtMost(0.90f)),
+                            1.0f to Color(0xFF08090D).copy(alpha = 0.97f)
+                        )
+                        else -> Brush.verticalGradient(
                             0.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.08f).coerceAtMost(0.95f)),
                             0.5f to baseBackdrop.copy(alpha = overlayAlpha),
                             1.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.12f).coerceAtMost(0.96f))
@@ -211,6 +216,18 @@ fun AppDrawerSheet(
                         Brush.radialGradient(
                             0.0f to Color(0xFFC92820).copy(alpha = 0.22f),
                             0.62f to Color.Transparent
+                        )
+                    )
+            )
+        } else if (isItachi) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            0.0f to Color(0xFFA8172D).copy(alpha = 0.16f),
+                            0.58f to Color(0xFF480C18).copy(alpha = 0.08f),
+                            1.0f to Color.Transparent
                         )
                     )
             )
@@ -271,14 +288,29 @@ fun AppDrawerSheet(
                     .padding(horizontal = 18.dp)
                     .clip(searchShape)
                     .background(
-                        if (isKurama) Color(0xFF190A0B).copy(alpha = 0.92f)
-                        else Color(0xFF181B24).copy(alpha = 0.90f)
+                        when {
+                            isKurama -> Color(0xFF190A0B).copy(alpha = 0.92f)
+                            isItachi -> Color(0xFF17171D).copy(alpha = 0.94f)
+                            else -> Color(0xFF181B24).copy(alpha = 0.90f)
+                        }
                     )
                     .border(
                         width = 1.dp,
                         brush = Brush.linearGradient(
-                            0.0f to palette.secondaryAccent.copy(alpha = if (isKurama) 0.56f else 0.36f),
-                            1.0f to palette.primaryAccent.copy(alpha = if (isKurama) 0.42f else 0.24f)
+                            0.0f to palette.secondaryAccent.copy(
+                                alpha = when {
+                                    isKurama -> 0.56f
+                                    isItachi -> 0.48f
+                                    else -> 0.36f
+                                }
+                            ),
+                            1.0f to palette.primaryAccent.copy(
+                                alpha = when {
+                                    isKurama -> 0.42f
+                                    isItachi -> 0.36f
+                                    else -> 0.24f
+                                }
+                            )
                         ),
                         shape = searchShape
                     )
@@ -352,16 +384,26 @@ fun AppDrawerSheet(
                             .background(
                                 when {
                                     selected && isKurama -> Color(0xFFC92820).copy(alpha = 0.34f)
+                                    selected && isItachi -> Color(0xFFA8172D).copy(alpha = 0.30f)
                                     selected -> palette.primaryAccent.copy(alpha = 0.28f)
                                     isKurama -> Color(0xFF1A0A0B).copy(alpha = 0.80f)
+                                    isItachi -> Color(0xFF17171D).copy(alpha = 0.84f)
                                     else -> Color(0xFF171A23).copy(alpha = 0.72f)
                                 }
                             )
                             .border(
                                 width = 1.dp,
-                                color = if (selected) palette.secondaryAccent.copy(alpha = if (isKurama) 0.72f else 0.58f)
-                                else if (isKurama) Color(0xFFC92820).copy(alpha = 0.28f)
-                                else palette.borderHairline.copy(alpha = 0.24f),
+                                color = if (selected) palette.secondaryAccent.copy(
+                                    alpha = when {
+                                        isKurama -> 0.72f
+                                        isItachi -> 0.68f
+                                        else -> 0.58f
+                                    }
+                                ) else when {
+                                    isKurama -> Color(0xFFC92820).copy(alpha = 0.28f)
+                                    isItachi -> Color(0xFFA8172D).copy(alpha = 0.24f)
+                                    else -> palette.borderHairline.copy(alpha = 0.24f)
+                                },
                                 shape = chipShape
                             )
                             .clickable {

@@ -43,6 +43,7 @@ class LauncherPreferences(private val context: Context) {
         val SHOW_BATTERY_WIDGET = booleanPreferencesKey("show_battery_widget")
         val SHOW_MUSIC_WIDGET = booleanPreferencesKey("show_music_widget")
         val SHOW_GREETING = booleanPreferencesKey("show_greeting")
+        val DEFAULT_MUSIC_APP_PACKAGE = stringPreferencesKey("default_music_app_package")
         val ICON_SIZE_SCALE = stringPreferencesKey("icon_size_scale")
         val GRID_SPACING_SCALE = stringPreferencesKey("grid_spacing_scale")
         val DOCK_STYLE = stringPreferencesKey("dock_style")
@@ -61,6 +62,13 @@ class LauncherPreferences(private val context: Context) {
         val HOME_CARD_SLOTS_DATA = stringPreferencesKey("home_card_slots_data")
         val KURAMA_ORBIT_SLOTS_DATA = stringPreferencesKey("kurama_orbit_slots_data")
         val THEME_SNAPSHOTS_DATA = stringPreferencesKey("theme_snapshots_data")
+        val ITACHI_SHARINGAN_INTENSITY = stringPreferencesKey("itachi_sharingan_intensity")
+        val ITACHI_CROWS_ENABLED = booleanPreferencesKey("itachi_crows_enabled")
+        val ITACHI_CHAKRA_EFFECTS_ENABLED = booleanPreferencesKey("itachi_chakra_effects_enabled")
+        val ITACHI_SUSANOO_ENABLED = booleanPreferencesKey("itachi_susanoo_enabled")
+        val ITACHI_HAPTIC_ENABLED = booleanPreferencesKey("itachi_haptic_enabled")
+        val ITACHI_SOUND_ENABLED = booleanPreferencesKey("itachi_sound_enabled")
+        val ITACHI_REDUCED_MOTION = booleanPreferencesKey("itachi_reduced_motion")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -100,16 +108,22 @@ class LauncherPreferences(private val context: Context) {
             updatedSnapshots[current.activeThemeId] = outgoingSnapshot
 
             // 2. Restore incoming theme snapshot (or theme-appropriate defaults)
-            val incoming = updatedSnapshots[themeId] ?: if (themeId == "naruto_kurama") {
-                com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+            val incoming = updatedSnapshots[themeId] ?: when (themeId) {
+                "naruto_kurama" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
                     customWallpaperUri = null,
                     clockStyle = ClockStyle.CLASSIC_INLINE,
                     dockStyle = DockStyle.OBSIDIAN_MINIMAL,
                     drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
                     animationIntensity = AnimationIntensity.BALANCED
                 )
-            } else {
-                com.shinobi.launcher.core.model.ThemePreferencesSnapshot()
+                "itachi_akatsuki" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.EDITORIAL_STACK,
+                    dockStyle = DockStyle.OBSIDIAN_MINIMAL,
+                    drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+                else -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot()
             }
 
             current.copy(
@@ -154,6 +168,12 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.SHOW_BATTERY_WIDGET] = next.showBatteryWidget
             prefs[Keys.SHOW_MUSIC_WIDGET] = next.showMusicWidget
             prefs[Keys.SHOW_GREETING] = next.showGreeting
+            val cleanMusicPkg = next.defaultMusicAppPackage?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanMusicPkg == null) {
+                prefs.remove(Keys.DEFAULT_MUSIC_APP_PACKAGE)
+            } else {
+                prefs[Keys.DEFAULT_MUSIC_APP_PACKAGE] = cleanMusicPkg
+            }
             prefs[Keys.ICON_SIZE_SCALE] = next.iconSizeScale.name
             prefs[Keys.GRID_SPACING_SCALE] = next.gridSpacingScale.name
             prefs[Keys.DOCK_STYLE] = next.dockStyle.name
@@ -177,6 +197,13 @@ class LauncherPreferences(private val context: Context) {
             } else {
                 prefs[Keys.THEME_SNAPSHOTS_DATA] = encodedSnaps
             }
+            prefs[Keys.ITACHI_SHARINGAN_INTENSITY] = next.itachiSharinganIntensity.name
+            prefs[Keys.ITACHI_CROWS_ENABLED] = next.itachiCrowsEnabled
+            prefs[Keys.ITACHI_CHAKRA_EFFECTS_ENABLED] = next.itachiChakraEffectsEnabled
+            prefs[Keys.ITACHI_SUSANOO_ENABLED] = next.itachiSusanooEnabled
+            prefs[Keys.ITACHI_HAPTIC_ENABLED] = next.itachiHapticFeedbackEnabled
+            prefs[Keys.ITACHI_SOUND_ENABLED] = next.itachiSoundEffectsEnabled
+            prefs[Keys.ITACHI_REDUCED_MOTION] = next.itachiReducedMotion
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -205,6 +232,7 @@ class LauncherPreferences(private val context: Context) {
             showBatteryWidget = this[Keys.SHOW_BATTERY_WIDGET] ?: true,
             showMusicWidget = this[Keys.SHOW_MUSIC_WIDGET] ?: true,
             showGreeting = this[Keys.SHOW_GREETING] ?: true,
+            defaultMusicAppPackage = this[Keys.DEFAULT_MUSIC_APP_PACKAGE]?.trim()?.takeIf { it.isNotEmpty() },
             iconSizeScale = enumOrDefault(this[Keys.ICON_SIZE_SCALE], IconSizeScale.STANDARD),
             gridSpacingScale = enumOrDefault(this[Keys.GRID_SPACING_SCALE], GridSpacingScale.STANDARD),
             dockStyle = enumOrDefault(this[Keys.DOCK_STYLE], DockStyle.GLASS_GOLD),
@@ -226,6 +254,13 @@ class LauncherPreferences(private val context: Context) {
             homeCardSlots = HomeLayoutLogic.decodeCardSlots(this[Keys.HOME_CARD_SLOTS_DATA]),
             kuramaOrbitSlots = HomeLayoutLogic.decodeOrbitSlots(this[Keys.KURAMA_ORBIT_SLOTS_DATA]),
             themeConfigSnapshots = HomeLayoutLogic.decodeThemeSnapshots(this[Keys.THEME_SNAPSHOTS_DATA]),
+            itachiSharinganIntensity = enumOrDefault(this[Keys.ITACHI_SHARINGAN_INTENSITY], AnimationIntensity.BALANCED),
+            itachiCrowsEnabled = this[Keys.ITACHI_CROWS_ENABLED] ?: true,
+            itachiChakraEffectsEnabled = this[Keys.ITACHI_CHAKRA_EFFECTS_ENABLED] ?: true,
+            itachiSusanooEnabled = this[Keys.ITACHI_SUSANOO_ENABLED] ?: true,
+            itachiHapticFeedbackEnabled = this[Keys.ITACHI_HAPTIC_ENABLED] ?: true,
+            itachiSoundEffectsEnabled = this[Keys.ITACHI_SOUND_ENABLED] ?: false,
+            itachiReducedMotion = this[Keys.ITACHI_REDUCED_MOTION] ?: false,
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

@@ -36,6 +36,7 @@ data class LauncherUiState(
     val availableThemes: List<ShinobiThemePack> = ThemePackRegistry.availablePacks,
     val isDefaultHome: Boolean = false,
     val installedApps: List<AppEntry> = emptyList(),
+    val musicAppCandidates: List<AppEntry> = emptyList(),
     val isLoadingApps: Boolean = false,
     val appSearchQuery: String = "",
     val shortcuts: List<ResolvedShortcut> = emptyList(),
@@ -58,6 +59,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val deviceStatusProvider = app.deviceStatusProvider
 
     private val _installedApps = MutableStateFlow<List<AppEntry>>(emptyList())
+    private val _musicAppCandidates = MutableStateFlow<List<AppEntry>>(emptyList())
     private val _isLoadingApps = MutableStateFlow(true)
     private val _appSearchQuery = MutableStateFlow("")
     private val _isDefaultHome = MutableStateFlow(false)
@@ -81,6 +83,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<LauncherUiState> = combine(
         _settings,
         _installedApps,
+        _musicAppCandidates,
         _isLoadingApps,
         _appSearchQuery,
         _isDefaultHome,
@@ -93,16 +96,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val settings = values[0] as LauncherSettings
         @Suppress("UNCHECKED_CAST")
         val apps = values[1] as List<AppEntry>
-        val loadingApps = values[2] as Boolean
-        val search = values[3] as String
-        val defaultHome = values[4] as Boolean
         @Suppress("UNCHECKED_CAST")
-        val shortcuts = values[5] as List<ResolvedShortcut>
-        val deviceStatus = values[6] as DeviceStatus
+        val musicCandidates = values[2] as List<AppEntry>
+        val loadingApps = values[3] as Boolean
+        val search = values[4] as String
+        val defaultHome = values[5] as Boolean
         @Suppress("UNCHECKED_CAST")
-        val assetInfo = values[7] as Triple<Boolean, Boolean, Int>
-        val feedback = values[8] as String?
-        val ready = values[9] as Boolean
+        val shortcuts = values[6] as List<ResolvedShortcut>
+        val deviceStatus = values[7] as DeviceStatus
+        @Suppress("UNCHECKED_CAST")
+        val assetInfo = values[8] as Triple<Boolean, Boolean, Int>
+        val feedback = values[9] as String?
+        val ready = values[10] as Boolean
 
         val activeTheme = ThemePackRegistry.findById(settings.activeThemeId)
 
@@ -113,6 +118,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             availableThemes = ThemePackRegistry.availablePacks,
             isDefaultHome = defaultHome,
             installedApps = apps,
+            musicAppCandidates = musicCandidates,
             isLoadingApps = loadingApps,
             appSearchQuery = search,
             shortcuts = shortcuts,
@@ -157,7 +163,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 }
         }
 
-        refreshShortcuts()
+        // Re-resolve shortcuts whenever the user changes Default Music App.
+        viewModelScope.launch {
+            preferences.settingsFlow
+                .map { it.defaultMusicAppPackage }
+                .distinctUntilChanged()
+                .collect { preferredMusicPkg ->
+                    refreshShortcuts(preferredMusicPkg)
+                }
+        }
+
+        refreshMusicCandidates()
     }
 
     private fun checkAssetsForTheme(themeId: String) {
@@ -174,11 +190,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         _isDefaultHome.value = HomeRoleManager.isDefaultHomeLauncher(app)
     }
 
-    fun refreshShortcuts() {
+    fun refreshShortcuts(preferredMusicPackage: String? = _settings.value.defaultMusicAppPackage) {
         viewModelScope.launch {
             _shortcuts.value = withContext(Dispatchers.IO) {
-                shortcutResolver.resolveAllShortcuts()
+                shortcutResolver.resolveAllShortcuts(preferredMusicPackage)
             }
+        }
+    }
+
+    fun refreshMusicCandidates() {
+        viewModelScope.launch {
+            _musicAppCandidates.value = appRepository.loadMusicPlayerApps()
         }
     }
 
@@ -186,6 +208,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             _isLoadingApps.value = true
             _installedApps.value = appRepository.loadInstalledApps(includeSystemApps)
+            _musicAppCandidates.value = appRepository.loadMusicPlayerApps()
             _isLoadingApps.value = false
         }
     }
@@ -215,6 +238,26 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) {
         viewModelScope.launch {
             preferences.updateSettings(transform)
+        }
+    }
+
+    fun setDefaultMusicApp(packageName: String?) {
+        val cleanPkg = packageName?.trim()?.takeIf { it.isNotEmpty() }
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                current.copy(defaultMusicAppPackage = cleanPkg)
+            }
+            refreshShortcuts(cleanPkg)
+            val chosenLabel = cleanPkg?.let { pkg ->
+                _musicAppCandidates.value.firstOrNull { it.packageName == pkg }?.label
+                    ?: _installedApps.value.firstOrNull { it.packageName == pkg }?.label
+                    ?: pkg
+            }
+            _feedbackMessage.value = if (chosenLabel != null) {
+                "Default Music App set to $chosenLabel"
+            } else {
+                "Default Music App reset to System Default"
+            }
         }
     }
 
@@ -388,7 +431,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun removeShortcutFromHomePage(pageIndex: Int, shortcutKey: String) {
+    fun removeShortcutFromHomePage(
+        pageIndex: Int,
+        shortcutKey: String,
+        feedbackOverride: String? = null
+    ) {
         viewModelScope.launch {
             preferences.updateSettings { current ->
                 val result = HomeLayoutLogic.removeShortcutFromPage(
@@ -397,10 +444,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     pageIndex = pageIndex,
                     shortcutKey = shortcutKey
                 )
-                _feedbackMessage.value = result.message
+                val cleaned = if (result.changed) {
+                    HomeLayoutLogic.cleanupEmptyOverflowPage(
+                        pages = result.pages,
+                        defaultPageIndex = result.defaultPageIndex,
+                        candidatePageIndex = pageIndex
+                    )
+                } else {
+                    result
+                }
+                _feedbackMessage.value = feedbackOverride ?: result.message
                 current.copy(
-                    homePages = result.pages,
-                    defaultHomePageIndex = result.defaultPageIndex
+                    homePages = cleaned.pages,
+                    defaultHomePageIndex = cleaned.defaultPageIndex
                 )
             }
         }
@@ -466,6 +522,48 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun createPageAndPlaceApp(entry: AppEntry) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val shortcut = HomePageShortcut(
+                    packageName = entry.packageName,
+                    activityName = entry.activityName,
+                    label = entry.label
+                )
+                val result = HomeLayoutLogic.createPageAndPlaceShortcut(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    shortcut = shortcut,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
+    fun createPageAndMoveShortcut(fromPageIndex: Int, shortcutKey: String) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val result = HomeLayoutLogic.createPageAndMoveShortcut(
+                    pages = current.homePages,
+                    defaultPageIndex = current.defaultHomePageIndex,
+                    fromPageIndex = fromPageIndex,
+                    shortcutKey = shortcutKey,
+                    maxPerPage = current.homeGridColumns * current.homeGridRows
+                )
+                _feedbackMessage.value = result.message
+                current.copy(
+                    homePages = result.pages,
+                    defaultHomePageIndex = result.defaultPageIndex
+                )
+            }
+        }
+    }
+
     fun moveShortcutBetweenPagesAt(
         fromPageIndex: Int,
         shortcutKey: String,
@@ -483,10 +581,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     targetIndex = targetIndex,
                     maxPerPage = current.homeGridColumns * current.homeGridRows
                 )
+                val cleaned = if (result.changed && fromPageIndex != toPageIndex) {
+                    HomeLayoutLogic.cleanupEmptyOverflowPage(
+                        pages = result.pages,
+                        defaultPageIndex = result.defaultPageIndex,
+                        candidatePageIndex = fromPageIndex
+                    )
+                } else {
+                    result
+                }
                 _feedbackMessage.value = result.message
                 current.copy(
-                    homePages = result.pages,
-                    defaultHomePageIndex = result.defaultPageIndex
+                    homePages = cleaned.pages,
+                    defaultHomePageIndex = cleaned.defaultPageIndex
                 )
             }
         }

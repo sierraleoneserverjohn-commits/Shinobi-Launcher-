@@ -1,5 +1,6 @@
 package com.shinobi.launcher.core.domain
 
+import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ShinobiThemePack
@@ -49,6 +50,19 @@ object ShinobiDomainLogic {
             entry.label.lowercase().contains(query) ||
                 entry.packageName.lowercase().contains(query)
         }
+    }
+
+    fun filterApps(
+        apps: List<AppEntry>,
+        rawQuery: String,
+        category: AppCategory
+    ): List<AppEntry> {
+        val byCategory = if (category == AppCategory.ALL) {
+            apps
+        } else {
+            apps.filter { it.category == category }
+        }
+        return filterApps(byCategory, rawQuery)
     }
 
     fun filterThemePacks(

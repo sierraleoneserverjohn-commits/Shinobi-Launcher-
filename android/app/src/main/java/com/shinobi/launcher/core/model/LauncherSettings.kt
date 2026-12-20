@@ -17,6 +17,8 @@ data class LauncherSettings(
     val showMusicWidget: Boolean = true,
     val showGreeting: Boolean = true,
     val iconSizeScale: IconSizeScale = IconSizeScale.STANDARD,
+    val gridSpacingScale: GridSpacingScale = GridSpacingScale.STANDARD,
+    val dockStyle: DockStyle = DockStyle.GLASS_GOLD,
     val drawerColumns: Int = 4,
     val drawerAppearance: DrawerAppearance = DrawerAppearance.DARK_GLASS,
     val showDrawerLabels: Boolean = true,
@@ -48,6 +50,22 @@ enum class IconSizeScale(val displayName: String, val dpValue: Float) {
     COMPACT("Compact", 44f),
     STANDARD("Standard", 52f),
     LARGE("Large", 60f)
+}
+
+enum class GridSpacingScale(
+    val displayName: String,
+    val horizontalDp: Float,
+    val verticalDp: Float
+) {
+    COMPACT("Compact", 6f, 10f),
+    STANDARD("Balanced", 10f, 14f),
+    SPACIOUS("Spacious", 14f, 18f)
+}
+
+enum class DockStyle(val displayName: String, val description: String) {
+    GLASS_GOLD("Sage Gold", "Dark translucent glass with golden-orange rim"),
+    OBSIDIAN_MINIMAL("Obsidian", "Ultra-dark minimal bar with subtle border"),
+    SAGE_AURA("Sage Mist", "Deep sage green tinted translucent bar")
 }
 
 enum class DrawerAppearance(val displayName: String, val backdropAlpha: Float, val tintWarmth: Float) {

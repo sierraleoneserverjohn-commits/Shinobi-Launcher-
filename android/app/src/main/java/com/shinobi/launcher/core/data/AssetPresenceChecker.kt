@@ -94,6 +94,9 @@ object AssetPresenceChecker {
         uriString: String,
         maxDimensionPx: Int = 1920
     ): ImageBitmap? {
+        val cacheKey = "uri:$uriString@$maxDimensionPx"
+        bitmapCache.get(cacheKey)?.let { return it }
+
         return runCatching {
             val uri = android.net.Uri.parse(uriString)
             val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -112,9 +115,13 @@ object AssetPresenceChecker {
             val decodeOpts = BitmapFactory.Options().apply {
                 this.inSampleSize = inSampleSize
             }
-            context.contentResolver.openInputStream(uri)?.use { stream ->
+            val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
                 BitmapFactory.decodeStream(stream, null, decodeOpts)?.asImageBitmap()
             }
+            if (decoded != null) {
+                bitmapCache.put(cacheKey, decoded)
+            }
+            decoded
         }.getOrNull()
     }
 

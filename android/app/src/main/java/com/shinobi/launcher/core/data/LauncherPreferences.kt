@@ -12,7 +12,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.core.model.ClockStyle
+import com.shinobi.launcher.core.model.DockStyle
 import com.shinobi.launcher.core.model.DrawerAppearance
+import com.shinobi.launcher.core.model.GridSpacingScale
 import com.shinobi.launcher.core.model.IconSizeScale
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
@@ -42,6 +44,8 @@ class LauncherPreferences(private val context: Context) {
         val SHOW_MUSIC_WIDGET = booleanPreferencesKey("show_music_widget")
         val SHOW_GREETING = booleanPreferencesKey("show_greeting")
         val ICON_SIZE_SCALE = stringPreferencesKey("icon_size_scale")
+        val GRID_SPACING_SCALE = stringPreferencesKey("grid_spacing_scale")
+        val DOCK_STYLE = stringPreferencesKey("dock_style")
         val DRAWER_COLUMNS = intPreferencesKey("drawer_columns")
         val DRAWER_APPEARANCE = stringPreferencesKey("drawer_appearance")
         val SHOW_DRAWER_LABELS = booleanPreferencesKey("show_drawer_labels")
@@ -95,6 +99,8 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.SHOW_MUSIC_WIDGET] = next.showMusicWidget
             prefs[Keys.SHOW_GREETING] = next.showGreeting
             prefs[Keys.ICON_SIZE_SCALE] = next.iconSizeScale.name
+            prefs[Keys.GRID_SPACING_SCALE] = next.gridSpacingScale.name
+            prefs[Keys.DOCK_STYLE] = next.dockStyle.name
             prefs[Keys.DRAWER_COLUMNS] = next.drawerColumns.coerceIn(3, 5)
             prefs[Keys.DRAWER_APPEARANCE] = next.drawerAppearance.name
             prefs[Keys.SHOW_DRAWER_LABELS] = next.showDrawerLabels
@@ -136,6 +142,8 @@ class LauncherPreferences(private val context: Context) {
             showMusicWidget = this[Keys.SHOW_MUSIC_WIDGET] ?: true,
             showGreeting = this[Keys.SHOW_GREETING] ?: true,
             iconSizeScale = enumOrDefault(this[Keys.ICON_SIZE_SCALE], IconSizeScale.STANDARD),
+            gridSpacingScale = enumOrDefault(this[Keys.GRID_SPACING_SCALE], GridSpacingScale.STANDARD),
+            dockStyle = enumOrDefault(this[Keys.DOCK_STYLE], DockStyle.GLASS_GOLD),
             drawerColumns = (this[Keys.DRAWER_COLUMNS] ?: 4).coerceIn(3, 5),
             drawerAppearance = enumOrDefault(this[Keys.DRAWER_APPEARANCE], DrawerAppearance.DARK_GLASS),
             showDrawerLabels = this[Keys.SHOW_DRAWER_LABELS] ?: true,

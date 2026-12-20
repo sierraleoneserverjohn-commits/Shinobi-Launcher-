@@ -42,7 +42,8 @@ fun ThemeWallpaperLayer(
     assetPath: String,
     fallbackDrawableRes: Int,
     modifier: Modifier = Modifier,
-    customWallpaperUri: String? = null
+    customWallpaperUri: String? = null,
+    showScrim: Boolean = true
 ) {
     val context = LocalContext.current
     val pack = LocalShinobiThemePack.current
@@ -72,19 +73,21 @@ fun ThemeWallpaperLayer(
             )
         }
 
-        // Measured readability scrim so widgets and clock maintain strong contrast while keeping Sage Mode art prominent.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.0f to pack.palette.backgroundDeep.copy(alpha = 0.56f),
-                        0.28f to pack.palette.backgroundDeep.copy(alpha = 0.14f),
-                        0.58f to pack.palette.backgroundDeep.copy(alpha = 0.30f),
-                        1.0f to pack.palette.backgroundDeep.copy(alpha = 0.86f)
+        if (showScrim) {
+            // Measured readability scrim so widgets and clock maintain strong contrast while keeping Sage Mode art prominent.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to pack.palette.backgroundDeep.copy(alpha = 0.56f),
+                            0.28f to pack.palette.backgroundDeep.copy(alpha = 0.14f),
+                            0.58f to pack.palette.backgroundDeep.copy(alpha = 0.30f),
+                            1.0f to pack.palette.backgroundDeep.copy(alpha = 0.86f)
+                        )
                     )
-                )
-        )
+            )
+        }
     }
 }
 

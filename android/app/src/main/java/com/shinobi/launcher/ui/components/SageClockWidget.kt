@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shinobi.launcher.core.model.ClockStyle
@@ -56,6 +57,12 @@ fun TopStatusWidgetBar(
     val dateFormatter = remember {
         DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
     }
+    val chakraState = remember(deviceStatus.batteryPercent, deviceStatus.isCharging) {
+        ChakraReserveState.fromBattery(
+            batteryPercent = deviceStatus.batteryPercent,
+            isCharging = deviceStatus.isCharging
+        )
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -65,66 +72,25 @@ fun TopStatusWidgetBar(
         if (settings.showDateWidget) {
             Text(
                 text = now.format(dateFormatter),
-                style = MaterialTheme.typography.titleMedium,
-                color = pack.palette.textPrimary
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = pack.palette.textPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 10.dp)
             )
         } else {
             Spacer(modifier = Modifier.width(1.dp))
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (settings.showWeatherWidget) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_ui_cloud_off),
-                        contentDescription = "Weather status",
-                        tint = pack.palette.textSecondary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = deviceStatus.weatherStatusText,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = pack.palette.textSecondary
-                    )
-                }
-            }
-
-            if (settings.showBatteryWidget && deviceStatus.batteryPercent >= 0) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            id = if (deviceStatus.isCharging) {
-                                R.drawable.ic_ui_battery_charging
-                            } else {
-                                R.drawable.ic_ui_battery_std
-                            }
-                        ),
-                        contentDescription = "Battery level",
-                        tint = if (deviceStatus.isCharging) {
-                            pack.palette.secondaryAccent
-                        } else {
-                            pack.palette.textPrimary
-                        },
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = "${deviceStatus.batteryPercent}%",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = pack.palette.textPrimary
-                    )
-                }
-            }
+        if (settings.showBatteryWidget) {
+            ChakraReserveWidget(
+                state = chakraState,
+                allowTransparency = settings.performanceMode.allowGlassBlur
+            )
         }
     }
 }

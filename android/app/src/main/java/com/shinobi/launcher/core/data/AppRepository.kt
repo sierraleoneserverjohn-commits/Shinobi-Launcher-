@@ -7,12 +7,15 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -75,7 +78,8 @@ class AppRepository(private val context: Context) {
                         activityName = activity,
                         label = label,
                         icon = cachedIcon,
-                        isSystemApp = isSystem
+                        isSystemApp = isSystem,
+                        category = classifyApp(appInfo, pkg, label)
                     )
                 }
                 .distinctBy { it.uniqueKey }
@@ -107,25 +111,74 @@ class AppRepository(private val context: Context) {
         iconCache.evictAll()
     }
 
+    private fun classifyApp(
+        appInfo: ApplicationInfo,
+        packageName: String,
+        label: String
+    ): AppCategory {
+        // Primary signal: official Android manifest category (API 26+).
+        if (appInfo.category == ApplicationInfo.CATEGORY_GAME) {
+            return AppCategory.GAMES
+        }
+        @Suppress("DEPRECATION")
+        if ((appInfo.flags and ApplicationInfo.FLAG_IS_GAME) != 0) {
+            return AppCategory.GAMES
+        }
+        if (appInfo.category == ApplicationInfo.CATEGORY_PRODUCTIVITY) {
+            return AppCategory.TOOLS
+        }
+
+        val lowerPkg = packageName.lowercase()
+        val lowerLabel = label.lowercase()
+        val toolKeywords = listOf(
+            "settings", "calculator", "calc", "clock", "alarm", "calendar",
+            "files", "filemanager", "documentsui", "compass", "recorder",
+            "soundrecorder", "notes", "keep", "flashlight", "torch",
+            "devicemanager", "phonemanager", "cleaner", "weather", "tools",
+            "translate", "scanner", "qr"
+        )
+        if (toolKeywords.any { lowerPkg.contains(it) || lowerLabel == it }) {
+            return AppCategory.TOOLS
+        }
+        return AppCategory.APPS
+    }
+
     private fun drawableToImageBitmap(drawable: Drawable, targetSizePx: Int): ImageBitmap? {
         return runCatching {
-            val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
+            val output = Bitmap.createBitmap(targetSizePx, targetSizePx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(output)
+
+            if (drawable is BitmapDrawable && drawable.bitmap != null) {
                 val src = drawable.bitmap
-                if (src.width > targetSizePx || src.height > targetSizePx) {
-                    Bitmap.createScaledBitmap(src, targetSizePx, targetSizePx, true)
-                } else {
-                    src
-                }
+                val srcW = src.width.coerceAtLeast(1)
+                val srcH = src.height.coerceAtLeast(1)
+                val scale = minOf(targetSizePx.toFloat() / srcW, targetSizePx.toFloat() / srcH)
+                val drawW = (srcW * scale).toInt().coerceIn(1, targetSizePx)
+                val drawH = (srcH * scale).toInt().coerceIn(1, targetSizePx)
+                val left = (targetSizePx - drawW) / 2
+                val top = (targetSizePx - drawH) / 2
+                val dstRect = Rect(left, top, left + drawW, top + drawH)
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                canvas.drawBitmap(src, null, dstRect, paint)
             } else {
-                val width = drawable.intrinsicWidth.takeIf { it > 0 }?.coerceAtMost(targetSizePx) ?: targetSizePx
-                val height = drawable.intrinsicHeight.takeIf { it > 0 }?.coerceAtMost(targetSizePx) ?: targetSizePx
-                val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                val canvas = Canvas(bmp)
-                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                val intrinsicW = drawable.intrinsicWidth
+                val intrinsicH = drawable.intrinsicHeight
+                val (drawW, drawH) = if (intrinsicW > 0 && intrinsicH > 0) {
+                    val scale = minOf(
+                        targetSizePx.toFloat() / intrinsicW,
+                        targetSizePx.toFloat() / intrinsicH
+                    )
+                    (intrinsicW * scale).toInt().coerceIn(1, targetSizePx) to
+                        (intrinsicH * scale).toInt().coerceIn(1, targetSizePx)
+                } else {
+                    targetSizePx to targetSizePx
+                }
+                val left = (targetSizePx - drawW) / 2
+                val top = (targetSizePx - drawH) / 2
+                drawable.setBounds(left, top, left + drawW, top + drawH)
                 drawable.draw(canvas)
-                bmp
             }
-            bitmap.asImageBitmap()
+            output.asImageBitmap()
         }.getOrNull()
     }
 }

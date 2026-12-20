@@ -46,7 +46,9 @@ import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.domain.HomeLayoutLogic
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.core.model.ClockStyle
+import com.shinobi.launcher.core.model.DockStyle
 import com.shinobi.launcher.core.model.DrawerAppearance
+import com.shinobi.launcher.core.model.GridSpacingScale
 import com.shinobi.launcher.core.model.IconSizeScale
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
@@ -477,8 +479,8 @@ fun SettingsScreen(
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showWeatherWidget = c) } }
                     )
                     SwitchOptionRow(
-                        title = "Show battery percentage",
-                        subtitle = "Live Android battery & charging state",
+                        title = "Show Chakra Reserve",
+                        subtitle = "Compact Sage Mode widget backed by live Android battery level",
                         checked = settings.showBatteryWidget,
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showBatteryWidget = c) } }
                     )
@@ -515,6 +517,38 @@ fun SettingsScreen(
                                 label = size.displayName,
                                 selected = settings.iconSizeScale == size,
                                 onClick = { onUpdateSettings { it.copy(iconSizeScale = size) } },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = palette.borderHairline)
+                    Text(
+                        text = "Grid spacing",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.textPrimary
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GridSpacingScale.entries.forEach { spacing ->
+                            SegmentChip(
+                                label = spacing.displayName,
+                                selected = settings.gridSpacingScale == spacing,
+                                onClick = { onUpdateSettings { it.copy(gridSpacingScale = spacing) } },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = palette.borderHairline)
+                    Text(
+                        text = "Dock appearance",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.textPrimary
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        DockStyle.entries.forEach { style ->
+                            SegmentChip(
+                                label = style.displayName,
+                                selected = settings.dockStyle == style,
+                                onClick = { onUpdateSettings { it.copy(dockStyle = style) } },
                                 modifier = Modifier.weight(1f)
                             )
                         }

@@ -3,6 +3,7 @@ package com.shinobi.launcher
 import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.domain.ThemeFilterCategory
 import com.shinobi.launcher.core.domain.ThemeInstallState
+import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ThemePackRegistry
@@ -139,6 +140,21 @@ class ShinobiDomainLogicTest {
     fun appEntryUniqueKeyCombinesPackageAndActivity() {
         val app = sampleApps.first()
         assertEquals("com.android.dialer/com.android.dialer.DialtactsActivity", app.uniqueKey)
+    }
+
+    @Test
+    fun filterAppsFiltersByRealAppCategoryAndSearchQuery() {
+        val categorized = listOf(
+            AppEntry("com.zhiliaoapp.musically", ".Main", "TikTok", null, false, AppCategory.APPS),
+            AppEntry("com.supercell.clash", ".Game", "Clash", null, false, AppCategory.GAMES),
+            AppEntry("com.android.calculator2", ".Calc", "Calculator", null, true, AppCategory.TOOLS)
+        )
+
+        assertEquals(3, ShinobiDomainLogic.filterApps(categorized, "", AppCategory.ALL).size)
+        assertEquals(listOf("TikTok"), ShinobiDomainLogic.filterApps(categorized, "", AppCategory.APPS).map { it.label })
+        assertEquals(listOf("Clash"), ShinobiDomainLogic.filterApps(categorized, "", AppCategory.GAMES).map { it.label })
+        assertEquals(listOf("Calculator"), ShinobiDomainLogic.filterApps(categorized, "calc", AppCategory.TOOLS).map { it.label })
+        assertTrue(ShinobiDomainLogic.filterApps(categorized, "tiktok", AppCategory.GAMES).isEmpty())
     }
 
     // --- Asset Validation & Shortcut Mapping Tests ---

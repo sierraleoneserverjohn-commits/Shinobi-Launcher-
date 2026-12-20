@@ -1,13 +1,15 @@
 package com.shinobi.launcher.ui.drawer
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -25,9 +28,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import com.shinobi.launcher.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -37,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,20 +48,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shinobi.launcher.R
+import com.shinobi.launcher.core.domain.ShinobiDomainLogic
+import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.DrawerAppearance
+import com.shinobi.launcher.core.model.GridSpacingScale
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
+import com.shinobi.launcher.ui.components.SageModeAppIcon
+import com.shinobi.launcher.ui.components.ThemeWallpaperLayer
 
 /**
  * Native Android App Drawer powered by real PackageManager discovery.
- * Shows genuine installed applications and their real launcher icons with live search.
- * Long-press any app to pin a shortcut directly to the active home screen page.
+ * Renders over the active wallpaper inside its own independent content layer
+ * with zero bleed-through from home-screen widgets, cards, or dock controls.
+ * Features unified SageModeAppIcon framing, live search, and real Apps/Games/Tools tabs.
  */
 @Composable
 fun AppDrawerSheet(
@@ -74,45 +91,115 @@ fun AppDrawerSheet(
     onLaunchApp: (AppEntry) -> Unit,
     onClose: () -> Unit,
     targetHomePageTitle: String = "Home",
-    onPinToHome: ((AppEntry) -> Unit)? = null
+    onPinToHome: ((AppEntry) -> Unit)? = null,
+    wallpaperAssetPath: String? = null,
+    fallbackWallpaperDrawableRes: Int? = null,
+    customWallpaperUri: String? = null,
+    allInstalledApps: List<AppEntry> = apps,
+    gridSpacing: GridSpacingScale = GridSpacingScale.STANDARD,
+    autoFocusSearch: Boolean = false
 ) {
     val pack = LocalShinobiThemePack.current
     val palette = pack.palette
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
+    var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
+    val drawerInteractionSource = remember { MutableInteractionSource() }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(autoFocusSearch) {
+        if (autoFocusSearch) {
+            runCatching { searchFocusRequester.requestFocus() }
+        }
+    }
+
+    val categoryCounts = remember(allInstalledApps) {
+        mapOf(
+            AppCategory.ALL to allInstalledApps.size,
+            AppCategory.APPS to allInstalledApps.count { it.category == AppCategory.APPS },
+            AppCategory.GAMES to allInstalledApps.count { it.category == AppCategory.GAMES },
+            AppCategory.TOOLS to allInstalledApps.count { it.category == AppCategory.TOOLS }
+        )
+    }
+
+    val displayedApps = remember(apps, activeCategory, searchQuery) {
+        if (searchQuery.isNotBlank()) {
+            // Live search scans across the full matching set regardless of tab so apps are never hidden.
+            apps
+        } else {
+            ShinobiDomainLogic.filterApps(apps, "", activeCategory)
+        }
+    }
 
     val baseBackdrop = if (appearance.tintWarmth > 0f) {
         androidx.compose.ui.graphics.lerp(palette.backgroundDeep, palette.sageAccent, appearance.tintWarmth)
     } else {
         palette.backgroundDeep
     }
+    val overlayAlpha = when (appearance) {
+        DrawerAppearance.DARK_GLASS -> 0.74f
+        DrawerAppearance.TRANSLUCENT_SAGE -> 0.64f
+        DrawerAppearance.HIGH_CONTRAST -> 0.88f
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(baseBackdrop.copy(alpha = appearance.backdropAlpha))
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .imePadding()
+            .clickable(
+                interactionSource = drawerInteractionSource,
+                indication = null,
+                onClick = {}
+            )
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        // Independent wallpaper layer preserving the user's active wallpaper behind Applications.
+        ThemeWallpaperLayer(
+            assetPath = wallpaperAssetPath ?: pack.assets.homeWallpaperAssetPath,
+            fallbackDrawableRes = fallbackWallpaperDrawableRes ?: pack.assets.fallbackWallpaperDrawable,
+            customWallpaperUri = customWallpaperUri,
+            showScrim = false,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Subtle dark translucent gradient overlay for crisp icon & text readability.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.08f).coerceAtMost(0.95f)),
+                        0.5f to baseBackdrop.copy(alpha = overlayAlpha),
+                        1.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.12f).coerceAtMost(0.96f))
+                    )
+                )
+        )
+
+        // Independent app-drawer content layer
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .imePadding()
+        ) {
             // Drawer header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Applications",
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
                         color = palette.textPrimary
                     )
                     Text(
                         text = when {
-                            searchQuery.isNotBlank() -> "${apps.size} matching \"$searchQuery\""
-                            onPinToHome != null -> "$totalAppCount apps · Hold an app to pin to $targetHomePageTitle"
+                            searchQuery.isNotBlank() -> "${displayedApps.size} matching \"$searchQuery\""
+                            onPinToHome != null -> "$totalAppCount apps · Hold any app to pin to $targetHomePageTitle"
                             else -> "$totalAppCount installed apps"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -131,14 +218,22 @@ fun AppDrawerSheet(
                 }
             }
 
-            // Search bar
-            Surface(
+            // Refined search bar
+            val searchShape = RoundedCornerShape(16.dp)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = palette.surfaceGlassElevated.copy(alpha = 0.88f),
-                border = BorderStroke(1.dp, palette.borderHairline)
+                    .padding(horizontal = 18.dp)
+                    .clip(searchShape)
+                    .background(Color(0xFF181B24).copy(alpha = 0.90f))
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            0.0f to palette.secondaryAccent.copy(alpha = 0.36f),
+                            1.0f to palette.primaryAccent.copy(alpha = 0.24f)
+                        ),
+                        shape = searchShape
+                    )
             ) {
                 Row(
                     modifier = Modifier
@@ -170,7 +265,9 @@ fun AppDrawerSheet(
                                 color = palette.textPrimary
                             ),
                             cursorBrush = SolidColor(palette.secondaryAccent),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocusRequester)
                         )
                     }
 
@@ -187,7 +284,54 @@ fun AppDrawerSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Real category tabs: All / Apps / Games / Tools
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AppCategory.entries.forEach { category ->
+                    val count = categoryCounts[category] ?: 0
+                    val selected = activeCategory == category && searchQuery.isBlank()
+                    val chipShape = RoundedCornerShape(12.dp)
+                    Box(
+                        modifier = Modifier
+                            .clip(chipShape)
+                            .background(
+                                if (selected) palette.primaryAccent.copy(alpha = 0.28f)
+                                else Color(0xFF171A23).copy(alpha = 0.72f)
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (selected) palette.secondaryAccent.copy(alpha = 0.58f)
+                                else palette.borderHairline.copy(alpha = 0.24f),
+                                shape = chipShape
+                            )
+                            .clickable {
+                                activeCategory = category
+                                if (searchQuery.isNotBlank()) onClearSearch()
+                            }
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            text = "${category.displayName} ($count)",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = if (selected) palette.secondaryAccent else palette.textSecondary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Installed application grid
             when {
@@ -200,7 +344,7 @@ fun AppDrawerSheet(
                     }
                 }
 
-                apps.isEmpty() -> {
+                displayedApps.isEmpty() -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -212,19 +356,19 @@ fun AppDrawerSheet(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (searchQuery.isBlank()) {
-                                    "No launchable apps discovered"
-                                } else {
-                                    "No matching applications"
+                                text = when {
+                                    searchQuery.isNotBlank() -> "No matching applications"
+                                    activeCategory != AppCategory.ALL -> "No ${activeCategory.displayName.lowercase()} found"
+                                    else -> "No launchable apps discovered"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = palette.textPrimary
                             )
                             Text(
-                                text = if (searchQuery.isBlank()) {
-                                    "Ensure the MAIN + LAUNCHER <queries> declaration is present in your Android manifest."
-                                } else {
-                                    "Try a different search keyword."
+                                text = when {
+                                    searchQuery.isNotBlank() -> "Try a different search keyword."
+                                    activeCategory != AppCategory.ALL -> "Tap All above to view every installed application."
+                                    else -> "Ensure the MAIN + LAUNCHER <queries> declaration is present in your Android manifest."
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = palette.textMuted,
@@ -235,30 +379,43 @@ fun AppDrawerSheet(
                 }
 
                 else -> {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(columns.coerceIn(3, 5)),
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            start = 14.dp,
-                            end = 14.dp,
-                            top = 6.dp,
-                            bottom = 28.dp
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        items(apps, key = { it.uniqueKey }) { app ->
-                            DrawerAppItem(
-                                entry = app,
-                                iconSize = iconSize,
-                                showLabel = showLabels,
-                                onClick = { onLaunchApp(app) },
-                                onLongClick = if (onPinToHome != null) {
-                                    { selectedForAction = app }
-                                } else {
-                                    null
-                                }
-                            )
+                    val safeColumns = columns.coerceIn(3, 5)
+                    val horizontalPadding = 14.dp
+                    val columnSpacing = gridSpacing.horizontalDp.dp
+                    val rowSpacing = gridSpacing.verticalDp.dp
+
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                        val availableWidth = (maxWidth - horizontalPadding * 2 - columnSpacing * (safeColumns - 1))
+                            .coerceAtLeast(0.dp)
+                        val cellWidth = availableWidth / safeColumns
+                        // Ensure every icon fits squarely inside its column cell without squeezing on compact screens.
+                        val effectiveIconSize = minOf(iconSize, (cellWidth - 8.dp).coerceAtLeast(38.dp))
+
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(safeColumns),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(
+                                start = horizontalPadding,
+                                end = horizontalPadding,
+                                top = 8.dp,
+                                bottom = 28.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(columnSpacing),
+                            verticalArrangement = Arrangement.spacedBy(rowSpacing)
+                        ) {
+                            items(displayedApps, key = { it.uniqueKey }) { app ->
+                                DrawerAppItem(
+                                    entry = app,
+                                    iconSize = effectiveIconSize,
+                                    showLabel = showLabels,
+                                    onClick = { onLaunchApp(app) },
+                                    onLongClick = if (onPinToHome != null) {
+                                        { selectedForAction = app }
+                                    } else {
+                                        null
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -319,48 +476,37 @@ private fun DrawerAppItem(
 
     Column(
         modifier = Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(vertical = 6.dp, horizontal = 4.dp),
+            .padding(vertical = 6.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (entry.icon != null) {
-            Image(
-                bitmap = entry.icon,
-                contentDescription = entry.label,
-                modifier = Modifier
-                    .size(iconSize)
-                    .clip(RoundedCornerShape(13.dp))
-            )
-        } else {
-            Surface(
-                modifier = Modifier.size(iconSize),
-                shape = RoundedCornerShape(13.dp),
-                color = palette.surfaceGlassElevated,
-                border = BorderStroke(1.dp, palette.borderHairline)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = entry.label.take(1).uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.secondaryAccent
-                    )
-                }
-            }
-        }
+        SageModeAppIcon(
+            icon = entry.icon,
+            label = entry.label,
+            size = iconSize,
+            elevatedFrame = true
+        )
 
         if (showLabel) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = entry.label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp
+                ),
                 color = palette.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 28.dp)
             )
         }
     }

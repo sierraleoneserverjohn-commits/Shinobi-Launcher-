@@ -1,91 +1,67 @@
-import { CheckCircle2, DownloadCloud } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CloudDownload } from 'lucide-react';
 import type { ThemePackItem } from '../data/themes';
 
 export default function DownloadsScreen({
   installedPack,
   onOpenTheme,
-  onOpenHome,
 }: {
   installedPack: ThemePackItem;
   onOpenTheme: (pack: ThemePackItem) => void;
-  onOpenHome: () => void;
 }) {
   return (
-    <div className="max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-28 space-y-8">
-      <header className="space-y-1">
+    <div className="max-w-3xl mx-auto px-5 sm:px-8 pt-5 pb-24 space-y-6">
+      <header>
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5EFE3]">
           Downloads
         </h1>
-        <p className="text-sm text-[#9C9588]">
-          Active transfers, completed packages, and installed editions
-        </p>
       </header>
 
-      {/* Active Downloads */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Active Downloads</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-6 flex items-start gap-4">
-          <div className="w-11 h-11 rounded-xl bg-[#1A1E28] border border-white/10 flex items-center justify-center shrink-0">
-            <DownloadCloud className="w-5 h-5 text-[#9C9588]" />
+      {/* Active Downloads — strictly honest empty state */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-semibold text-[#D9A648]">Active</h2>
+        <div className="rounded-[20px] border border-white/10 bg-[#151820] p-4 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-[12px] bg-[#1C202A] flex items-center justify-center shrink-0">
+            <CloudDownload className="w-5 h-5 text-[#888277]" />
           </div>
-          <div className="space-y-1">
-            <div className="font-display text-base font-semibold text-[#F5EFE3]">
-              No active downloads
+          <div className="min-w-0">
+            <div className="font-display text-sm font-semibold text-[#F5EFE3]">
+              Queue empty
             </div>
-            <p className="text-sm text-[#8C877E] leading-relaxed">
-              Your queue is empty. Live download progress, retry, and cancel controls activate when downloadable expansion packs become available.
-            </p>
+            <div className="text-xs text-[#888277]">
+              Active transfers appear here when downloading packs.
+            </div>
           </div>
         </div>
       </section>
 
       {/* Installed / Completed */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Completed &amp; Installed</h2>
-        <div className="rounded-2xl border border-[#D9A648]/35 bg-[#12141A] p-5 space-y-5">
-          <div className="flex items-start gap-4">
-            <img
-              src={installedPack.coverImage}
-              alt={installedPack.editionTitle}
-              referrerPolicy="no-referrer"
-              className="w-16 h-20 rounded-xl object-cover object-top shrink-0"
-            />
-            <div className="flex-1 min-w-0 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-lg font-semibold text-[#F5EFE3] truncate">
-                  {installedPack.character} — {installedPack.transformation}
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs text-[#6BB57A] shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Installed
-                </span>
-              </div>
-              <p className="text-xs text-[#9C9588]">
-                Included with Version 1 · Ready to apply
-              </p>
-              <p className="text-xs text-[#7E786E]">
-                No external download required for the launch edition.
-              </p>
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-semibold text-[#D9A648]">Installed</h2>
+        <button
+          type="button"
+          onClick={() => onOpenTheme(installedPack)}
+          className="w-full rounded-[20px] border border-white/10 hover:border-[#D9A648]/40 bg-[#151820] p-3 flex items-center gap-3.5 text-left cursor-pointer transition-colors"
+        >
+          <img
+            src={installedPack.coverImage}
+            alt={installedPack.editionTitle}
+            referrerPolicy="no-referrer"
+            className="w-14 h-[72px] rounded-[12px] object-cover object-top shrink-0"
+          />
+          <div className="flex-1 min-w-0 space-y-0.5">
+            <div className="font-display text-base font-semibold text-[#F5EFE3] truncate">
+              {installedPack.character}
+            </div>
+            <div className="text-xs text-[#D9A648] truncate">
+              {installedPack.transformation} · Built-in
+            </div>
+            <div className="flex items-center gap-1 text-[11px] text-[#5FA36E] pt-0.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Ready to apply</span>
             </div>
           </div>
-
-          <div className="flex flex-wrap gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => onOpenTheme(installedPack)}
-              className="flex-1 min-w-[130px] h-11 px-4 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-[#F5EFE3] cursor-pointer"
-            >
-              Theme Details
-            </button>
-            <button
-              type="button"
-              onClick={onOpenHome}
-              className="flex-1 min-w-[130px] h-11 px-4 rounded-xl bg-[#E85A24] hover:bg-[#F06834] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
-            >
-              Open Active Home
-            </button>
-          </div>
-        </div>
+          <ChevronRight className="w-5 h-5 text-[#888277] shrink-0" />
+        </button>
       </section>
     </div>
   );

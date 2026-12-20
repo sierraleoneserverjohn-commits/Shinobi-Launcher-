@@ -83,6 +83,15 @@ object AssetPresenceChecker {
         }.getOrNull()
     }
 
+    fun validateThemePack(
+        context: Context,
+        pack: com.shinobi.launcher.theme.ShinobiThemePack
+    ): com.shinobi.launcher.core.domain.ThemeAssetValidationReport {
+        return com.shinobi.launcher.core.domain.ShinobiDomainLogic.validateThemeAssets(pack) { path ->
+            exists(context, path)
+        }
+    }
+
     fun clearCache() {
         existenceCache.clear()
     }

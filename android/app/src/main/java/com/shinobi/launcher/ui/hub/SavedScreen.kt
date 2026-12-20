@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,13 +26,12 @@ import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.ShinobiConfirmDialog
 import com.shinobi.launcher.ui.designsystem.ShinobiEmptyState
-import com.shinobi.launcher.ui.designsystem.ShinobiThemeCard
+import com.shinobi.launcher.ui.designsystem.ShinobiPosterCard
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.state.LauncherUiState
 
 /**
- * Screen 4: Saved
- * Personal collection backed by Jetpack DataStore savedThemeIds.
+ * Screen 4: Saved — Two-column artwork gallery matching Themes.
  */
 @Composable
 fun SavedScreen(
@@ -63,35 +63,37 @@ fun SavedScreen(
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = ShinobiTokens.TextPrimary
             )
-            Text(
-                text = if (savedPacks.isEmpty()) {
-                    "Your favourite Shinobi Theme Packs"
-                } else {
-                    "${savedPacks.size} saved ${if (savedPacks.size == 1) "theme" else "themes"}"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = ShinobiTokens.TextMuted
-            )
+            if (savedPacks.isNotEmpty()) {
+                Text(
+                    text = "${savedPacks.size} ${if (savedPacks.size == 1) "edition" else "editions"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.TextMuted
+                )
+            }
         }
 
         if (savedPacks.isEmpty()) {
             ShinobiEmptyState(
-                title = "No saved themes yet",
-                message = "Bookmark Naruto Sage Mode or future Shinobi editions from Discover or Themes to keep them close.",
+                title = "No saved themes",
+                message = "Tap the bookmark icon on any character edition to keep it here.",
                 actionLabel = "Explore Themes",
                 onActionClick = onExploreThemes
             )
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    horizontal = ShinobiTokens.ScreenHorizontalPadding,
-                    vertical = 8.dp
+                    start = ShinobiTokens.ScreenHorizontalPadding,
+                    end = ShinobiTokens.ScreenHorizontalPadding,
+                    top = 6.dp,
+                    bottom = 24.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(savedPacks, key = { it.themeId }) { pack ->
-                    ShinobiThemeCard(
+                    ShinobiPosterCard(
                         pack = pack,
                         isActive = pack.themeId == uiState.activeTheme.themeId,
                         isSaved = true,

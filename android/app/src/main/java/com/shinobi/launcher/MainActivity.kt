@@ -1,6 +1,10 @@
 package com.shinobi.launcher
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -12,6 +16,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shinobi.launcher.core.system.HomeRoleManager
@@ -23,11 +29,19 @@ import com.shinobi.launcher.ui.state.LauncherViewModel
 class MainActivity : ComponentActivity() {
 
     private val viewModel: LauncherViewModel by viewModels()
+    private var homePressPulse by mutableIntStateOf(0)
 
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
         viewModel.refreshDefaultHomeStatus()
+    }
+
+    private val packageChangeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            viewModel.refreshInstalledApps()
+            viewModel.refreshShortcuts()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +51,8 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
+
+        registerPackageReceiver()
 
         val launchedAsSystemHome = intent?.hasCategory(Intent.CATEGORY_HOME) == true
 
@@ -54,6 +70,7 @@ class MainActivity : ComponentActivity() {
                     LauncherNavHost(
                         uiState = uiState,
                         launchedAsSystemHome = launchedAsSystemHome,
+                        homePressPulse = homePressPulse,
                         onApplyTheme = viewModel::applyTheme,
                         onCompleteOnboarding = viewModel::completeOnboarding,
                         onToggleSaveTheme = viewModel::toggleSavedTheme,
@@ -73,10 +90,41 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * With launchMode="singleTask", pressing the Android Home button while Shinobi Launcher's
+     * hub/settings is open invokes onNewIntent instead of onCreate. Signal NavHost to jump to HOME.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            homePressPulse++
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.refreshDefaultHomeStatus()
         viewModel.refreshShortcuts()
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(packageChangeReceiver) }
+        super.onDestroy()
+    }
+
+    private fun registerPackageReceiver() {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addDataScheme("package")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(packageChangeReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(packageChangeReceiver, filter)
+        }
     }
 
     private fun requestDefaultHomeRole() {

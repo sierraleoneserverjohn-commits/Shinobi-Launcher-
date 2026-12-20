@@ -1,4 +1,16 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import {
+  Bell,
+  ChevronRight,
+  Clock,
+  Home,
+  Info,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  Wifi,
+} from 'lucide-react';
 import type {
   AnimationIntensity,
   AppSettings,
@@ -8,14 +20,55 @@ import type {
 } from '../data/themes';
 import { ShinobiWordmark } from '../components/ShinobiBrand';
 
-function ToggleRow({
+function SectionLabel({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="text-xs font-semibold text-[#D9A648] px-5 sm:px-8 pt-5 pb-1.5">
+      {children}
+    </h2>
+  );
+}
+
+function Divider() {
+  return <div className="h-px bg-white/8 mx-5 sm:mx-8 my-2" />;
+}
+
+function ActionRow({
+  icon,
   title,
   subtitle,
+  onClick,
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full px-5 sm:px-8 py-3 flex items-center gap-3.5 text-left hover:bg-white/4 transition-colors cursor-pointer"
+    >
+      <span className="text-[#C7BFB0] shrink-0">{icon}</span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-medium text-[#F5EFE3] truncate">
+          {title}
+        </span>
+        <span className="block text-xs text-[#888277] truncate">{subtitle}</span>
+      </span>
+      <ChevronRight className="w-4 h-4 text-[#888277] shrink-0" />
+    </button>
+  );
+}
+
+function ToggleRow({
+  icon,
+  title,
   checked,
   onChange,
 }: {
+  icon: ReactNode;
   title: string;
-  subtitle: string;
   checked: boolean;
   onChange: (next: boolean) => void;
 }) {
@@ -23,20 +76,52 @@ function ToggleRow({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="w-full flex items-center justify-between gap-4 py-2 text-left cursor-pointer"
+      className="w-full px-5 sm:px-8 py-2.5 flex items-center gap-3.5 text-left hover:bg-white/4 transition-colors cursor-pointer"
     >
-      <div className="space-y-0.5">
-        <div className="text-sm font-medium text-[#F5EFE3]">{title}</div>
-        <div className="text-xs text-[#8C877E]">{subtitle}</div>
-      </div>
+      <span className="text-[#C7BFB0] shrink-0">{icon}</span>
+      <span className="flex-1 text-sm font-medium text-[#F5EFE3]">{title}</span>
       <span
-        className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-          checked ? 'bg-[#E85A24] justify-end' : 'bg-[#262A34] justify-start'
+        className={`w-10 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+          checked ? 'bg-[#E85A24] justify-end' : 'bg-[#222631] justify-start'
         }`}
       >
-        <span className="w-5 h-5 rounded-full bg-[#F5EFE3] shadow-sm" />
+        <span className="w-5 h-5 rounded-full bg-[#F5EFE3]" />
       </span>
     </button>
+  );
+}
+
+function SegmentRow<T extends string>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  options: Array<[T, string]>;
+  selected: T;
+  onSelect: (next: T) => void;
+}) {
+  return (
+    <div className="px-5 sm:px-8 py-2 space-y-1.5">
+      <div className="text-xs text-[#888277]">{label}</div>
+      <div className="grid gap-1 p-1 rounded-[10px] bg-[#151820]" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map(([id, title]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onSelect(id)}
+            className={`py-2 text-xs font-medium rounded-[8px] transition-colors cursor-pointer whitespace-nowrap ${
+              selected === id
+                ? 'bg-[#E85A24] text-[#F5EFE3]'
+                : 'text-[#C7BFB0] hover:text-[#F5EFE3]'
+            }`}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -56,245 +141,152 @@ export default function SettingsScreen({
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
-    <div className="max-w-3xl mx-auto px-5 sm:px-8 pt-6 pb-28 space-y-7">
-      <header className="space-y-1">
+    <div className="max-w-3xl mx-auto pt-5 pb-24">
+      <header className="px-5 sm:px-8 pb-2">
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5EFE3]">
           Settings
         </h1>
-        <p className="text-sm text-[#9C9588]">
-          Customize appearance, motion, downloads, storage, and notifications
-        </p>
       </header>
 
       {/* Appearance */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Application Appearance</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-5 space-y-5">
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-[#F5EFE3]">Clock style</div>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ['stacked', 'Stacked'],
-                  ['inline', 'Inline'],
-                  ['compact', 'Compact'],
-                ] as Array<[ClockStyle, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onUpdate({ clockStyle: id })}
-                  className={`py-2.5 text-xs font-medium rounded-xl cursor-pointer transition-colors ${
-                    settings.clockStyle === id
-                      ? 'bg-[#E85A24] text-[#F5EFE3]'
-                      : 'bg-[#191C24] text-[#B8B0A2] hover:text-[#F5EFE3]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+      <SectionLabel>Appearance</SectionLabel>
+      <ActionRow
+        icon={<Home className="w-[18px] h-[18px]" />}
+        title="Open Home Screen"
+        subtitle="Preview active Sage Mode launcher layout"
+        onClick={onOpenHome}
+      />
+      <SegmentRow<ClockStyle>
+        label="Clock style"
+        options={[
+          ['stacked', 'Stacked'],
+          ['inline', 'Inline'],
+          ['compact', 'Compact'],
+        ]}
+        selected={settings.clockStyle}
+        onSelect={(clockStyle) => onUpdate({ clockStyle })}
+      />
+      <SegmentRow<IconSize>
+        label="Icon size"
+        options={[
+          ['compact', 'Compact'],
+          ['standard', 'Standard'],
+          ['large', 'Large'],
+        ]}
+        selected={settings.iconSize}
+        onSelect={(iconSize) => onUpdate({ iconSize })}
+      />
+      <SegmentRow<DrawerAppearance>
+        label="App drawer style"
+        options={[
+          ['glass', 'Glass'],
+          ['sage', 'Sage'],
+          ['solid', 'Solid'],
+        ]}
+        selected={settings.drawerAppearance}
+        onSelect={(drawerAppearance) => onUpdate({ drawerAppearance })}
+      />
+      <ToggleRow
+        icon={<Clock className="w-[18px] h-[18px]" />}
+        title="24-hour clock"
+        checked={settings.use24Hour}
+        onChange={(use24Hour) => onUpdate({ use24Hour })}
+      />
+      <ToggleRow
+        icon={<Sparkles className="w-[18px] h-[18px]" />}
+        title="Music controls on Home"
+        checked={settings.showMusicWidget}
+        onChange={(showMusicWidget) => onUpdate({ showMusicWidget })}
+      />
+      <Divider />
 
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-[#F5EFE3]">Icon size</div>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ['compact', 'Compact'],
-                  ['standard', 'Standard'],
-                  ['large', 'Large'],
-                ] as Array<[IconSize, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onUpdate({ iconSize: id })}
-                  className={`py-2.5 text-xs font-medium rounded-xl cursor-pointer transition-colors ${
-                    settings.iconSize === id
-                      ? 'bg-[#E85A24] text-[#F5EFE3]'
-                      : 'bg-[#191C24] text-[#B8B0A2] hover:text-[#F5EFE3]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* Animation */}
+      <SectionLabel>Animation</SectionLabel>
+      <SegmentRow<AnimationIntensity>
+        label="Chakra particles"
+        options={[
+          ['off', 'Off'],
+          ['subtle', 'Subtle'],
+          ['balanced', 'Balanced'],
+          ['cinematic', 'Full'],
+        ]}
+        selected={settings.animationIntensity}
+        onSelect={(animationIntensity) => onUpdate({ animationIntensity })}
+      />
+      <ToggleRow
+        icon={<Sparkles className="w-[18px] h-[18px]" />}
+        title="Battery Saver mode"
+        checked={settings.batterySaver}
+        onChange={(batterySaver) => onUpdate({ batterySaver })}
+      />
+      <ActionRow
+        icon={<Play className="w-[18px] h-[18px]" />}
+        title="Replay splash animation"
+        subtitle="Preview the opening emblem transition"
+        onClick={onReplaySplash}
+      />
+      <Divider />
 
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-[#F5EFE3]">App drawer style</div>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ['glass', 'Dark Glass'],
-                  ['sage', 'Sage Tint'],
-                  ['solid', 'Obsidian'],
-                ] as Array<[DrawerAppearance, string]>
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onUpdate({ drawerAppearance: id })}
-                  className={`py-2.5 text-xs font-medium rounded-xl cursor-pointer transition-colors ${
-                    settings.drawerAppearance === id
-                      ? 'bg-[#E85A24] text-[#F5EFE3]'
-                      : 'bg-[#191C24] text-[#B8B0A2] hover:text-[#F5EFE3]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* Downloads */}
+      <SectionLabel>Downloads</SectionLabel>
+      <ToggleRow
+        icon={<Wifi className="w-[18px] h-[18px]" />}
+        title="Wi-Fi only downloads"
+        checked={settings.wifiOnlyDownloads}
+        onChange={(wifiOnlyDownloads) => onUpdate({ wifiOnlyDownloads })}
+      />
+      <ToggleRow
+        icon={<RefreshCw className="w-[18px] h-[18px]" />}
+        title="Auto-check pack updates"
+        checked={settings.autoCheckUpdates}
+        onChange={(autoCheckUpdates) => onUpdate({ autoCheckUpdates })}
+      />
+      <Divider />
 
-          <div className="border-t border-white/10 pt-2 divide-y divide-white/5">
-            <ToggleRow
-              title="24-hour clock"
-              subtitle="Display hours in 00–23 format"
-              checked={settings.use24Hour}
-              onChange={(use24Hour) => onUpdate({ use24Hour })}
-            />
-            <ToggleRow
-              title="Show music controls"
-              subtitle="Lightweight playback bar on the Home screen"
-              checked={settings.showMusicWidget}
-              onChange={(showMusicWidget) => onUpdate({ showMusicWidget })}
-            />
-            <ToggleRow
-              title="Show greeting line"
-              subtitle="Time-of-day Sage Mode greeting below the clock"
-              checked={settings.showGreeting}
-              onChange={(showGreeting) => onUpdate({ showGreeting })}
-            />
-          </div>
+      {/* Storage */}
+      <SectionLabel>Storage</SectionLabel>
+      <ActionRow
+        icon={<Trash2 className="w-[18px] h-[18px]" />}
+        title="Clear history & reset preferences"
+        subtitle="Removes recently viewed items and cached settings"
+        onClick={() => setConfirmClear(true)}
+      />
+      <Divider />
 
-          <button
-            type="button"
-            onClick={onOpenHome}
-            className="w-full h-11 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-[#F5EFE3] cursor-pointer"
-          >
-            Preview Changes on Home Screen
-          </button>
+      {/* Notifications */}
+      <SectionLabel>Notifications</SectionLabel>
+      <ToggleRow
+        icon={<Bell className="w-[18px] h-[18px]" />}
+        title="New theme pack alerts"
+        checked={settings.notifyNewPacks}
+        onChange={(notifyNewPacks) => onUpdate({ notifyNewPacks })}
+      />
+      <Divider />
+
+      {/* About */}
+      <SectionLabel>About</SectionLabel>
+      <div className="px-5 sm:px-8 py-3 space-y-2.5">
+        <ShinobiWordmark emblemSize={38} horizontal showTagline />
+        <div className="flex items-center gap-2 text-xs text-[#888277]">
+          <Info className="w-3.5 h-3.5" />
+          <span>Version 1.0.0 · Sage Mode Edition</span>
         </div>
-      </section>
-
-      {/* Animation Preferences */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Animation Preferences</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-5 space-y-4">
-          <div className="space-y-2">
-            <div className="text-sm font-medium text-[#F5EFE3]">Chakra particle intensity</div>
-            <div className="grid grid-cols-4 gap-2">
-              {(['off', 'subtle', 'balanced', 'cinematic'] as AnimationIntensity[]).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => onUpdate({ animationIntensity: lvl })}
-                  className={`py-2.5 text-xs font-medium capitalize rounded-xl cursor-pointer transition-colors ${
-                    settings.animationIntensity === lvl
-                      ? 'bg-[#E85A24] text-[#F5EFE3]'
-                      : 'bg-[#191C24] text-[#B8B0A2] hover:text-[#F5EFE3]'
-                  }`}
-                >
-                  {lvl}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <ToggleRow
-            title="Battery Saver mode"
-            subtitle="Reduces ambient motion and glass transparency overhead"
-            checked={settings.batterySaver}
-            onChange={(batterySaver) => onUpdate({ batterySaver })}
-          />
-
-          <button
-            type="button"
-            onClick={onReplaySplash}
-            className="w-full h-11 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-[#F5EFE3] cursor-pointer"
-          >
-            Replay Opening Splash Animation
-          </button>
-        </div>
-      </section>
-
-      {/* Download Preferences */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Download Preferences</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-5 divide-y divide-white/5">
-          <ToggleRow
-            title="Wi-Fi only downloads"
-            subtitle="Avoid mobile data usage when downloading future packs"
-            checked={settings.wifiOnlyDownloads}
-            onChange={(wifiOnlyDownloads) => onUpdate({ wifiOnlyDownloads })}
-          />
-          <ToggleRow
-            title="Auto-check for updates"
-            subtitle="Check for updated theme assets when connected"
-            checked={settings.autoCheckUpdates}
-            onChange={(autoCheckUpdates) => onUpdate({ autoCheckUpdates })}
-          />
-        </div>
-      </section>
-
-      {/* Storage Management */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Storage Management</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-5 space-y-4">
-          <p className="text-xs text-[#9C9588] leading-relaxed">
-            Clear your locally stored viewing history and cached preferences.
-          </p>
-          <button
-            type="button"
-            onClick={() => setConfirmClear(true)}
-            className="w-full h-11 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-[#F5EFE3] cursor-pointer"
-          >
-            Clear Saved History &amp; Reset Cache
-          </button>
-        </div>
-      </section>
-
-      {/* Notification Preferences */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">Notifications</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-5">
-          <ToggleRow
-            title="New theme pack alerts"
-            subtitle="Notify when new Shinobi editions are published"
-            checked={settings.notifyNewPacks}
-            onChange={(notifyNewPacks) => onUpdate({ notifyNewPacks })}
-          />
-        </div>
-      </section>
-
-      {/* About Shinobi Launcher */}
-      <section className="space-y-3">
-        <h2 className="text-xs font-medium text-[#D9A648]">About Shinobi Launcher</h2>
-        <div className="rounded-2xl border border-white/10 bg-[#12141A] p-6 space-y-4">
-          <ShinobiWordmark emblemSize={46} horizontal showTagline />
-          <div className="border-t border-white/10 pt-4 text-xs text-[#9C9588] space-y-1">
-            <div className="text-[#F5EFE3] font-medium">Version 1.0.0 — Sage Mode Edition</div>
-            <div>Modular theme architecture · Native Android edition in project</div>
-          </div>
-        </div>
-      </section>
+      </div>
 
       {confirmClear && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
-          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#181B23] p-6 space-y-4">
+          <div className="w-full max-w-sm rounded-[20px] border border-white/15 bg-[#1C202A] p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold text-[#F5EFE3]">
               Clear local history?
             </h3>
-            <p className="text-sm text-[#B8B0A2]">
-              This resets your recently viewed themes and cached UI preferences.
+            <p className="text-sm text-[#C7BFB0]">
+              This resets your recently viewed themes and saved preferences.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-[#C7BFB0] cursor-pointer"
+                className="px-4 py-2 rounded-[10px] text-xs font-medium text-[#C7BFB0] hover:bg-white/5 cursor-pointer"
               >
                 Cancel
               </button>
@@ -304,7 +296,7 @@ export default function SettingsScreen({
                   onClearHistory();
                   setConfirmClear(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#E85A24] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
+                className="px-4 py-2 rounded-[10px] bg-[#E85A24] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
               >
                 Clear
               </button>

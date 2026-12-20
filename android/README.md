@@ -7,13 +7,12 @@ A native Android home launcher built with **Kotlin**, **Jetpack Compose**, **Mat
 - **Naruto Sage Mode Home Screen**: Wallpaper layer (custom user photo picker, bundled licensed asset, or honest obsidian/vermilion/sage placeholder), live date, honest weather slot, real battery percentage, 3 clock styles, greeting, lightweight **Media Controls Widget** (`SageMusicWidget` via `AudioManager`), character-integrated shortcut tiles with distinct vector emblems, and bottom dock.
 - **Native App Drawer**: Real installed launchable apps via `PackageManager` (`QUERY_ALL_PACKAGES`), real app icons with bounded LRU cache, live search, configurable 3–5 columns, labels toggle, system-app filter, and 3 appearance modes (`Dark Glass`, `Translucent Sage`, `Solid Obsidian`).
 - **Modular Theme Engine**: Add future Shinobi Theme Packs by implementing `ShinobiThemePack` and adding them to `ThemePackRegistry` without rewriting launcher screens.
-- **GitHub Actions Ready**: `.github/workflows/build-android.yml` builds `app/build/outputs/apk/debug/app-debug.apk` automatically on push or manual dispatch.
+- **GitHub Actions Ready**: Root `.github/workflows/android-apk.yml` builds `android/app/build/outputs/apk/debug/app-debug.apk` automatically on push or manual dispatch.
 
 ## Quick Start: Build APK with GitHub Actions
-1. Unzip the exported project archive.
-2. Upload its contents (including `.github/workflows/build-android.yml`, `settings.gradle.kts`, and `app/`) to a new GitHub repository.
-3. Open the **Actions** tab on GitHub and run **Build Shinobi Launcher Debug APK**.
-4. When the workflow finishes, download the **`shinobi-launcher-debug-apk`** artifact and extract `app-debug.apk`.
+1. Push the full repository (including root `.github/workflows/android-apk.yml` and the `android/` directory) to GitHub.
+2. Open the **Actions** tab on GitHub and run **Android APK Build & Verify** (or push to `main`/`master`).
+3. When the workflow finishes, download the **`shinobi-launcher-debug-apk`** artifact and extract `app-debug.apk`.
 5. Install `app-debug.apk` on your TECNO Spark 20 (or any Android 8.0–15 device) and select **Shinobi Launcher** under **Settings → Apps → Default apps → Home app**.
 
 ## Licensed Artwork

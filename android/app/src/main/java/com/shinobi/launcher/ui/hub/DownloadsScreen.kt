@@ -2,7 +2,9 @@ package com.shinobi.launcher.ui.hub
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,10 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,19 +33,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.model.DownloadRecord
 import com.shinobi.launcher.core.model.DownloadStatus
+import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
 import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiSectionHeader
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.state.LauncherUiState
 
 /**
- * Screen 3: Downloads
- * Strictly honest download manager. Never fabricates fake progress bars or
- * simulated completed remote downloads. Naruto Sage Mode is listed honestly
- * as built-in with the Version 1 APK.
+ * Screen 3: Downloads — Compact, strictly honest download manager.
+ * Never simulates fake progress bars or claims remote downloads completed.
  */
 @Composable
 fun DownloadsScreen(
@@ -58,27 +67,20 @@ fun DownloadsScreen(
             horizontal = ShinobiTokens.ScreenHorizontalPadding,
             vertical = 14.dp
         ),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "Downloads",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = ShinobiTokens.TextPrimary
-                )
-                Text(
-                    text = "Manage installed and downloadable Shinobi Theme Packs",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ShinobiTokens.TextMuted
-                )
-            }
+            Text(
+                text = "Downloads",
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                color = ShinobiTokens.TextPrimary
+            )
         }
 
-        // Active Downloads section
+        // Active queue
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ShinobiSectionHeader(title = "Active Downloads")
+                ShinobiSectionHeader(title = "Active")
                 if (activeDownloads.isEmpty()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -86,25 +88,42 @@ fun DownloadsScreen(
                         color = ShinobiTokens.SurfaceCard,
                         border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "No active downloads",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = ShinobiTokens.TextPrimary
-                            )
-                            Text(
-                                text = "When future remote theme packs are hosted, live transfer progress, pause, and cancel controls will appear here.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ShinobiTokens.TextMuted
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(ShinobiTokens.SurfaceElevated),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CloudDownload,
+                                    contentDescription = null,
+                                    tint = ShinobiTokens.TextMuted,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Queue empty",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                                    color = ShinobiTokens.TextPrimary
+                                )
+                                Text(
+                                    text = "Active transfers appear here when downloading packs.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ShinobiTokens.TextMuted
+                                )
+                            }
                         }
                     }
                 } else {
                     activeDownloads.forEach { item ->
-                        DownloadProgressCard(
+                        CompactDownloadCard(
                             record = item,
                             onCancel = { onCancelDownload(item.themeId) }
                         )
@@ -113,7 +132,7 @@ fun DownloadsScreen(
             }
         }
 
-        // Failed Downloads section (only shown when real failures exist)
+        // Failed queue (only shown for real failures)
         if (failedDownloads.isNotEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -123,10 +142,10 @@ fun DownloadsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
                             color = ShinobiTokens.SurfaceCard,
-                            border = BorderStroke(1.dp, ShinobiTokens.StatusError.copy(alpha = 0.45f))
+                            border = BorderStroke(1.dp, ShinobiTokens.StatusError.copy(alpha = 0.4f))
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
@@ -135,11 +154,11 @@ fun DownloadsScreen(
                                     color = ShinobiTokens.TextPrimary
                                 )
                                 Text(
-                                    text = record.errorMessage ?: "Download interrupted.",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    text = record.errorMessage ?: "Transfer interrupted.",
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = ShinobiTokens.StatusError
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     ShinobiSecondaryButton(
                                         label = "Retry",
                                         onClick = { onRetryDownload(record.themeId) },
@@ -158,56 +177,73 @@ fun DownloadsScreen(
             }
         }
 
-        // Built-in / Completed section
+        // Completed / Installed
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ShinobiSectionHeader(title = "Installed Packages")
+                ShinobiSectionHeader(title = "Installed")
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(ShinobiTokens.RadiusLarge))
+                        .clickable(onClick = onOpenInstalledTheme),
                     shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
                     color = ShinobiTokens.SurfaceCard,
-                    border = BorderStroke(1.dp, ShinobiTokens.BorderStrong)
+                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        ShinobiArtworkContainer(
+                            assetPath = activePack.assets.themePreviewHeroAssetPath,
+                            slotLabel = "V1",
+                            dimensionsHint = "Sage",
+                            contentDescription = activePack.editionTitle,
+                            accentColor = activePack.palette.primaryAccent,
+                            modifier = Modifier
+                                .width(52.dp)
+                                .height(68.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${activePack.characterName} — ${activePack.transformationName}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = ShinobiTokens.TextPrimary
+                            Text(
+                                text = activePack.characterName,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = ShinobiTokens.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${activePack.transformationName} · Built-in",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ShinobiTokens.MutedGold
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = ShinobiTokens.StatusSuccess,
+                                    modifier = Modifier.size(13.dp)
                                 )
                                 Text(
-                                    text = "Built into Version 1 APK · Pack ID: ${activePack.themeId}",
+                                    text = "Ready to apply",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = ShinobiTokens.TextMuted
+                                    color = ShinobiTokens.StatusSuccess
                                 )
                             }
-                            Text(
-                                text = "Built-in",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ShinobiTokens.StatusSuccess
-                            )
                         }
-                        Text(
-                            text = if (uiState.hasRealHomeWallpaper) {
-                                "Licensed wallpaper artwork detected inside assets/."
-                            } else {
-                                "Using placeholder backdrop until licensed artwork is placed per ASSET_MANIFEST.md."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ShinobiTokens.TextSecondary
-                        )
-                        ShinobiSecondaryButton(
-                            label = "Open Theme Details",
-                            onClick = onOpenInstalledTheme,
-                            modifier = Modifier.fillMaxWidth()
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronRight,
+                            contentDescription = "Open details",
+                            tint = ShinobiTokens.TextMuted,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -217,7 +253,7 @@ fun DownloadsScreen(
 }
 
 @Composable
-private fun DownloadProgressCard(
+private fun CompactDownloadCard(
     record: DownloadRecord,
     onCancel: () -> Unit
 ) {
@@ -228,37 +264,46 @@ private fun DownloadProgressCard(
         border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = record.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ShinobiTokens.TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (record.status == DownloadStatus.QUEUED) "Queued" else record.sizeLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ShinobiTokens.MutedGold
+                    )
+                }
                 Text(
-                    text = record.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ShinobiTokens.TextPrimary
-                )
-                Text(
-                    text = if (record.status == DownloadStatus.QUEUED) "Queued" else record.sizeLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ShinobiTokens.MutedGold
+                    text = "Cancel",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ShinobiTokens.TextSecondary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onCancel)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
             LinearProgressIndicator(
                 progress = { record.progressFraction.coerceIn(0f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp)),
                 color = ShinobiTokens.ChakraOrange,
                 trackColor = ShinobiTokens.BgObsidian
-            )
-            ShinobiSecondaryButton(
-                label = "Cancel",
-                onClick = onCancel,
-                modifier = Modifier.fillMaxWidth()
             )
         }
     }

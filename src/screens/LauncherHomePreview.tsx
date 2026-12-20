@@ -149,10 +149,10 @@ export default function LauncherHomePreview({
 
   return (
     <div className="fixed inset-0 z-40 overflow-hidden bg-[#090A0D] text-[#F5EFE3]">
-      {/* Clean atmospheric dusk backdrop (zero baked text/UI) */}
+      {/* Clean vertical Sage Mode twilight wallpaper (zero baked text/UI) */}
       <img
-        src={MEDIA_ASSETS.valleyDusk}
-        alt="Misty canyon bridge at dusk"
+        src={MEDIA_ASSETS.sageWallpaperClean}
+        alt="Serene misty mountain ridge at twilight"
         referrerPolicy="no-referrer"
         className="absolute inset-0 w-full h-full object-cover object-center"
       />
@@ -160,7 +160,7 @@ export default function LauncherHomePreview({
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(9,10,13,0.74) 0%, rgba(9,10,13,0.34) 42%, rgba(9,10,13,0.76) 80%, rgba(9,10,13,0.94) 100%)',
+            'linear-gradient(180deg, rgba(9,10,13,0.42) 0%, rgba(9,10,13,0.12) 44%, rgba(9,10,13,0.68) 80%, rgba(9,10,13,0.92) 100%)',
         }}
       />
 

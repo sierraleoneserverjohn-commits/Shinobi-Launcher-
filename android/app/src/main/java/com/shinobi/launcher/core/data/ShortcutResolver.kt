@@ -1,9 +1,11 @@
 package com.shinobi.launcher.core.data
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import com.shinobi.launcher.core.model.HomeShortcutType
@@ -11,7 +13,8 @@ import com.shinobi.launcher.core.model.ResolvedShortcut
 
 /**
  * Resolves the 7 core home-screen shortcuts to real installed Android apps
- * using standard implicit intents (works across TECNO HiOS, Samsung One UI, Pixel, etc.).
+ * using standard implicit intents plus queryIntentActivities fallback for OEM skins
+ * such as TECNO HiOS where no default handler may be pre-assigned.
  */
 class ShortcutResolver(private val context: Context) {
 
@@ -51,14 +54,34 @@ class ShortcutResolver(private val context: Context) {
         }
 
         for (intent in candidateIntents) {
-            val resolved = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            if (resolved?.activityInfo != null) {
+            val defaultResolved = resolveActivityCompat(intent)
+            if (defaultResolved?.activityInfo != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 return ResolvedShortcut(
                     type = type,
                     label = type.defaultLabel,
                     launchIntent = intent,
-                    resolvedPackageName = resolved.activityInfo.packageName,
+                    resolvedPackageName = defaultResolved.activityInfo.packageName,
+                    isAvailable = true
+                )
+            }
+
+            // Fallback when OEM ROM has multiple candidates with no default assigned.
+            val candidates = queryActivitiesCompat(intent)
+            val firstValid = candidates.firstOrNull { it.activityInfo != null }
+            if (firstValid != null) {
+                val explicit = Intent(intent).apply {
+                    component = ComponentName(
+                        firstValid.activityInfo.packageName,
+                        firstValid.activityInfo.name
+                    )
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                return ResolvedShortcut(
+                    type = type,
+                    label = type.defaultLabel,
+                    launchIntent = explicit,
+                    resolvedPackageName = firstValid.activityInfo.packageName,
                     isAvailable = true
                 )
             }
@@ -72,6 +95,28 @@ class ShortcutResolver(private val context: Context) {
             isAvailable = false
         )
     }
+
+    private fun resolveActivityCompat(intent: Intent) =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.resolveActivity(
+                intent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        }
+
+    private fun queryActivitiesCompat(intent: Intent) =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.queryIntentActivities(
+                intent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        }
 
     fun launch(shortcut: ResolvedShortcut): Boolean {
         val intent = shortcut.launchIntent ?: return false

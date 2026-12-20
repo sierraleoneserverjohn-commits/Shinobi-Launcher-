@@ -1,0 +1,161 @@
+package com.shinobi.launcher.core.domain
+
+import com.shinobi.launcher.core.model.AppEntry
+import com.shinobi.launcher.core.model.HomeShortcutType
+import com.shinobi.launcher.theme.ShinobiThemePack
+
+enum class ThemeInstallState {
+    ACTIVE,
+    INSTALLED,
+    NOT_INSTALLED
+}
+
+enum class ThemeFilterCategory {
+    ALL,
+    NARUTO,
+    INSTALLED,
+    SAVED
+}
+
+data class SavedToggleResult(
+    val updatedSavedIds: Set<String>,
+    val isNowSaved: Boolean
+)
+
+data class ThemeAssetValidationReport(
+    val themeId: String,
+    val presentAssets: List<String>,
+    val missingAssets: List<String>
+) {
+    val isComplete: Boolean get() = missingAssets.isEmpty()
+}
+
+data class ShortcutMappingReport(
+    val missingTypes: List<HomeShortcutType>,
+    val duplicateAssetPaths: List<String>
+) {
+    val isValid: Boolean get() = missingTypes.isEmpty() && duplicateAssetPaths.isEmpty()
+}
+
+/**
+ * Pure, Android-free domain logic shared by ViewModel, Hub screens, and JVM unit tests.
+ */
+object ShinobiDomainLogic {
+
+    fun filterApps(apps: List<AppEntry>, rawQuery: String): List<AppEntry> {
+        val query = rawQuery.trim().lowercase()
+        if (query.isEmpty()) return apps
+        return apps.filter { entry ->
+            entry.label.lowercase().contains(query) ||
+                entry.packageName.lowercase().contains(query)
+        }
+    }
+
+    fun filterThemePacks(
+        packs: List<ShinobiThemePack>,
+        rawQuery: String,
+        category: ThemeFilterCategory,
+        savedThemeIds: Set<String>,
+        installedThemeIds: Set<String>
+    ): List<ShinobiThemePack> {
+        val query = rawQuery.trim().lowercase()
+        return packs.filter { pack ->
+            val categoryMatch = when (category) {
+                ThemeFilterCategory.ALL -> true
+                ThemeFilterCategory.NARUTO -> pack.characterName.equals("Naruto", ignoreCase = true)
+                ThemeFilterCategory.INSTALLED -> installedThemeIds.contains(pack.themeId)
+                ThemeFilterCategory.SAVED -> savedThemeIds.contains(pack.themeId)
+            }
+            val queryMatch = query.isEmpty() ||
+                pack.characterName.lowercase().contains(query) ||
+                pack.transformationName.lowercase().contains(query) ||
+                pack.editionTitle.lowercase().contains(query) ||
+                pack.description.lowercase().contains(query) ||
+                pack.themeId.lowercase().contains(query)
+            categoryMatch && queryMatch
+        }
+    }
+
+    fun toggleSavedTheme(currentSavedIds: Set<String>, themeId: String): SavedToggleResult {
+        val trimmed = themeId.trim()
+        if (trimmed.isEmpty()) return SavedToggleResult(currentSavedIds, false)
+        val next = currentSavedIds.toMutableSet()
+        return if (next.add(trimmed)) {
+            SavedToggleResult(next, true)
+        } else {
+            next.remove(trimmed)
+            SavedToggleResult(next, false)
+        }
+    }
+
+    fun recordRecentlyViewed(
+        currentRecentIds: List<String>,
+        themeId: String,
+        maxEntries: Int = 10
+    ): List<String> {
+        val trimmed = themeId.trim()
+        if (trimmed.isEmpty() || maxEntries <= 0) return currentRecentIds
+        return (listOf(trimmed) + currentRecentIds.filterNot { it == trimmed }).take(maxEntries)
+    }
+
+    fun resolveInstallState(
+        themeId: String,
+        activeThemeId: String,
+        installedThemeIds: Set<String>
+    ): ThemeInstallState {
+        return when {
+            themeId == activeThemeId && installedThemeIds.contains(themeId) -> ThemeInstallState.ACTIVE
+            installedThemeIds.contains(themeId) -> ThemeInstallState.INSTALLED
+            else -> ThemeInstallState.NOT_INSTALLED
+        }
+    }
+
+    fun collectRequiredAssetPaths(pack: ShinobiThemePack): List<String> {
+        val base = listOf(
+            pack.assets.homeWallpaperAssetPath,
+            pack.assets.heroCharacterCutoutAssetPath,
+            pack.assets.themePreviewHeroAssetPath,
+            pack.assets.themePreviewWallpaperAssetPath,
+            pack.assets.themePreviewIconsAssetPath
+        )
+        val shortcuts = HomeShortcutType.entries.mapNotNull { type ->
+            pack.shortcutVisuals[type]?.characterArtAssetPath
+        }
+        return (base + shortcuts).distinct()
+    }
+
+    fun validateThemeAssets(
+        pack: ShinobiThemePack,
+        assetExists: (String) -> Boolean
+    ): ThemeAssetValidationReport {
+        val required = collectRequiredAssetPaths(pack)
+        val present = mutableListOf<String>()
+        val missing = mutableListOf<String>()
+        required.forEach { path ->
+            if (path.isNotBlank() && assetExists(path)) {
+                present += path
+            } else {
+                missing += path
+            }
+        }
+        return ThemeAssetValidationReport(
+            themeId = pack.themeId,
+            presentAssets = present,
+            missingAssets = missing
+        )
+    }
+
+    fun verifyShortcutMappings(pack: ShinobiThemePack): ShortcutMappingReport {
+        val missingTypes = HomeShortcutType.entries.filter { type ->
+            !pack.shortcutVisuals.containsKey(type)
+        }
+        val pathCounts = pack.shortcutVisuals.values
+            .groupingBy { it.characterArtAssetPath }
+            .eachCount()
+        val duplicates = pathCounts.filter { it.value > 1 }.keys.toList()
+        return ShortcutMappingReport(
+            missingTypes = missingTypes,
+            duplicateAssetPaths = duplicates
+        )
+    }
+}

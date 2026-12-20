@@ -1,6 +1,7 @@
 package com.shinobi.launcher.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ private object Routes {
 fun LauncherNavHost(
     uiState: LauncherUiState,
     launchedAsSystemHome: Boolean,
+    homePressPulse: Int = 0,
     onApplyTheme: (String) -> Unit,
     onCompleteOnboarding: () -> Unit,
     onToggleSaveTheme: (String) -> Unit,
@@ -54,6 +56,17 @@ fun LauncherNavHost(
 
     // System HOME button skips splash immediately so returning home stays instant.
     val startDestination = if (launchedAsSystemHome) Routes.HOME else Routes.SPLASH
+
+    // Respond when the Android system HOME button triggers MainActivity.onNewIntent.
+    LaunchedEffect(homePressPulse) {
+        if (homePressPulse > 0) {
+            onClearSearch()
+            navController.navigate(Routes.HOME) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -123,7 +136,11 @@ fun LauncherNavHost(
                 onApply = {
                     onApplyTheme(previewPack.themeId)
                     onCompleteOnboarding()
-                    navController.navigate(Routes.DEFAULT_HOME_PROMPT)
+                    if (!uiState.isDefaultHome) {
+                        navController.navigate(Routes.DEFAULT_HOME_PROMPT)
+                    } else {
+                        navController.navigate(Routes.HOME)
+                    }
                 }
             )
         }

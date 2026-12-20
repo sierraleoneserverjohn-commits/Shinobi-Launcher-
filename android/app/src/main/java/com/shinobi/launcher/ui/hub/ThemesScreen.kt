@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -27,41 +30,78 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.ShinobiEmptyState
-import com.shinobi.launcher.ui.designsystem.ShinobiThemeCard
+import com.shinobi.launcher.ui.designsystem.ShinobiPosterCard
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
+import com.shinobi.launcher.ui.designsystem.ShinobiUpcomingCrestCard
 import com.shinobi.launcher.ui.state.LauncherUiState
 
 private enum class ThemeCategoryFilter(val label: String) {
     ALL("All"),
     NARUTO("Naruto"),
+    UCHIHA("Uchiha"),
+    LEGACY("Legacy"),
     INSTALLED("Installed"),
     SAVED("Saved")
 }
 
+private data class RoadmapGridItem(
+    val id: String,
+    val character: String,
+    val transformation: String,
+    val category: ThemeCategoryFilter,
+    val accent: Color,
+    val surfaceTop: Color
+)
+
+private val ROADMAP_GRID_ITEMS = listOf(
+    RoadmapGridItem("naruto_six_paths", "Naruto", "Six Paths", ThemeCategoryFilter.NARUTO, Color(0xFFE5A93C), Color(0xFF281F10)),
+    RoadmapGridItem("naruto_nine_tails", "Naruto", "Nine-Tails", ThemeCategoryFilter.NARUTO, Color(0xFFE04D1F), Color(0xFF2C130C)),
+    RoadmapGridItem("naruto_hokage", "Naruto", "Hokage", ThemeCategoryFilter.NARUTO, Color(0xFFD97736), Color(0xFF24160E)),
+    RoadmapGridItem("sasuke_sharingan", "Sasuke", "Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFC43737), Color(0xFF250E12)),
+    RoadmapGridItem("sasuke_rinnegan", "Sasuke", "Rinnegan", ThemeCategoryFilter.UCHIHA, Color(0xFF8370B3), Color(0xFF1A1527)),
+    RoadmapGridItem("itachi_uchiha", "Itachi", "Uchiha", ThemeCategoryFilter.UCHIHA, Color(0xFFB83434), Color(0xFF210C0F)),
+    RoadmapGridItem("madara_uchiha", "Madara", "Uchiha", ThemeCategoryFilter.UCHIHA, Color(0xFF9E3232), Color(0xFF1F0D0F)),
+    RoadmapGridItem("minato_namikaze", "Minato", "Namikaze", ThemeCategoryFilter.LEGACY, Color(0xFFE5C05C), Color(0xFF241E0F)),
+    RoadmapGridItem("kakashi_hatake", "Kakashi", "Hatake", ThemeCategoryFilter.LEGACY, Color(0xFF6B8CA6), Color(0xFF111A24))
+)
+
 /**
- * Screen 2: Themes
- * Dedicated character theme gallery with working search, category filters,
- * availability status, save toggle, and tap-through to ThemeDetailScreen.
+ * Screen 2: Themes — Responsive two-column artwork gallery with search
+ * and horizontally scrolling category chips.
  */
 @Composable
 fun ThemesScreen(
     uiState: LauncherUiState,
+    autoFocusSearch: Boolean = false,
+    onSearchFocusedConsumed: () -> Unit = {},
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
     onToggleSave: (String) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(ThemeCategoryFilter.ALL) }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(autoFocusSearch) {
+        if (autoFocusSearch) {
+            runCatching { searchFocusRequester.requestFocus() }
+            onSearchFocusedConsumed()
+        }
+    }
 
     val filteredPacks = remember(uiState.availableThemes, uiState.settings.savedThemeIds, searchQuery, selectedCategory) {
         val q = searchQuery.trim().lowercase()
@@ -69,14 +109,29 @@ fun ThemesScreen(
             val categoryMatch = when (selectedCategory) {
                 ThemeCategoryFilter.ALL -> true
                 ThemeCategoryFilter.NARUTO -> pack.characterName.equals("Naruto", ignoreCase = true)
-                ThemeCategoryFilter.INSTALLED -> true // V1 packs are built-in
+                ThemeCategoryFilter.UCHIHA, ThemeCategoryFilter.LEGACY -> false
+                ThemeCategoryFilter.INSTALLED -> true
                 ThemeCategoryFilter.SAVED -> uiState.settings.savedThemeIds.contains(pack.themeId)
             }
             val queryMatch = q.isEmpty() ||
                 pack.characterName.lowercase().contains(q) ||
-                pack.transformationName.lowercase().contains(q) ||
-                pack.description.lowercase().contains(q)
+                pack.transformationName.lowercase().contains(q)
             categoryMatch && queryMatch
+        }
+    }
+
+    val filteredRoadmap = remember(searchQuery, selectedCategory) {
+        if (selectedCategory == ThemeCategoryFilter.INSTALLED || selectedCategory == ThemeCategoryFilter.SAVED) {
+            emptyList()
+        } else {
+            val q = searchQuery.trim().lowercase()
+            ROADMAP_GRID_ITEMS.filter { item ->
+                val catMatch = selectedCategory == ThemeCategoryFilter.ALL || item.category == selectedCategory
+                val queryMatch = q.isEmpty() ||
+                    item.character.lowercase().contains(q) ||
+                    item.transformation.lowercase().contains(q)
+                catMatch && queryMatch
+            }
         }
     }
 
@@ -86,28 +141,24 @@ fun ThemesScreen(
             .background(ShinobiTokens.BgObsidian)
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
+        // Compact header + search + horizontal category chips
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = ShinobiTokens.ScreenHorizontalPadding, vertical = 14.dp),
+                .padding(top = 14.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "Themes",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = ShinobiTokens.TextPrimary
-                )
-                Text(
-                    text = "${uiState.availableThemes.size} available edition in Version 1",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ShinobiTokens.TextMuted
-                )
-            }
+            Text(
+                text = "Themes",
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                color = ShinobiTokens.TextPrimary,
+                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
+            )
 
-            // Search bar
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
                 shape = RoundedCornerShape(ShinobiTokens.RadiusMedium),
                 color = ShinobiTokens.SurfaceCard,
                 border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
@@ -115,7 +166,7 @@ fun ThemesScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -128,7 +179,7 @@ fun ThemesScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Search characters or transformations...",
+                                text = "Search characters...",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = ShinobiTokens.TextMuted
                             )
@@ -139,7 +190,9 @@ fun ThemesScreen(
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyMedium.copy(color = ShinobiTokens.TextPrimary),
                             cursorBrush = SolidColor(ShinobiTokens.ChakraOrange),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocusRequester)
                         )
                     }
                     if (searchQuery.isNotEmpty()) {
@@ -155,12 +208,16 @@ fun ThemesScreen(
                 }
             }
 
-            // Category filter tabs
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeCategoryFilter.entries.forEach { cat ->
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(ThemeCategoryFilter.entries) { cat ->
                     val selected = cat == selectedCategory
                     Surface(
-                        modifier = Modifier.clickable { selectedCategory = cat },
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { selectedCategory = cat },
                         shape = RoundedCornerShape(10.dp),
                         color = if (selected) ShinobiTokens.ChakraOrange else ShinobiTokens.SurfaceCard,
                         border = BorderStroke(
@@ -172,17 +229,17 @@ fun ThemesScreen(
                             text = cat.label,
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selected) ShinobiTokens.TextPrimary else ShinobiTokens.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
                 }
             }
         }
 
-        if (filteredPacks.isEmpty()) {
+        if (filteredPacks.isEmpty() && filteredRoadmap.isEmpty()) {
             ShinobiEmptyState(
                 title = "No matching themes",
-                message = "Try clearing your search or switching category filters.",
+                message = "Clear your search or choose another category.",
                 actionLabel = "Reset filters",
                 onActionClick = {
                     searchQuery = ""
@@ -190,16 +247,20 @@ fun ThemesScreen(
                 }
             )
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    horizontal = ShinobiTokens.ScreenHorizontalPadding,
-                    vertical = 8.dp
+                    start = ShinobiTokens.ScreenHorizontalPadding,
+                    end = ShinobiTokens.ScreenHorizontalPadding,
+                    top = 6.dp,
+                    bottom = 24.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filteredPacks, key = { it.themeId }) { pack ->
-                    ShinobiThemeCard(
+                    ShinobiPosterCard(
                         pack = pack,
                         isActive = pack.themeId == uiState.activeTheme.themeId,
                         isSaved = uiState.settings.savedThemeIds.contains(pack.themeId),
@@ -208,29 +269,13 @@ fun ThemesScreen(
                     )
                 }
 
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
-                        color = ShinobiTokens.BgCharcoal,
-                        border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = "Future Shinobi Editions",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = ShinobiTokens.TextPrimary
-                            )
-                            Text(
-                                text = "Version 1 ships exclusively with Naruto Sage Mode. New theme packs are added independently through ThemePackRegistry once real artwork and configs are ready.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ShinobiTokens.TextMuted
-                            )
-                        }
-                    }
+                items(filteredRoadmap, key = { it.id }) { item ->
+                    ShinobiUpcomingCrestCard(
+                        characterName = item.character,
+                        transformationName = item.transformation,
+                        accentColor = item.accent,
+                        surfaceTop = item.surfaceTop
+                    )
                 }
             }
         }

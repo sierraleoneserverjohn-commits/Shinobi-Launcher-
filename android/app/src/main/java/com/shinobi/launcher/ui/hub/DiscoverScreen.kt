@@ -1,6 +1,5 @@
 package com.shinobi.launcher.ui.hub
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,46 +7,72 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.ShinobiArtworkContainer
 import com.shinobi.launcher.ui.designsystem.ShinobiFullLogo
+import com.shinobi.launcher.ui.designsystem.ShinobiPosterCard
 import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
-import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiSectionHeader
-import com.shinobi.launcher.ui.designsystem.ShinobiThemeCard
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
+import com.shinobi.launcher.ui.designsystem.ShinobiUpcomingCrestCard
 import com.shinobi.launcher.ui.state.LauncherUiState
 
+private data class UpcomingPreview(
+    val id: String,
+    val character: String,
+    val transformation: String,
+    val accent: Color,
+    val surfaceTop: Color
+)
+
+private val UPCOMING_TRANSFORMATIONS = listOf(
+    UpcomingPreview("naruto_six_paths", "Naruto", "Six Paths", Color(0xFFE5A93C), Color(0xFF281F10)),
+    UpcomingPreview("naruto_nine_tails", "Naruto", "Nine-Tails", Color(0xFFE04D1F), Color(0xFF2C130C)),
+    UpcomingPreview("naruto_hokage", "Naruto", "Hokage", Color(0xFFD97736), Color(0xFF24160E)),
+    UpcomingPreview("sasuke_sharingan", "Sasuke", "Sharingan", Color(0xFFC43737), Color(0xFF250E12)),
+    UpcomingPreview("sasuke_rinnegan", "Sasuke", "Rinnegan", Color(0xFF8370B3), Color(0xFF1A1527)),
+    UpcomingPreview("itachi_uchiha", "Itachi", "Uchiha", Color(0xFFB83434), Color(0xFF210C0F)),
+    UpcomingPreview("kakashi_hatake", "Kakashi", "Hatake", Color(0xFF6B8CA6), Color(0xFF111A24))
+)
+
 /**
- * Screen 1: Discover
- * Premium cinematic landing screen with hero artwork slot, Shinobi Launcher branding,
- * Featured theme, New Releases, Popular Shinobi, and real Recently Viewed history.
+ * Screen 1: Discover — Artwork-first editorial home inspired by Zedge and Niagara.
+ * Clean compact top bar (emblem + search), edge-to-edge hero, and horizontal collections.
  */
 @Composable
 fun DiscoverScreen(
     uiState: LauncherUiState,
     onExploreThemes: () -> Unit,
+    onOpenSearch: () -> Unit,
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
     onToggleSave: (String) -> Unit,
     onOpenHomeLauncher: () -> Unit
@@ -60,21 +85,21 @@ fun DiscoverScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ShinobiTokens.BgObsidian),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(ShinobiTokens.SectionSpacing)
+        contentPadding = PaddingValues(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(26.dp)
     ) {
-        // Hero cinematic banner
+        // Edge-to-edge cinematic hero
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(340.dp)
+                    .height(396.dp)
             ) {
                 ShinobiArtworkContainer(
                     assetPath = "themes/naruto_sage_mode/hero_discover_banner.jpg",
-                    slotLabel = "Cinematic Hero Artwork",
-                    dimensionsHint = "1080 × 1200 px · hero_discover_banner.jpg",
-                    contentDescription = "Shinobi Launcher hero banner",
+                    slotLabel = "Naruto — Sage Mode",
+                    dimensionsHint = "hero_discover_banner.jpg",
+                    contentDescription = "Shinobi Launcher hero artwork",
                     accentColor = ShinobiTokens.ChakraOrange,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -84,8 +109,9 @@ fun DiscoverScreen(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                0.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.55f),
-                                0.45f to ShinobiTokens.BgObsidian.copy(alpha = 0.30f),
+                                0.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.68f),
+                                0.36f to ShinobiTokens.BgObsidian.copy(alpha = 0.14f),
+                                0.72f to ShinobiTokens.BgObsidian.copy(alpha = 0.68f),
                                 1.0f to ShinobiTokens.BgObsidian
                             )
                         )
@@ -95,33 +121,67 @@ fun DiscoverScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(horizontal = ShinobiTokens.ScreenHorizontalPadding, vertical = 16.dp),
+                        .padding(horizontal = ShinobiTokens.ScreenHorizontalPadding, vertical = 14.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    ShinobiFullLogo(emblemSize = 36.dp, horizontal = true, showTagline = false)
+                    // Compact top bar: brand mark + functional search trigger
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ShinobiFullLogo(emblemSize = 32.dp, horizontal = true, showTagline = false)
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(ShinobiTokens.BgObsidian.copy(alpha = 0.48f))
+                                .clickable(onClick = onOpenSearch),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = "Search themes",
+                                tint = ShinobiTokens.TextPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Minimal hero headline + subtitle + primary action
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Sage Mode Edition",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ShinobiTokens.MutedGold
+                        )
                         Text(
                             text = "Awaken Your Shinobi World.",
                             style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
                             color = ShinobiTokens.TextPrimary
                         )
                         Text(
-                            text = "Transform your Android home screen with curated character editions built for speed and portrait clarity.",
+                            text = "Curated dark character editions for Android.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ShinobiTokens.TextSecondary
                         )
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.padding(top = 4.dp)
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 6.dp)
                         ) {
                             ShinobiPrimaryButton(
                                 label = "Explore Themes",
                                 onClick = onExploreThemes
                             )
-                            ShinobiSecondaryButton(
-                                label = "Open Home",
-                                onClick = onOpenHomeLauncher
+                            Text(
+                                text = "Preview Home",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                                color = ShinobiTokens.TextPrimary,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable(onClick = onOpenHomeLauncher)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp)
                             )
                         }
                     }
@@ -129,29 +189,67 @@ fun DiscoverScreen(
             }
         }
 
-        // Featured Theme Card
+        // Featured Shinobi — Horizontal Collection
         item {
-            Column(
-                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ShinobiSectionHeader(
-                    title = "Featured Edition",
-                    actionLabel = "View all",
-                    onActionClick = onExploreThemes
+                    title = "Featured Shinobi",
+                    actionLabel = "See all",
+                    onActionClick = onExploreThemes,
+                    modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
                 )
-                ShinobiThemeCard(
-                    pack = featuredPack,
-                    isActive = true,
-                    isSaved = uiState.settings.savedThemeIds.contains(featuredPack.themeId),
-                    onOpenDetails = { onOpenThemeDetail(featuredPack) },
-                    onToggleSave = { onToggleSave(featuredPack.themeId) },
-                    featured = true
-                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        ShinobiPosterCard(
+                            pack = featuredPack,
+                            isActive = true,
+                            isSaved = uiState.settings.savedThemeIds.contains(featuredPack.themeId),
+                            onOpenDetails = { onOpenThemeDetail(featuredPack) },
+                            onToggleSave = { onToggleSave(featuredPack.themeId) },
+                            modifier = Modifier.width(168.dp)
+                        )
+                    }
+                    items(UPCOMING_TRANSFORMATIONS.take(3), key = { "feat_${it.id}" }) { upcoming ->
+                        ShinobiUpcomingCrestCard(
+                            characterName = upcoming.character,
+                            transformationName = upcoming.transformation,
+                            accentColor = upcoming.accent,
+                            surfaceTop = upcoming.surfaceTop,
+                            modifier = Modifier.width(156.dp)
+                        )
+                    }
+                }
             }
         }
 
-        // New Releases (honestly lists V1 release only)
+        // Popular Transformations — Horizontal Collection
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ShinobiSectionHeader(
+                    title = "Popular Transformations",
+                    modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(UPCOMING_TRANSFORMATIONS.drop(2), key = { "pop_${it.id}" }) { upcoming ->
+                        ShinobiUpcomingCrestCard(
+                            characterName = upcoming.character,
+                            transformationName = upcoming.transformation,
+                            accentColor = upcoming.accent,
+                            surfaceTop = upcoming.surfaceTop,
+                            modifier = Modifier.width(142.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // New Releases — Wide artwork strip
         item {
             Column(
                 modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
@@ -161,45 +259,52 @@ fun DiscoverScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(176.dp)
+                        .clip(RoundedCornerShape(ShinobiTokens.RadiusCard))
                         .clickable { onOpenThemeDetail(featuredPack) },
-                    shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
-                    color = ShinobiTokens.SurfaceCard,
-                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                    shape = RoundedCornerShape(ShinobiTokens.RadiusCard),
+                    color = ShinobiTokens.SurfaceCard
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         ShinobiArtworkContainer(
                             assetPath = featuredPack.assets.themePreviewWallpaperAssetPath,
-                            slotLabel = "V1",
-                            dimensionsHint = "Sage Mode",
-                            contentDescription = featuredPack.editionTitle,
+                            slotLabel = "Sage Mode Collection",
+                            dimensionsHint = "sage_preview_wallpaper.jpg",
+                            contentDescription = "New release Sage Mode",
                             accentColor = featuredPack.palette.secondaryAccent,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
                             modifier = Modifier
-                                .width(72.dp)
-                                .height(92.dp)
-                                .background(ShinobiTokens.BgObsidian, RoundedCornerShape(12.dp))
+                                .fillMaxSize()
+                                .background(
+                                    Brush.horizontalGradient(
+                                        0f to ShinobiTokens.BgObsidian.copy(alpha = 0.88f),
+                                        0.65f to ShinobiTokens.BgObsidian.copy(alpha = 0.42f),
+                                        1f to Color.Transparent
+                                    )
+                                )
                         )
                         Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = "Version 1 Launch Release",
+                                text = "Version 1 Launch",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ShinobiTokens.MutedGold
                             )
                             Text(
-                                text = "${featuredPack.characterName} — ${featuredPack.transformationName}",
-                                style = MaterialTheme.typography.titleMedium,
+                                text = featuredPack.characterName,
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                                 color = ShinobiTokens.TextPrimary
                             )
                             Text(
-                                text = "Built-in · Ready to apply",
+                                text = featuredPack.transformationName,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = ShinobiTokens.TextMuted
+                                color = ShinobiTokens.TextSecondary
                             )
                         }
                     }
@@ -207,63 +312,132 @@ fun DiscoverScreen(
             }
         }
 
-        // Popular Shinobi (truthful roadmap note — no fake selectable packs)
+        // Featured Theme Packs — Compact horizontal artwork strip
         item {
-            Column(
-                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ShinobiSectionHeader(title = "Popular Shinobi")
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
-                    color = ShinobiTokens.BgCharcoal,
-                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ShinobiSectionHeader(
+                    title = "Featured Theme Packs",
+                    modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = "Naruto Sage Mode leads Version 1",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ShinobiTokens.TextPrimary
+                    item {
+                        PackStripCard(
+                            title = "${featuredPack.characterName} · ${featuredPack.transformationName}",
+                            subtitle = "Wallpaper, icons & clock",
+                            assetPath = featuredPack.assets.themePreviewIconsAssetPath,
+                            accent = featuredPack.palette.primaryAccent,
+                            onClick = { onOpenThemeDetail(featuredPack) }
                         )
-                        Text(
-                            text = "Additional character packs (Six Paths, Nine-Tails, Hokage, Sasuke, Itachi, Madara, Minato, Kakashi) are architecturally supported and will appear here only when their licensed artwork and implementations are ready.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ShinobiTokens.TextMuted
+                    }
+                    item {
+                        PackStripCard(
+                            title = "Mount Myoboku Dusk",
+                            subtitle = "Active home layout",
+                            assetPath = featuredPack.assets.homeWallpaperAssetPath,
+                            accent = featuredPack.palette.secondaryAccent,
+                            onClick = onOpenHomeLauncher
                         )
                     }
                 }
             }
         }
 
-        // Recently Viewed (real DataStore-persisted history)
+        // Recently Viewed — Horizontal artwork row
         item {
-            Column(
-                modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ShinobiSectionHeader(title = "Recently Viewed")
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ShinobiSectionHeader(
+                    title = "Recently Viewed",
+                    modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
+                )
                 if (recentlyViewedPacks.isEmpty()) {
                     Text(
-                        text = "Themes you open in Discover or Themes will appear here automatically.",
+                        text = "Opened themes appear here.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ShinobiTokens.TextMuted
+                        color = ShinobiTokens.TextMuted,
+                        modifier = Modifier.padding(horizontal = ShinobiTokens.ScreenHorizontalPadding)
                     )
                 } else {
-                    recentlyViewedPacks.forEach { pack ->
-                        ShinobiThemeCard(
-                            pack = pack,
-                            isActive = pack.themeId == uiState.activeTheme.themeId,
-                            isSaved = uiState.settings.savedThemeIds.contains(pack.themeId),
-                            onOpenDetails = { onOpenThemeDetail(pack) },
-                            onToggleSave = { onToggleSave(pack.themeId) }
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(recentlyViewedPacks, key = { "rec_${it.themeId}" }) { pack ->
+                            ShinobiPosterCard(
+                                pack = pack,
+                                isActive = pack.themeId == uiState.activeTheme.themeId,
+                                isSaved = uiState.settings.savedThemeIds.contains(pack.themeId),
+                                onOpenDetails = { onOpenThemeDetail(pack) },
+                                onToggleSave = { onToggleSave(pack.themeId) },
+                                modifier = Modifier.width(146.dp)
+                            )
+                        }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PackStripCard(
+    title: String,
+    subtitle: String,
+    assetPath: String,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .width(236.dp)
+            .height(136.dp)
+            .clip(RoundedCornerShape(ShinobiTokens.RadiusLarge))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(ShinobiTokens.RadiusLarge),
+        color = ShinobiTokens.SurfaceCard
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            ShinobiArtworkContainer(
+                assetPath = assetPath,
+                slotLabel = title,
+                dimensionsHint = subtitle,
+                contentDescription = title,
+                accentColor = accent,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.55f to ShinobiTokens.BgObsidian.copy(alpha = 0.35f),
+                            1f to ShinobiTokens.BgObsidian.copy(alpha = 0.90f)
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = ShinobiTokens.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.MutedGold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

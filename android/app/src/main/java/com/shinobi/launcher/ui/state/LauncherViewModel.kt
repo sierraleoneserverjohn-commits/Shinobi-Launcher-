@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.shinobi.launcher.ShinobiLauncherApp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
+import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.LauncherSettings
@@ -12,6 +13,7 @@ import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.core.system.HomeRoleManager
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.ThemePackRegistry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class LauncherUiState(
     val isReady: Boolean = false,
@@ -34,16 +37,11 @@ data class LauncherUiState(
     val deviceStatus: DeviceStatus = DeviceStatus(),
     val hasRealHomeWallpaper: Boolean = false,
     val hasRealHeroCutout: Boolean = false,
+    val missingAssetCount: Int = 0,
     val lastFeedbackMessage: String? = null
 ) {
     val filteredApps: List<AppEntry>
-        get() {
-            val q = appSearchQuery.trim().lowercase()
-            if (q.isEmpty()) return installedApps
-            return installedApps.filter {
-                it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
-            }
-        }
+        get() = ShinobiDomainLogic.filterApps(installedApps, appSearchQuery)
 }
 
 class LauncherViewModel(application: Application) : AndroidViewModel(application) {
@@ -57,10 +55,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _installedApps = MutableStateFlow<List<AppEntry>>(emptyList())
     private val _isLoadingApps = MutableStateFlow(true)
     private val _appSearchQuery = MutableStateFlow("")
-    private val _isDefaultHome = MutableStateFlow(HomeRoleManager.isDefaultHomeLauncher(app))
+    private val _isDefaultHome = MutableStateFlow(false)
     private val _shortcuts = MutableStateFlow<List<ResolvedShortcut>>(emptyList())
     private val _feedbackMessage = MutableStateFlow<String?>(null)
     private val _isReady = MutableStateFlow(false)
+    private val _assetStatus = MutableStateFlow(Triple(false, false, 0))
 
     private val _settings = preferences.settingsFlow.stateIn(
         scope = viewModelScope,
@@ -82,6 +81,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         _isDefaultHome,
         _shortcuts,
         _deviceStatus,
+        _assetStatus,
         _feedbackMessage,
         _isReady
     ) { values ->
@@ -94,12 +94,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         @Suppress("UNCHECKED_CAST")
         val shortcuts = values[5] as List<ResolvedShortcut>
         val deviceStatus = values[6] as DeviceStatus
-        val feedback = values[7] as String?
-        val ready = values[8] as Boolean
+        @Suppress("UNCHECKED_CAST")
+        val assetInfo = values[7] as Triple<Boolean, Boolean, Int>
+        val feedback = values[8] as String?
+        val ready = values[9] as Boolean
 
         val activeTheme = ThemePackRegistry.findById(settings.activeThemeId)
-        val hasWallpaper = AssetPresenceChecker.exists(app, activeTheme.assets.homeWallpaperAssetPath)
-        val hasCutout = AssetPresenceChecker.exists(app, activeTheme.assets.heroCharacterCutoutAssetPath)
 
         LauncherUiState(
             isReady = ready,
@@ -112,8 +112,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             appSearchQuery = search,
             shortcuts = shortcuts,
             deviceStatus = deviceStatus,
-            hasRealHomeWallpaper = hasWallpaper,
-            hasRealHeroCutout = hasCutout,
+            hasRealHomeWallpaper = assetInfo.first,
+            hasRealHeroCutout = assetInfo.second,
+            missingAssetCount = assetInfo.third,
             lastFeedbackMessage = feedback
         )
     }.stateIn(
@@ -123,10 +124,22 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     )
 
     init {
+        refreshDefaultHomeStatus()
+
         viewModelScope.launch {
             preferences.settingsFlow.collect {
                 _isReady.value = true
             }
+        }
+
+        // Check active theme asset presence on IO thread whenever theme changes.
+        viewModelScope.launch {
+            preferences.settingsFlow
+                .map { it.activeThemeId }
+                .distinctUntilChanged()
+                .collect { themeId ->
+                    checkAssetsForTheme(themeId)
+                }
         }
 
         // Reload installed apps whenever the user toggles "Show system apps".
@@ -142,12 +155,26 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         refreshShortcuts()
     }
 
+    private fun checkAssetsForTheme(themeId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val activeTheme = ThemePackRegistry.findById(themeId)
+            val hasWallpaper = AssetPresenceChecker.exists(app, activeTheme.assets.homeWallpaperAssetPath)
+            val hasCutout = AssetPresenceChecker.exists(app, activeTheme.assets.heroCharacterCutoutAssetPath)
+            val report = AssetPresenceChecker.validateThemePack(app, activeTheme)
+            _assetStatus.value = Triple(hasWallpaper, hasCutout, report.missingAssets.size)
+        }
+    }
+
     fun refreshDefaultHomeStatus() {
         _isDefaultHome.value = HomeRoleManager.isDefaultHomeLauncher(app)
     }
 
     fun refreshShortcuts() {
-        _shortcuts.value = shortcutResolver.resolveAllShortcuts()
+        viewModelScope.launch {
+            _shortcuts.value = withContext(Dispatchers.IO) {
+                shortcutResolver.resolveAllShortcuts()
+            }
+        }
     }
 
     fun refreshInstalledApps(includeSystemApps: Boolean = _settings.value.showSystemAppsInDrawer) {
@@ -209,14 +236,13 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun toggleSavedTheme(themeId: String) {
         viewModelScope.launch {
             preferences.updateSettings { current ->
-                val next = current.savedThemeIds.toMutableSet()
-                if (!next.add(themeId)) {
-                    next.remove(themeId)
-                    _feedbackMessage.value = "Removed from Saved"
+                val result = ShinobiDomainLogic.toggleSavedTheme(current.savedThemeIds, themeId)
+                _feedbackMessage.value = if (result.isNowSaved) {
+                    "Saved to your collection"
                 } else {
-                    _feedbackMessage.value = "Saved to your collection"
+                    "Removed from Saved"
                 }
-                current.copy(savedThemeIds = next)
+                current.copy(savedThemeIds = result.updatedSavedIds)
             }
         }
     }
@@ -224,8 +250,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun recordThemeViewed(themeId: String) {
         viewModelScope.launch {
             preferences.updateSettings { current ->
-                val updated = listOf(themeId) + current.recentlyViewedThemeIds.filterNot { it == themeId }
-                current.copy(recentlyViewedThemeIds = updated.take(10))
+                current.copy(
+                    recentlyViewedThemeIds = ShinobiDomainLogic.recordRecentlyViewed(
+                        current.recentlyViewedThemeIds,
+                        themeId
+                    )
+                )
             }
         }
     }
@@ -237,6 +267,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun clearIconCache() {
         appRepository.clearIconCache()
         AssetPresenceChecker.clearCache()
+        checkAssetsForTheme(_settings.value.activeThemeId)
         refreshInstalledApps()
         _feedbackMessage.value = "Icon & artwork cache refreshed"
     }

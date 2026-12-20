@@ -1,7 +1,10 @@
 package com.shinobi.launcher.ui.hub
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,11 +28,7 @@ import com.shinobi.launcher.ui.state.LauncherUiState
 
 /**
  * Persistent 5-destination hub shell hosting:
- * 1. Discover
- * 2. Themes
- * 3. Downloads
- * 4. Saved
- * 5. Settings
+ * Discover · Themes · Downloads · Saved · Settings
  */
 @Composable
 fun MainHubScaffold(
@@ -43,6 +42,7 @@ fun MainHubScaffold(
     onClearFeedback: () -> Unit
 ) {
     var activeTab by rememberSaveable { mutableStateOf(MainTab.DISCOVER) }
+    var focusThemesSearch by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.lastFeedbackMessage) {
@@ -68,15 +68,21 @@ fun MainHubScaffold(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            Crossfade(
+            AnimatedContent(
                 targetState = activeTab,
-                animationSpec = tween(durationMillis = 200),
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(180)) togetherWith fadeOut(animationSpec = tween(140))
+                },
                 label = "hub_tab_transition"
             ) { tab ->
                 when (tab) {
                     MainTab.DISCOVER -> DiscoverScreen(
                         uiState = uiState,
                         onExploreThemes = { activeTab = MainTab.THEMES },
+                        onOpenSearch = {
+                            focusThemesSearch = true
+                            activeTab = MainTab.THEMES
+                        },
                         onOpenThemeDetail = onOpenThemeDetail,
                         onToggleSave = onToggleSave,
                         onOpenHomeLauncher = onOpenHomeLauncher
@@ -84,6 +90,8 @@ fun MainHubScaffold(
 
                     MainTab.THEMES -> ThemesScreen(
                         uiState = uiState,
+                        autoFocusSearch = focusThemesSearch,
+                        onSearchFocusedConsumed = { focusThemesSearch = false },
                         onOpenThemeDetail = onOpenThemeDetail,
                         onToggleSave = onToggleSave
                     )

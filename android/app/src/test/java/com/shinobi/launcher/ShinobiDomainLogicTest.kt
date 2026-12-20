@@ -1,0 +1,176 @@
+package com.shinobi.launcher
+
+import com.shinobi.launcher.core.domain.ShinobiDomainLogic
+import com.shinobi.launcher.core.domain.ThemeFilterCategory
+import com.shinobi.launcher.core.domain.ThemeInstallState
+import com.shinobi.launcher.core.model.AppEntry
+import com.shinobi.launcher.core.model.HomeShortcutType
+import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.theme.packs.NarutoSageModePack
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ShinobiDomainLogicTest {
+
+    private val sampleApps = listOf(
+        AppEntry("com.android.dialer", "com.android.dialer.DialtactsActivity", "Phone", null, true),
+        AppEntry("com.google.android.apps.messaging", ".ui.ConversationListActivity", "Messages", null, true),
+        AppEntry("com.transsion.camera", ".CameraActivity", "Camera", null, true),
+        AppEntry("com.spotify.music", ".MainActivity", "Spotify", null, false),
+        AppEntry("com.whatsapp", ".HomeActivity", "WhatsApp", null, false)
+    )
+
+    // --- Theme Repository Tests ---
+
+    @Test
+    fun registryContainsNarutoSageModeAsDefaultV1Pack() {
+        assertTrue(ThemePackRegistry.availablePacks.isNotEmpty())
+        assertEquals("naruto_sage_mode", ThemePackRegistry.defaultPack.themeId)
+        assertEquals(NarutoSageModePack, ThemePackRegistry.findById("naruto_sage_mode"))
+    }
+
+    @Test
+    fun registryFallsBackToDefaultForMissingOrUnknownThemeId() {
+        assertEquals(ThemePackRegistry.defaultPack, ThemePackRegistry.findById(null))
+        assertEquals(ThemePackRegistry.defaultPack, ThemePackRegistry.findById(""))
+        assertEquals(ThemePackRegistry.defaultPack, ThemePackRegistry.findById("non_existent_pack"))
+    }
+
+    // --- Theme Install / Active State Tests ---
+
+    @Test
+    fun resolveInstallStateAccuratelyReflectsActiveInstalledAndMissing() {
+        val installed = setOf("naruto_sage_mode", "sasuke_sharingan")
+
+        assertEquals(
+            ThemeInstallState.ACTIVE,
+            ShinobiDomainLogic.resolveInstallState("naruto_sage_mode", "naruto_sage_mode", installed)
+        )
+        assertEquals(
+            ThemeInstallState.INSTALLED,
+            ShinobiDomainLogic.resolveInstallState("sasuke_sharingan", "naruto_sage_mode", installed)
+        )
+        assertEquals(
+            ThemeInstallState.NOT_INSTALLED,
+            ShinobiDomainLogic.resolveInstallState("itachi_akatsuki", "naruto_sage_mode", installed)
+        )
+    }
+
+    // --- Saved Theme Persistence Helper Tests ---
+
+    @Test
+    fun toggleSavedThemeAddsAndRemovesThemeId() {
+        val added = ShinobiDomainLogic.toggleSavedTheme(emptySet(), "naruto_sage_mode")
+        assertTrue(added.isNowSaved)
+        assertTrue(added.updatedSavedIds.contains("naruto_sage_mode"))
+
+        val removed = ShinobiDomainLogic.toggleSavedTheme(added.updatedSavedIds, "naruto_sage_mode")
+        assertFalse(removed.isNowSaved)
+        assertFalse(removed.updatedSavedIds.contains("naruto_sage_mode"))
+    }
+
+    @Test
+    fun toggleSavedThemeIgnoresBlankThemeId() {
+        val result = ShinobiDomainLogic.toggleSavedTheme(setOf("naruto_sage_mode"), "   ")
+        assertFalse(result.isNowSaved)
+        assertEquals(setOf("naruto_sage_mode"), result.updatedSavedIds)
+    }
+
+    // --- Recently Viewed Ordering Tests ---
+
+    @Test
+    fun recordRecentlyViewedDeduplicatesAndCapsHistory() {
+        val initial = listOf("a", "b", "c")
+        val reordered = ShinobiDomainLogic.recordRecentlyViewed(initial, "b", maxEntries = 3)
+        assertEquals(listOf("b", "a", "c"), reordered)
+
+        val capped = ShinobiDomainLogic.recordRecentlyViewed(reordered, "d", maxEntries = 3)
+        assertEquals(listOf("d", "b", "a"), capped)
+    }
+
+    // --- Theme Search & Category Filtering Tests ---
+
+    @Test
+    fun filterThemePacksMatchesCharacterTransformationAndCategories() {
+        val packs = listOf(NarutoSageModePack)
+        val installed = setOf("naruto_sage_mode")
+
+        assertEquals(
+            1,
+            ShinobiDomainLogic.filterThemePacks(packs, "sage", ThemeFilterCategory.ALL, emptySet(), installed).size
+        )
+        assertEquals(
+            1,
+            ShinobiDomainLogic.filterThemePacks(packs, "NARUTO", ThemeFilterCategory.NARUTO, emptySet(), installed).size
+        )
+        assertEquals(
+            0,
+            ShinobiDomainLogic.filterThemePacks(packs, "sasuke", ThemeFilterCategory.ALL, emptySet(), installed).size
+        )
+        assertEquals(
+            0,
+            ShinobiDomainLogic.filterThemePacks(packs, "", ThemeFilterCategory.SAVED, emptySet(), installed).size
+        )
+        assertEquals(
+            1,
+            ShinobiDomainLogic.filterThemePacks(packs, "", ThemeFilterCategory.SAVED, setOf("naruto_sage_mode"), installed).size
+        )
+    }
+
+    // --- Installed App Search & Mapping Tests ---
+
+    @Test
+    fun filterAppsMatchesLabelAndPackageCaseInsensitively() {
+        assertEquals(sampleApps.size, ShinobiDomainLogic.filterApps(sampleApps, "   ").size)
+
+        val byLabel = ShinobiDomainLogic.filterApps(sampleApps, "whats")
+        assertEquals(listOf("WhatsApp"), byLabel.map { it.label })
+
+        val byPackage = ShinobiDomainLogic.filterApps(sampleApps, "transsion")
+        assertEquals(listOf("Camera"), byPackage.map { it.label })
+
+        val noResults = ShinobiDomainLogic.filterApps(sampleApps, "xyznonexistent")
+        assertTrue(noResults.isEmpty())
+    }
+
+    @Test
+    fun appEntryUniqueKeyCombinesPackageAndActivity() {
+        val app = sampleApps.first()
+        assertEquals("com.android.dialer/com.android.dialer.DialtactsActivity", app.uniqueKey)
+    }
+
+    // --- Asset Validation & Shortcut Mapping Tests ---
+
+    @Test
+    fun validateThemeAssetsReportsMissingAndPresentPathsAccurately() {
+        val nonePresent = ShinobiDomainLogic.validateThemeAssets(NarutoSageModePack) { false }
+        assertFalse(nonePresent.isComplete)
+        assertTrue(nonePresent.presentAssets.isEmpty())
+        assertEquals(
+            ShinobiDomainLogic.collectRequiredAssetPaths(NarutoSageModePack).size,
+            nonePresent.missingAssets.size
+        )
+
+        val wallpaperOnly = ShinobiDomainLogic.validateThemeAssets(NarutoSageModePack) { path ->
+            path == NarutoSageModePack.assets.homeWallpaperAssetPath
+        }
+        assertFalse(wallpaperOnly.isComplete)
+        assertEquals(1, wallpaperOnly.presentAssets.size)
+        assertFalse(wallpaperOnly.missingAssets.contains(NarutoSageModePack.assets.homeWallpaperAssetPath))
+
+        val allPresent = ShinobiDomainLogic.validateThemeAssets(NarutoSageModePack) { true }
+        assertTrue(allPresent.isComplete)
+        assertTrue(allPresent.missingAssets.isEmpty())
+    }
+
+    @Test
+    fun narutoSageModeShortcutMappingsCoverAllTypesWithDistinctArtwork() {
+        val report = ShinobiDomainLogic.verifyShortcutMappings(NarutoSageModePack)
+        assertTrue("Missing shortcut types: ${report.missingTypes}", report.missingTypes.isEmpty())
+        assertTrue("Duplicate shortcut asset paths: ${report.duplicateAssetPaths}", report.duplicateAssetPaths.isEmpty())
+        assertTrue(report.isValid)
+        assertEquals(HomeShortcutType.entries.size, NarutoSageModePack.shortcutVisuals.size)
+    }
+}

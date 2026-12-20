@@ -35,6 +35,7 @@ function readJson<T>(key: string, fallback: T): T {
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('discover');
+  const [focusThemesSearch, setFocusThemesSearch] = useState(false);
   const [detailPackId, setDetailPackId] = useState<string | null>(null);
   const [showHomePreview, setShowHomePreview] = useState(false);
 
@@ -148,6 +149,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleOpenSearch = useCallback(() => {
+    setFocusThemesSearch(true);
+    setDetailPackId(null);
+    setShowHomePreview(false);
+    setActiveTab('themes');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -201,6 +210,7 @@ export default function App() {
               recentlyViewed={recentlyViewed}
               savedIds={savedIds}
               onExploreThemes={() => handleSelectTab('themes')}
+              onOpenSearch={handleOpenSearch}
               onOpenTheme={handleOpenTheme}
               onToggleSave={handleToggleSave}
               onOpenLauncherHome={() => setShowHomePreview(true)}
@@ -212,14 +222,9 @@ export default function App() {
               packs={ACTIVE_THEME_PACKS}
               activeThemeId={activeThemeId}
               savedIds={savedIds}
+              autoFocusSearch={focusThemesSearch}
+              onSearchFocusedConsumed={() => setFocusThemesSearch(false)}
               onOpenTheme={handleOpenTheme}
-              onPreviewTheme={(pack) => {
-                setRecentIds((prev) =>
-                  [pack.id, ...prev.filter((id) => id !== pack.id)].slice(0, 6),
-                );
-                setShowHomePreview(true);
-              }}
-              onApplyTheme={handleApplyTheme}
               onToggleSave={handleToggleSave}
             />
           )}
@@ -228,13 +233,13 @@ export default function App() {
             <DownloadsScreen
               installedPack={featuredPack}
               onOpenTheme={handleOpenTheme}
-              onOpenHome={() => setShowHomePreview(true)}
             />
           )}
 
           {activeTab === 'saved' && (
             <SavedScreen
               savedPacks={savedPacks}
+              activeThemeId={activeThemeId}
               onExploreThemes={() => handleSelectTab('themes')}
               onOpenTheme={handleOpenTheme}
               onRemoveSaved={(id) => {
@@ -256,8 +261,8 @@ export default function App() {
         </main>
       )}
 
-      {/* Persistent 5-destination bottom navigation */}
-      {!showHomePreview && !showSplash && (
+      {/* Persistent 5-tab bar (hidden on Splash, full-screen Theme Detail, and Home Launcher) */}
+      {!showHomePreview && !showSplash && !detailPack && (
         <BottomNav
           activeTab={activeTab}
           savedCount={savedIds.length}
@@ -265,12 +270,12 @@ export default function App() {
         />
       )}
 
-      {/* Lightweight transient toast */}
+      {/* Transient toast feedback */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#181B23]/95 border border-[#D9A648]/35 backdrop-blur-md text-xs font-medium text-[#F5EFE3] shadow-lg whitespace-nowrap"
+          className="fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-[#1C202A]/95 border border-[#D9A648]/35 backdrop-blur-md text-xs font-medium text-[#F5EFE3] shadow-lg whitespace-nowrap"
         >
           {toast}
         </div>

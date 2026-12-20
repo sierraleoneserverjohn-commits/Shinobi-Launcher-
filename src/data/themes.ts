@@ -1,4 +1,8 @@
 export const MEDIA_ASSETS = {
+  sageHeroEdge: '/src/assets/images/sage_hero_edge_1797725411331.jpg',
+  sageWallpaperClean: '/src/assets/images/sage_wallpaper_clean_1797725411639.jpg',
+  sageIconsShowcase: '/src/assets/images/sage_icons_showcase_1797725412682.jpg',
+  sageCloakDetail: '/src/assets/images/sage_cloak_detail_1797725413463.jpg',
   heroDiscover: '/src/assets/images/hero_discover_shinobi_1797720661795.jpg',
   sageBanner: '/src/assets/images/theme_sage_mode_banner_1797720661819.jpg',
   summoningScroll: '/src/assets/images/card_summoning_scroll_1797720662092.jpg',
@@ -16,9 +20,16 @@ export interface ThemePackItem {
   status: 'installed' | 'upcoming';
   releaseNote: string;
   coverImage: string;
+  detailImage: string;
+  wallpaperImage: string;
+  iconsImage: string;
   bannerImage: string;
   palette: Array<{ name: string; hex: string }>;
-  emblems: Array<{ label: string; key: 'spiral' | 'scroll' | 'sage' | 'flame' | 'pulse' | 'shuriken' | 'seal'; color: string }>;
+  emblems: Array<{
+    label: string;
+    key: 'spiral' | 'scroll' | 'sage' | 'flame' | 'pulse' | 'shuriken' | 'seal';
+    color: string;
+  }>;
 }
 
 export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
@@ -29,12 +40,15 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
     editionTitle: 'Naruto — Sage Mode Edition',
     tagline: 'Natural energy. Unshakeable focus.',
     description:
-      'Dark frosted glass surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku moss tones. Crafted for calm portrait clarity and low battery drain.',
+      'Dark glass surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku stone tones.',
     category: 'Naruto',
     status: 'installed',
     releaseNote: 'Version 1 Launch Release',
     coverImage: MEDIA_ASSETS.sageBanner,
-    bannerImage: MEDIA_ASSETS.heroDiscover,
+    detailImage: MEDIA_ASSETS.sageCloakDetail,
+    wallpaperImage: MEDIA_ASSETS.sageWallpaperClean,
+    iconsImage: MEDIA_ASSETS.sageIconsShowcase,
+    bannerImage: MEDIA_ASSETS.sageHeroEdge,
     palette: [
       { name: 'Obsidian', hex: '#090A0D' },
       { name: 'Chakra Orange', hex: '#E85A24' },
@@ -54,25 +68,29 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
   },
 ];
 
-// Roadmap editions shown honestly as upcoming (not selectable or pretend-installed).
+export type CrestMotif = 'orbs' | 'flame' | 'hex' | 'eye' | 'ripple' | 'wing' | 'blade' | 'bolt' | 'fang';
+
 export interface UpcomingEdition {
   id: string;
   character: string;
   transformation: string;
+  category: 'Naruto' | 'Uchiha' | 'Legacy';
   accent: string;
-  backdrop: string;
+  surfaceTop: string;
+  motif: CrestMotif;
 }
 
+// Roadmap editions represented honestly with unique elemental crests (no reused art, no fake faces).
 export const UPCOMING_EDITIONS: UpcomingEdition[] = [
-  { id: 'naruto_six_paths', character: 'Naruto', transformation: 'Six Paths', accent: '#E5A93C', backdrop: 'from-[#2A1F0E] via-[#131214] to-[#090A0D]' },
-  { id: 'naruto_nine_tails', character: 'Naruto', transformation: 'Nine-Tails', accent: '#E04D1F', backdrop: 'from-[#2E130B] via-[#141010] to-[#090A0D]' },
-  { id: 'naruto_hokage', character: 'Naruto', transformation: 'Hokage', accent: '#D97736', backdrop: 'from-[#26160D] via-[#121114] to-[#090A0D]' },
-  { id: 'sasuke_sharingan', character: 'Sasuke', transformation: 'Sharingan', accent: '#C43737', backdrop: 'from-[#260D12] via-[#131116] to-[#090A0D]' },
-  { id: 'sasuke_rinnegan', character: 'Sasuke', transformation: 'Rinnegan', accent: '#7B68A6', backdrop: 'from-[#191426] via-[#111116] to-[#090A0D]' },
-  { id: 'itachi_uchiha', character: 'Itachi', transformation: 'Uchiha', accent: '#B83434', backdrop: 'from-[#220B0E] via-[#111013] to-[#090A0D]' },
-  { id: 'madara_uchiha', character: 'Madara', transformation: 'Uchiha', accent: '#9E3232', backdrop: 'from-[#1F0B0D] via-[#101012] to-[#090A0D]' },
-  { id: 'minato_namikaze', character: 'Minato', transformation: 'Namikaze', accent: '#E5C05C', backdrop: 'from-[#241E0E] via-[#111216] to-[#090A0D]' },
-  { id: 'kakashi_hatake', character: 'Kakashi', transformation: 'Hatake', accent: '#6B8CA6', backdrop: 'from-[#101A24] via-[#101216] to-[#090A0D]' },
+  { id: 'naruto_six_paths', character: 'Naruto', transformation: 'Six Paths', category: 'Naruto', accent: '#E5A93C', surfaceTop: '#2A1F0E', motif: 'orbs' },
+  { id: 'naruto_nine_tails', character: 'Naruto', transformation: 'Nine-Tails', category: 'Naruto', accent: '#E04D1F', surfaceTop: '#2E130B', motif: 'flame' },
+  { id: 'naruto_hokage', character: 'Naruto', transformation: 'Hokage', category: 'Naruto', accent: '#D97736', surfaceTop: '#26160D', motif: 'hex' },
+  { id: 'sasuke_sharingan', character: 'Sasuke', transformation: 'Sharingan', category: 'Uchiha', accent: '#C43737', surfaceTop: '#260D12', motif: 'eye' },
+  { id: 'sasuke_rinnegan', character: 'Sasuke', transformation: 'Rinnegan', category: 'Uchiha', accent: '#8F7CC4', surfaceTop: '#1A1429', motif: 'ripple' },
+  { id: 'itachi_uchiha', character: 'Itachi', transformation: 'Uchiha', category: 'Uchiha', accent: '#B83434', surfaceTop: '#220B0E', motif: 'wing' },
+  { id: 'madara_uchiha', character: 'Madara', transformation: 'Uchiha', category: 'Uchiha', accent: '#9E3232', surfaceTop: '#1F0B0D', motif: 'blade' },
+  { id: 'minato_namikaze', character: 'Minato', transformation: 'Namikaze', category: 'Legacy', accent: '#E5C05C', surfaceTop: '#241E0E', motif: 'bolt' },
+  { id: 'kakashi_hatake', character: 'Kakashi', transformation: 'Hatake', category: 'Legacy', accent: '#6B8CA6', surfaceTop: '#101A24', motif: 'fang' },
 ];
 
 export type ClockStyle = 'stacked' | 'inline' | 'compact';

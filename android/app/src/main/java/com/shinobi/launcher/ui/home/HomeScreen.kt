@@ -1,5 +1,6 @@
 package com.shinobi.launcher.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -92,6 +93,14 @@ fun HomeScreen(
 
     var drawerOpen by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    BackHandler(enabled = drawerOpen) {
+        drawerOpen = false
+        onClearSearch()
+    }
+    BackHandler(enabled = !drawerOpen && uiState.isDefaultHome) {
+        // Real default Android home launchers stay on the home screen on back press.
+    }
 
     LaunchedEffect(uiState.lastFeedbackMessage) {
         val msg = uiState.lastFeedbackMessage

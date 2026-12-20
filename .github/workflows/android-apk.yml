@@ -1,0 +1,115 @@
+name: Android APK Build & Verify
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Test, Lint & Build Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses and install Platform 35
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+          cache-read-only: false
+
+      - name: Validate Gradle configuration
+        working-directory: android
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew tasks --all --no-daemon > /dev/null
+          else
+            echo "Note: android/gradlew not present in checkout; validating with setup-gradle 8.9."
+            gradle tasks --all --no-daemon > /dev/null
+          fi
+
+      - name: Run unit tests
+        working-directory: android
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew testDebugUnitTest --no-daemon --stacktrace
+          else
+            gradle testDebugUnitTest --no-daemon --stacktrace
+          fi
+
+      - name: Run Android Lint
+        working-directory: android
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew lintDebug --no-daemon --stacktrace
+          else
+            gradle lintDebug --no-daemon --stacktrace
+          fi
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Verify APK exists and is non-empty
+        working-directory: android
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: Expected APK not found at android/$APK_PATH"
+            exit 1
+          fi
+          APK_SIZE=$(stat -c%s "$APK_PATH")
+          echo "Built APK: android/$APK_PATH ($APK_SIZE bytes)"
+          if [ "$APK_SIZE" -lt 100000 ]; then
+            echo "ERROR: APK file appears unexpectedly small or empty ($APK_SIZE bytes)"
+            exit 1
+          fi
+          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-debug-apk
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-reports
+          if-no-files-found: ignore
+          path: |
+            android/app/build/reports/tests/testDebugUnitTest/
+            android/app/build/test-results/testDebugUnitTest/
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/lint-results-debug.xml

@@ -1,13 +1,13 @@
 {
-  "packId": "naruto_sage_mode",
-  "version": "1.0.0",
-  "licensingNotice": "No copyrighted Naruto character images are bundled. Supply properly licensed artwork for each slot below; missing slots render explicit labeled placeholders in the native Android UI.",
+  "manifestVersion": "2.0.0",
+  "projectName": "Shinobi Launcher",
+  "licensingNotice": "No copyrighted Naruto Shippuden character artwork is bundled or scraped in this repository. AI-generated stand-ins are NOT placed in Android assets. Supply properly licensed or owner-created artwork for each slot below.",
   "targetDisplays": [
     {
       "device": "TECNO Spark 20",
       "resolution": "720x1612",
       "aspectRatio": "20:9",
-      "androidVersion": "Android 13 (HiOS 13)"
+      "androidVersion": "Android 13 (HiOS 13 / API 33)"
     },
     {
       "device": "Standard FHD+ Portrait Android",
@@ -16,123 +16,248 @@
       "androidVersion": "Android 8.0–15 (API 26–35)"
     }
   ],
-  "assets": [
+  "v1CompleteThemeAssets": [
     {
-      "id": "discover_hero_banner",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/hero_discover_banner.jpg",
-      "dimensions": "1080x1200 px",
-      "format": "JPG (WebP acceptable, < 700 KB)",
-      "purpose": "Cinematic hero banner behind the Shinobi Launcher Discover header.",
-      "safeZone": "Keep lower 42% dark for tagline and Explore Themes button contrast.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_discover_hero",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/hero_discover_banner.jpg",
+      "dimensions": "1080x1200 px (JPG/WebP, < 700 KB)",
+      "assetPurpose": "Cinematic hero banner behind the Discover top header.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "home_wallpaper",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_wallpaper_home.jpg",
-      "dimensions": "1080x2400 px (scales cleanly to 720x1612)",
-      "format": "JPG (WebP acceptable, < 900 KB)",
-      "purpose": "Full-screen portrait Naruto Sage Mode wallpaper behind clock and dock.",
-      "safeZone": "Keep top 14% and bottom 28% dark/low-detail for crisp widget and dock contrast.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_home_wallpaper",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_wallpaper_home.jpg",
+      "dimensions": "1080x2400 px (JPG/WebP, < 900 KB)",
+      "assetPurpose": "Full-screen portrait Naruto Sage Mode wallpaper behind clock, widgets, and dock.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "hero_character_cutout",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_character_cutout.png",
-      "dimensions": "900x900 px",
-      "format": "PNG with transparent alpha",
-      "purpose": "Centerpiece Naruto Sage Mode illustration shown during preview and fallback wallpaper mode.",
-      "safeZone": "Center subject with 8% outer padding.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_character_cutout",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_character_cutout.png",
+      "dimensions": "900x900 px (transparent PNG)",
+      "assetPurpose": "Centerpiece Naruto Sage Mode portrait on the Home screen and Theme Preview.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "preview_hero",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_hero.jpg",
-      "dimensions": "1080x1350 px (4:5)",
-      "format": "JPG (< 500 KB)",
-      "purpose": "Onboarding Theme Gallery primary card artwork for Naruto — Sage Mode Edition.",
-      "safeZone": "Head/shoulders centered in upper 60% of frame.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_preview_hero",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_hero.jpg",
+      "dimensions": "1080x1350 px (4:5 JPG, < 500 KB)",
+      "assetPurpose": "Primary card artwork in Themes, Saved, and Theme Detail hero.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "preview_wallpaper",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_wallpaper.jpg",
-      "dimensions": "540x960 px (9:16)",
-      "format": "JPG (< 250 KB)",
-      "purpose": "Thumbnail wallpaper preview inside the Theme Gallery card.",
-      "safeZone": "Vertical crop matching home_wallpaper.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_preview_wallpaper",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_wallpaper.jpg",
+      "dimensions": "540x960 px (9:16 JPG, < 250 KB)",
+      "assetPurpose": "Wallpaper preview tile inside Theme Detail and New Releases.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "preview_icons",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/sage_preview_icons.jpg",
-      "dimensions": "960x360 px",
-      "format": "JPG or PNG",
-      "purpose": "Optional composite icon strip preview for future pack store views.",
-      "safeZone": "Evenly spaced margins.",
-      "status": "OPTIONAL_MISSING"
+      "assetId": "naruto_sage_preview_icons",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/sage_preview_icons.jpg",
+      "dimensions": "960x360 px (JPG/PNG)",
+      "assetPurpose": "Composite icon pack strip shown inside Featured Theme Packs.",
+      "sourceAndLicense": "UNSUPPLIED — Requires licensed/authorized artwork or owner-supplied illustration.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_phone",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_phone_sage.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique mini illustration integrated behind the Phone / Signal emblem tile.",
-      "safeZone": "Keep central 50% dark enough for the overlaid vector emblem.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_phone",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_phone_sage.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Phone shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_spiral.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_messages",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_messages_scroll.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique summoning-scroll Sage motif behind the Messages shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_messages",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_messages_scroll.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Messages shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_scroll.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_camera",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_camera_eye.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique Sage-eye close-up motif behind the Camera / Lens shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_camera",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_camera_eye.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Camera shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_sage_eye.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_gallery",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_gallery_cloak.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique Sage cloak vermilion motif behind the Gallery / Archive shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_gallery",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_gallery_cloak.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Gallery shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_flame.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_music",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_music_myoboku.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique Mount Myoboku dusk-stone motif behind the Music / Pulse shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_music",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_music_myoboku.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Music shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_thunder.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_browser",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_browser_horizon.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique horizon/scout motif behind the Browser / Scout shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_browser",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_browser_horizon.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Browser shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_shuriken.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
     },
     {
-      "id": "shortcut_settings",
-      "path": "app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_settings_seal.png",
-      "dimensions": "256x256 px",
-      "format": "PNG",
-      "purpose": "Unique seal/forge motif behind the Settings shortcut tile.",
-      "safeZone": "Keep central 50% subtle for emblem legibility.",
-      "status": "MISSING_AWAITING_LICENSED_ASSET"
+      "assetId": "naruto_sage_shortcut_settings",
+      "character": "Naruto Uzumaki",
+      "transformation": "Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_sage_mode/shortcuts/art_settings_seal.png",
+      "dimensions": "256x256 px (PNG)",
+      "assetPurpose": "Settings shortcut illustration.",
+      "sourceAndLicense": "UNSUPPLIED — Vector fallback ic_emblem_settings_gear.xml active.",
+      "verificationStatus": "MISSING_AWAITING_AUTHORIZED_ASSET"
+    }
+  ],
+  "plannedEditionsAwaitingAssets": [
+    {
+      "assetId": "naruto_six_paths_pack",
+      "character": "Naruto Uzumaki",
+      "transformation": "Six Paths Sage Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_six_paths/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "naruto_kurama_pack",
+      "character": "Naruto Uzumaki",
+      "transformation": "Nine-Tails / Kurama Mode",
+      "filePath": "android/app/src/main/assets/themes/naruto_kurama/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "naruto_hokage_pack",
+      "character": "Naruto Uzumaki",
+      "transformation": "Hokage",
+      "filePath": "android/app/src/main/assets/themes/naruto_hokage/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "sasuke_sharingan_pack",
+      "character": "Sasuke Uchiha",
+      "transformation": "Sharingan",
+      "filePath": "android/app/src/main/assets/themes/sasuke_sharingan/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "sasuke_ems_pack",
+      "character": "Sasuke Uchiha",
+      "transformation": "Eternal Mangekyo Sharingan",
+      "filePath": "android/app/src/main/assets/themes/sasuke_ems/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "sasuke_rinnegan_pack",
+      "character": "Sasuke Uchiha",
+      "transformation": "Rinnegan",
+      "filePath": "android/app/src/main/assets/themes/sasuke_rinnegan/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "madara_ten_tails_pack",
+      "character": "Madara Uchiha",
+      "transformation": "Ten-Tails",
+      "filePath": "android/app/src/main/assets/themes/madara_ten_tails/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "itachi_akatsuki_pack",
+      "character": "Itachi Uchiha",
+      "transformation": "Akatsuki",
+      "filePath": "android/app/src/main/assets/themes/itachi_akatsuki/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "minato_yellow_flash_pack",
+      "character": "Minato Namikaze",
+      "transformation": "Yellow Flash",
+      "filePath": "android/app/src/main/assets/themes/minato_yellow_flash/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    },
+    {
+      "assetId": "kakashi_hatake_pack",
+      "character": "Kakashi Hatake",
+      "transformation": "Copy Ninja",
+      "filePath": "android/app/src/main/assets/themes/kakashi_hatake/",
+      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
+      "sourceAndLicense": "UNSUPPLIED",
+      "verificationStatus": "MISSING_PLANNED_EDITION"
+    }
+  ],
+  "bundledOriginalVectorAssets": [
+    {
+      "assetId": "shinobi_brand_emblem",
+      "character": "Original Brand Mark",
+      "transformation": "N/A",
+      "filePath": "android/app/src/main/res/drawable/ic_shinobi_emblem.xml",
+      "assetPurpose": "Original circular Shinobi Launcher emblem (launcher icon and in-app lockup).",
+      "sourceAndLicense": "Original vector asset authored for Shinobi Launcher.",
+      "verificationStatus": "VERIFIED_ORIGINAL"
+    },
+    {
+      "assetId": "shortcut_vector_emblems",
+      "character": "Original Icon Set",
+      "transformation": "Sage Mode Palette",
+      "filePath": "android/app/src/main/res/drawable/ic_emblem_*.xml",
+      "assetPurpose": "7 distinct vector shortcut emblems (Phone, Messages, Camera, Gallery, Music, Browser, Settings) plus App Drawer icon.",
+      "sourceAndLicense": "Original vector assets authored for Shinobi Launcher.",
+      "verificationStatus": "VERIFIED_ORIGINAL"
     }
   ]
 }

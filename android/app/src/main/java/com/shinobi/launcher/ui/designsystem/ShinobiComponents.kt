@@ -3,6 +3,7 @@ package com.shinobi.launcher.ui.designsystem
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Palette
@@ -39,7 +43,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -51,8 +54,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -95,7 +101,7 @@ fun ShinobiBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 6.dp, vertical = 8.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -106,8 +112,8 @@ fun ShinobiBottomBar(
                     animationSpec = tween(durationMillis = 180),
                     label = "nav_item_color"
                 )
-                val indicatorColor by animateColorAsState(
-                    targetValue = if (selected) ShinobiTokens.ChakraOrange.copy(alpha = 0.16f) else Color.Transparent,
+                val indicatorBg by animateColorAsState(
+                    targetValue = if (selected) ShinobiTokens.ChakraOrange.copy(alpha = 0.14f) else Color.Transparent,
                     animationSpec = tween(durationMillis = 180),
                     label = "nav_item_bg"
                 )
@@ -123,16 +129,23 @@ fun ShinobiBottomBar(
                 ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(indicatorColor)
-                            .padding(horizontal = 14.dp, vertical = 5.dp),
+                            .width(20.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (selected) ShinobiTokens.ChakraOrange else Color.Transparent)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(indicatorBg)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = if (selected) tab.iconSelected else tab.iconUnselected,
                             contentDescription = tab.label,
                             tint = contentColor,
-                            modifier = Modifier.size(21.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     Text(
@@ -170,7 +183,11 @@ fun ShinobiPrimaryButton(
             disabledContentColor = ShinobiTokens.TextMuted
         )
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            maxLines = 1
+        )
     }
 }
 
@@ -187,7 +204,12 @@ fun ShinobiSecondaryButton(
         border = BorderStroke(1.dp, ShinobiTokens.BorderHairline),
         contentPadding = PaddingValues(horizontal = 18.dp)
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = ShinobiTokens.TextPrimary)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = ShinobiTokens.TextPrimary,
+            maxLines = 1
+        )
     }
 }
 
@@ -260,7 +282,7 @@ fun ShinobiArtworkContainer(
                     .background(
                         Brush.radialGradient(
                             colors = listOf(
-                                accentColor.copy(alpha = 0.22f),
+                                accentColor.copy(alpha = 0.24f),
                                 Color.Transparent
                             ),
                             radius = 480f
@@ -269,23 +291,26 @@ fun ShinobiArtworkContainer(
                 contentAlignment = Alignment.Center
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    ShinobiEmblem(size = 42.dp, glowAlpha = 0.14f)
+                    ShinobiEmblem(size = 38.dp, glowAlpha = 0.14f)
                     Text(
                         text = slotLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = ShinobiTokens.TextPrimary,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = dimensionsHint,
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = FontFamily.Monospace,
                         color = ShinobiTokens.TextMuted,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
                     )
                 }
             }
@@ -293,19 +318,25 @@ fun ShinobiArtworkContainer(
     }
 }
 
+/**
+ * Artwork-first vertical poster card inspired by Zedge and Niagara Launcher.
+ * Keeps copy tight: artwork, character name, transformation name, quiet status, and bookmark toggle.
+ */
 @Composable
-fun ShinobiThemeCard(
+fun ShinobiPosterCard(
     pack: ShinobiThemePack,
     isActive: Boolean,
     isSaved: Boolean,
     onOpenDetails: () -> Unit,
     onToggleSave: () -> Unit,
     modifier: Modifier = Modifier,
-    featured: Boolean = false
+    assetPathOverride: String? = null
 ) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .aspectRatio(0.72f)
+            .clip(RoundedCornerShape(ShinobiTokens.RadiusCard))
             .clickable(onClick = onOpenDetails),
         shape = RoundedCornerShape(ShinobiTokens.RadiusCard),
         color = ShinobiTokens.SurfaceCard,
@@ -314,99 +345,188 @@ fun ShinobiThemeCard(
             color = if (isActive) ShinobiTokens.MutedGold.copy(alpha = 0.45f) else ShinobiTokens.BorderHairline
         )
     ) {
-        Column {
+        Box(modifier = Modifier.fillMaxSize()) {
+            ShinobiArtworkContainer(
+                assetPath = assetPathOverride ?: pack.assets.themePreviewHeroAssetPath,
+                slotLabel = pack.characterName,
+                dimensionsHint = pack.transformationName,
+                contentDescription = pack.editionTitle,
+                accentColor = pack.palette.primaryAccent,
+                modifier = Modifier.fillMaxSize()
+            )
+
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(if (featured) 216.dp else 172.dp)
-            ) {
-                ShinobiArtworkContainer(
-                    assetPath = pack.assets.themePreviewHeroAssetPath,
-                    slotLabel = "${pack.characterName} — ${pack.transformationName}",
-                    dimensionsHint = "sage_preview_hero.jpg · 1080×1350",
-                    contentDescription = pack.editionTitle,
-                    accentColor = pack.palette.primaryAccent,
-                    modifier = Modifier.fillMaxSize()
-                )
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.35f),
+                            0.35f to Color.Transparent,
+                            0.65f to ShinobiTokens.BgObsidian.copy(alpha = 0.45f),
+                            1.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.94f)
+                        )
+                    )
+            )
 
-                // Contrast scrim for crisp bottom overlay text
+            // Top row: quiet availability status + bookmark action
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (isActive) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Installed",
+                            tint = ShinobiTokens.StatusSuccess,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    }
+                    Text(
+                        text = if (isActive) "Active" else "Installed",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                        color = if (isActive) ShinobiTokens.TextPrimary else ShinobiTokens.TextSecondary
+                    )
+                }
+
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.0f to Color.Transparent,
-                                0.55f to ShinobiTokens.BgObsidian.copy(alpha = 0.25f),
-                                1.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.90f)
-                            )
-                        )
-                )
-
-                IconButton(
-                    onClick = onToggleSave,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(ShinobiTokens.BgObsidian.copy(alpha = 0.52f))
+                        .clickable(onClick = onToggleSave),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isSaved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
                         contentDescription = if (isSaved) "Remove from saved" else "Save theme",
-                        tint = if (isSaved) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = if (isActive) "Active · Built-in V1" else "Available · Built-in V1",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isActive) ShinobiTokens.MutedGold else ShinobiTokens.TextSecondary
-                    )
-                    Text(
-                        text = "${pack.characterName} — ${pack.transformationName}",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ShinobiTokens.TextPrimary
+                        tint = if (isSaved) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary,
+                        modifier = Modifier.size(17.dp)
                     )
                 }
             }
 
+            // Bottom overlay: crisp character & transformation title
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 Text(
-                    text = pack.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ShinobiTokens.TextSecondary,
-                    maxLines = if (featured) 3 else 2,
+                    text = pack.characterName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = ShinobiTokens.TextPrimary,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Text(
+                    text = pack.transformationName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ShinobiTokens.MutedGold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        pack.palette.previewSwatches.take(4).forEach { color ->
-                            Box(
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .clip(RoundedCornerShape(5.dp))
-                                    .background(color)
-                            )
-                        }
-                    }
-                    Text(
-                        text = "View details",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ShinobiTokens.ChakraOrange
+/**
+ * Distinct non-interactive geometric crest card for upcoming roadmap editions.
+ * Never reuses Naruto artwork and never fabricates AI faces.
+ */
+@Composable
+fun ShinobiUpcomingCrestCard(
+    characterName: String,
+    transformationName: String,
+    accentColor: Color,
+    surfaceTop: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(0.76f),
+        shape = RoundedCornerShape(ShinobiTokens.RadiusCard),
+        color = ShinobiTokens.BgCharcoal,
+        border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to surfaceTop,
+                        0.6f to ShinobiTokens.BgCharcoal,
+                        1f to ShinobiTokens.BgObsidian
                     )
-                }
+                )
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(bottom = 26.dp)
+                    .size(64.dp)
+            ) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val r = size.minDimension * 0.40f
+                drawCircle(
+                    color = accentColor.copy(alpha = 0.28f),
+                    radius = r,
+                    center = center,
+                    style = Stroke(width = 2.dp.toPx())
+                )
+                drawCircle(
+                    color = accentColor.copy(alpha = 0.55f),
+                    radius = r * 0.52f,
+                    center = center,
+                    style = Stroke(width = 1.6.dp.toPx())
+                )
+                drawLine(
+                    color = accentColor.copy(alpha = 0.72f),
+                    start = Offset(center.x - r * 0.85f, center.y),
+                    end = Offset(center.x + r * 0.85f, center.y),
+                    strokeWidth = 1.8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+
+            Text(
+                text = "Planned",
+                style = MaterialTheme.typography.labelSmall,
+                color = ShinobiTokens.TextMuted,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp)
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                Text(
+                    text = characterName,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = ShinobiTokens.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = transformationName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accentColor.copy(alpha = 0.90f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

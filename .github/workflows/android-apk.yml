@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify-and-build:
-    name: Test, Lint & Build Debug APK
+    name: Test, Lint, Build Debug & Release APKs
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -80,67 +80,90 @@ jobs:
           set -euo pipefail
           ./gradlew :app:lintDebug --no-daemon --stacktrace
 
-      - name: Build Debug APK
+      - name: Build Debug APK (for development)
         working-directory: android
         run: |
           set -euo pipefail
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Validate release build configuration (dry-run)
+      - name: Build Release APK (R8 minified & resource-shrunk)
+        id: build_release
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleRelease --dry-run --no-daemon --warning-mode=summary
+          RELEASE_SIGNED_BY_SECRETS="false"
+          TEMP_KEYSTORE=""
+          cleanup() {
+            if [ -n "$TEMP_KEYSTORE" ] && [ -f "$TEMP_KEYSTORE" ]; then
+              rm -f "$TEMP_KEYSTORE"
+            fi
+          }
+          trap cleanup EXIT
 
-      - name: Verify APK exists, is non-empty, and inspect contents
-        working-directory: android
-        run: |
-          set -euo pipefail
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "ERROR: Expected APK not found at android/$APK_PATH"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && \
+             [ -n "${KEYSTORE_PASSWORD:-}" ] && \
+             [ -n "${KEY_ALIAS:-}" ] && \
+             [ -n "${KEY_PASSWORD:-}" ]; then
+            TEMP_KEYSTORE="$RUNNER_TEMP/shinobi-release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$TEMP_KEYSTORE"
+            export KEYSTORE_PATH="$TEMP_KEYSTORE"
+            RELEASE_SIGNED_BY_SECRETS="true"
+            echo "Release signing secrets detected; building production-signed release APK."
+          else
+            echo "::warning::Release signing secrets (ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are not configured. Building unsigned release APK for verification and creating a separate debug-signed TEST-ONLY copy for device install-speed testing."
+            unset KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          fi
+
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/35.0.0"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            BUILD_TOOLS_DIR=$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)
+          fi
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          if [ "$RELEASE_SIGNED_BY_SECRETS" = "true" ] && [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            echo "release_mode=production_signed" >> "$GITHUB_OUTPUT"
+            echo "release_apk=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+          elif [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
+            UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+            TEST_ALIGNED="app/build/outputs/apk/release/app-release-TEST-ONLY-aligned.apk"
+            TEST_SIGNED="app/build/outputs/apk/release/app-release-TEST-ONLY-debug-signed.apk"
+
+            DEBUG_KS="$HOME/.android/debug.keystore"
+            if [ ! -f "$DEBUG_KS" ]; then
+              echo "ERROR: Expected Android debug keystore at $DEBUG_KS after assembleDebug."
+              exit 1
+            fi
+
+            "$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$TEST_ALIGNED"
+            "$APKSIGNER" sign \
+              --ks "$DEBUG_KS" \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out "$TEST_SIGNED" \
+              "$TEST_ALIGNED"
+            rm -f "$TEST_ALIGNED"
+
+            echo "release_mode=test_signed_only" >> "$GITHUB_OUTPUT"
+            echo "release_apk=$TEST_SIGNED" >> "$GITHUB_OUTPUT"
+            echo "unsigned_release_apk=$UNSIGNED_APK" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Release build completed but neither app-release.apk nor app-release-unsigned.apk was found."
+            ls -la app/build/outputs/apk/release/ || true
             exit 1
           fi
-          APK_SIZE=$(stat -c%s "$APK_PATH")
-          echo "Built APK: android/$APK_PATH ($APK_SIZE bytes)"
-          if [ "$APK_SIZE" -lt 100000 ]; then
-            echo "ERROR: APK file appears unexpectedly small or empty ($APK_SIZE bytes)"
-            exit 1
-          fi
-          echo "--- Largest entries inside APK (top 20) ---"
-          unzip -l "$APK_PATH" | sort -k1 -n -r | head -n 20 || true
-          echo "--- DEX count, uncompressed size & method reference counts ---"
-          python3 - "$APK_PATH" <<'PY'
-          import struct, sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as zf:
-              dexes = sorted([n for n in zf.namelist() if n.endswith(".dex")])
-              print(f"Total DEX files: {len(dexes)}")
-              total_bytes = 0
-              for name in dexes:
-                  data = zf.read(name)
-                  total_bytes += len(data)
-                  # DEX header offset 88: method_ids_size (uint32 LE)
-                  method_count = struct.unpack_from("<I", data, 88)[0] if len(data) >= 92 else 0
-                  print(f"  {name}: {len(data):,} bytes uncompressed | {method_count:,} method refs")
-              print(f"Total uncompressed DEX size: {total_bytes:,} bytes ({total_bytes / (1024*1024):.2f} MB)")
-          PY
-          echo "--- Native library check (.so files) ---"
-          unzip -l "$APK_PATH" | grep '\.so$' || echo "No native .so libraries bundled (pure Kotlin/Compose APK)."
-          APKSIGNER=$(command -v apksigner || find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)
-          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
-            echo "--- APK signature verification ---"
-            "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" || true
-          fi
-          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
-
-      - name: Upload Debug APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: shinobi-launcher-debug-apk
-          if-no-files-found: error
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/debug/app-debug.apk.sha256
 
       - name: Build Installation Test APK
         working-directory: android
@@ -148,24 +171,14 @@ jobs:
           set -euo pipefail
           ./gradlew :installtest:assembleDebug --no-daemon --stacktrace
 
-      - name: Verify Installation Test APK
+      - name: Verify, inspect & compare all APKs (Debug vs Release vs InstallTest)
         working-directory: android
+        env:
+          RELEASE_MODE: ${{ steps.build_release.outputs.release_mode }}
+          RELEASE_APK: ${{ steps.build_release.outputs.release_apk }}
+          UNSIGNED_RELEASE_APK: ${{ steps.build_release.outputs.unsigned_release_apk }}
         run: |
           set -euo pipefail
-          TEST_APK="installtest/build/outputs/apk/debug/installtest-debug.apk"
-          if [ ! -f "$TEST_APK" ]; then
-            echo "ERROR: Expected installation-test APK not found at android/$TEST_APK"
-            exit 1
-          fi
-          TEST_APK_SIZE=$(stat -c%s "$TEST_APK")
-          echo "Built installation-test APK: android/$TEST_APK ($TEST_APK_SIZE bytes)"
-          if [ "$TEST_APK_SIZE" -lt 10000 ]; then
-            echo "ERROR: Installation-test APK appears unexpectedly small or empty ($TEST_APK_SIZE bytes)"
-            exit 1
-          fi
-
-          echo "--- ZIP/archive integrity check (unzip -t) ---"
-          unzip -t "$TEST_APK"
 
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS_DIR="$SDK_ROOT/build-tools/35.0.0"
@@ -179,45 +192,228 @@ jobs:
           test -x "$APKSIGNER"
           test -x "$AAPT2"
 
-          echo "--- APK alignment check (zipalign -c -v 4) ---"
-          "$ZIPALIGN" -c -v 4 "$TEST_APK"
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          TEST_APK="installtest/build/outputs/apk/debug/installtest-debug.apk"
+          REPORT_FILE="apk-comparison-report.md"
 
-          echo "--- APK signature verification (apksigner) ---"
-          "$APKSIGNER" verify --verbose --print-certs "$TEST_APK"
-
-          echo "--- Application ID & SDK verification (aapt2 dump badging) ---"
-          BADGING=$("$AAPT2" dump badging "$TEST_APK")
-          echo "$BADGING" | grep -E '^(package:|sdkVersion:|targetSdkVersion:|application-label:)'
-          if ! echo "$BADGING" | grep -q "package: name='com.shinobi.launcher.installtest'"; then
-            echo "ERROR: Application ID did not match com.shinobi.launcher.installtest"
-            exit 1
+          for f in "$DEBUG_APK" "$RELEASE_APK" "$TEST_APK"; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: Expected APK not found: android/$f"
+              exit 1
+            fi
+            sha256sum "$f" > "$f.sha256"
+          done
+          if [ -n "${UNSIGNED_RELEASE_APK:-}" ] && [ -f "$UNSIGNED_RELEASE_APK" ]; then
+            sha256sum "$UNSIGNED_RELEASE_APK" > "$UNSIGNED_RELEASE_APK.sha256"
           fi
 
-          echo "--- DEX count, uncompressed size & method reference counts ---"
-          python3 - "$TEST_APK" <<'PY'
-          import struct, sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as zf:
-              dexes = sorted([n for n in zf.namelist() if n.endswith(".dex")])
-              print(f"Total DEX files: {len(dexes)}")
-              total_bytes = 0
-              for name in dexes:
-                  data = zf.read(name)
-                  total_bytes += len(data)
-                  method_count = struct.unpack_from("<I", data, 88)[0] if len(data) >= 92 else 0
-                  print(f"  {name}: {len(data):,} bytes uncompressed | {method_count:,} method refs")
-              print(f"Total uncompressed DEX size: {total_bytes:,} bytes ({total_bytes / (1024*1024):.2f} MB)")
+          # Validate archive integrity, alignment, signatures, and app IDs for every APK
+          verify_apk() {
+            local label="$1"
+            local path="$2"
+            local expected_pkg="$3"
+            local expect_signed="$4"
+
+            echo "================================================================="
+            echo "VERIFYING: $label ($path)"
+            echo "================================================================="
+            echo "--- ZIP archive integrity (unzip -t) ---"
+            unzip -t "$path" > /dev/null
+            echo "PASS: ZIP integrity OK"
+
+            echo "--- APK alignment (zipalign -c -v 4) ---"
+            "$ZIPALIGN" -c -v 4 "$path" | tail -n 15
+            echo "PASS: Alignment check OK"
+
+            echo "--- APK signature (apksigner verify) ---"
+            if [ "$expect_signed" = "true" ]; then
+              "$APKSIGNER" verify --verbose --print-certs "$path"
+            else
+              "$APKSIGNER" verify --verbose "$path" || echo "INFO: Unsigned APK (expected when release secrets are absent)."
+            fi
+
+            echo "--- Badging metadata (aapt2 dump badging) ---"
+            local badging
+            badging=$("$AAPT2" dump badging "$path")
+            echo "$badging" | grep -E '^(package:|sdkVersion:|targetSdkVersion:|application-label:|application-debuggable)' || true
+            if [ -n "$expected_pkg" ] && ! echo "$badging" | grep -q "package: name='$expected_pkg'"; then
+              echo "ERROR: Package name did not match $expected_pkg"
+              exit 1
+            fi
+          }
+
+          verify_apk "Shinobi Debug" "$DEBUG_APK" "com.shinobi.launcher.debug" "true"
+          if [ "$RELEASE_MODE" = "production_signed" ]; then
+            verify_apk "Shinobi Release (Production Signed)" "$RELEASE_APK" "com.shinobi.launcher" "true"
+          else
+            verify_apk "Shinobi Release (Unsigned Raw)" "$UNSIGNED_RELEASE_APK" "com.shinobi.launcher" "false"
+            verify_apk "Shinobi Release (TEST-ONLY Debug-Signed)" "$RELEASE_APK" "com.shinobi.launcher" "true"
+          fi
+          verify_apk "Install Test Debug" "$TEST_APK" "com.shinobi.launcher.installtest" "true"
+
+          # Generate detailed inventory & side-by-side comparison report
+          python3 - "$DEBUG_APK" "$RELEASE_APK" "$TEST_APK" "$RELEASE_MODE" "$REPORT_FILE" "$AAPT2" <<'PY'
+          import os, struct, subprocess, sys, zipfile
+
+          debug_apk, release_apk, test_apk, release_mode, report_path, aapt2 = sys.argv[1:7]
+
+          def inspect_apk(label, path):
+              apk_size = os.path.getsize(path)
+              dex_rows = []
+              so_rows = []
+              asset_rows = []
+              total_dex_uncomp = 0
+              total_dex_comp = 0
+              total_methods = 0
+              total_so_uncomp = 0
+              total_so_comp = 0
+
+              with zipfile.ZipFile(path) as zf:
+                  infos = zf.infolist()
+                  for info in infos:
+                      name = info.filename
+                      if name.endswith(".dex"):
+                          data = zf.read(name)
+                          methods = struct.unpack_from("<I", data, 88)[0] if len(data) >= 92 else 0
+                          dex_rows.append((name, info.file_size, info.compress_size, methods))
+                          total_dex_uncomp += info.file_size
+                          total_dex_comp += info.compress_size
+                          total_methods += methods
+                      elif name.endswith(".so"):
+                          abi = name.split("/")[1] if name.startswith("lib/") and len(name.split("/")) > 2 else "unknown"
+                          so_rows.append((name, abi, info.file_size, info.compress_size))
+                          total_so_uncomp += info.file_size
+                          total_so_comp += info.compress_size
+                      if name.startswith(("assets/", "res/")):
+                          asset_rows.append((name, info.file_size, info.compress_size))
+
+              dex_rows.sort()
+              so_rows.sort(key=lambda r: r[2], reverse=True)
+              asset_rows.sort(key=lambda r: r[1], reverse=True)
+
+              badging = subprocess.check_output([aapt2, "dump", "badging", path], text=True, stderr=subprocess.DEVNULL)
+              debuggable = "application-debuggable" in badging
+
+              return {
+                  "label": label,
+                  "path": path,
+                  "apk_size": apk_size,
+                  "debuggable": debuggable,
+                  "dex_count": len(dex_rows),
+                  "dex_rows": dex_rows,
+                  "total_dex_uncomp": total_dex_uncomp,
+                  "total_dex_comp": total_dex_comp,
+                  "total_methods": total_methods,
+                  "so_rows": so_rows,
+                  "total_so_uncomp": total_so_uncomp,
+                  "total_so_comp": total_so_comp,
+                  "top_assets": asset_rows[:20],
+              }
+
+          def mb(b):
+              return f"{b / (1024 * 1024):.2f} MB"
+
+          rel_label = (
+              "Release (Production Signed)"
+              if release_mode == "production_signed"
+              else "Release (TEST-ONLY Debug-Signed)"
+          )
+          dbg = inspect_apk("Debug", debug_apk)
+          rel = inspect_apk(rel_label, release_apk)
+          tst = inspect_apk("InstallTest Debug", test_apk)
+
+          lines = []
+          lines.append("# Shinobi Launcher — APK Comparison & Verification Report")
+          lines.append("")
+          if release_mode != "production_signed":
+              lines.append("> **Signing Notice:** Production release signing secrets are **not** configured in GitHub Secrets. The Gradle `release` signing config remains untouched, `app-release-unsigned.apk` is preserved for verification, and `app-release-TEST-ONLY-debug-signed.apk` was signed with the ephemeral Android debug keystore **strictly for device install-speed testing — do NOT publish it to Google Play.**")
+              lines.append("")
+
+          lines.append("## Side-by-Side Comparison")
+          lines.append("")
+          lines.append("| Metric | `:app` Debug | `:app` " + rel_label + " | `:installtest` Debug |")
+          lines.append("| --- | ---: | ---: | ---: |")
+          lines.append(f"| **APK file size** | {dbg['apk_size']:,} B ({mb(dbg['apk_size'])}) | {rel['apk_size']:,} B ({mb(rel['apk_size'])}) | {tst['apk_size']:,} B ({mb(tst['apk_size'])}) |")
+          lines.append(f"| **Debuggable** | {'Yes' if dbg['debuggable'] else 'No'} | {'Yes' if rel['debuggable'] else 'No'} | {'Yes' if tst['debuggable'] else 'No'} |")
+          lines.append(f"| **DEX file count** | {dbg['dex_count']} | {rel['dex_count']} | {tst['dex_count']} |")
+          lines.append(f"| **Total DEX (uncompressed)** | {dbg['total_dex_uncomp']:,} B ({mb(dbg['total_dex_uncomp'])}) | {rel['total_dex_uncomp']:,} B ({mb(rel['total_dex_uncomp'])}) | {tst['total_dex_uncomp']:,} B ({mb(tst['total_dex_uncomp'])}) |")
+          lines.append(f"| **Total DEX (compressed)** | {dbg['total_dex_comp']:,} B ({mb(dbg['total_dex_comp'])}) | {rel['total_dex_comp']:,} B ({mb(rel['total_dex_comp'])}) | {tst['total_dex_comp']:,} B ({mb(tst['total_dex_comp'])}) |")
+          lines.append(f"| **Total DEX method refs** | {dbg['total_methods']:,} | {rel['total_methods']:,} | {tst['total_methods']:,} |")
+          lines.append(f"| **Native `.so` count** | {len(dbg['so_rows'])} | {len(rel['so_rows'])} | {len(tst['so_rows'])} |")
+          lines.append(f"| **Native `.so` (uncompressed)** | {dbg['total_so_uncomp']:,} B ({mb(dbg['total_so_uncomp'])}) | {rel['total_so_uncomp']:,} B ({mb(rel['total_so_uncomp'])}) | {tst['total_so_uncomp']:,} B ({mb(tst['total_so_uncomp'])}) |")
+          lines.append("")
+
+          size_delta = dbg['apk_size'] - rel['apk_size']
+          dex_delta = dbg['total_dex_uncomp'] - rel['total_dex_uncomp']
+          pct_size = (size_delta / dbg['apk_size'] * 100.0) if dbg['apk_size'] else 0.0
+          pct_dex = (dex_delta / dbg['total_dex_uncomp'] * 100.0) if dbg['total_dex_uncomp'] else 0.0
+          lines.append(f"- **Release vs Debug APK size reduction:** {size_delta:,} B ({mb(size_delta)}, {pct_size:.1f}%)")
+          lines.append(f"- **Release vs Debug uncompressed DEX reduction:** {dex_delta:,} B ({mb(dex_delta)}, {pct_dex:.1f}%)")
+          lines.append("")
+
+          for info in (dbg, rel, tst):
+              lines.append(f"## {info['label']} — Detailed Inventory")
+              lines.append("")
+              lines.append("### DEX Files")
+              for name, uncomp, comp, methods in info["dex_rows"]:
+                  lines.append(f"- `{name}`: {uncomp:,} B uncompressed / {comp:,} B compressed | {methods:,} method refs")
+              lines.append("")
+              lines.append("### Native Libraries (`.so`)")
+              if info["so_rows"]:
+                  for name, abi, uncomp, comp in info["so_rows"]:
+                      lines.append(f"- `{name}` ({abi}): {uncomp:,} B uncompressed / {comp:,} B compressed")
+              else:
+                  lines.append("- None bundled.")
+              lines.append("")
+              lines.append("### Top 20 Largest Packaged Assets & Resources")
+              if info["top_assets"]:
+                  for name, uncomp, comp in info["top_assets"][:20]:
+                      lines.append(f"- `{name}`: {uncomp:,} B uncompressed / {comp:,} B compressed")
+              else:
+                  lines.append("- None.")
+              lines.append("")
+
+          text = "\n".join(lines) + "\n"
+          with open(report_path, "w", encoding="utf-8") as fh:
+              fh.write(text)
+          print(text)
+
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as sf:
+                  sf.write(text)
           PY
 
-          echo "--- Native library check (.so files) ---"
-          SO_FILES=$(unzip -l "$TEST_APK" | awk '/\.so$/ {print $4}')
-          if [ -n "$SO_FILES" ]; then
-            echo "$SO_FILES"
-          else
-            echo "No native .so libraries bundled (pure Kotlin/Compose APK)."
-          fi
+      - name: Upload Debug APK artifact (development)
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-debug-apk
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
 
-          sha256sum "$TEST_APK" > "$TEST_APK.sha256"
-          cat "$TEST_APK.sha256"
+      - name: Upload Production-Signed Release APK artifact
+        if: steps.build_release.outputs.release_mode == 'production_signed'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-release-apk
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/app-release.apk.sha256
+
+      - name: Upload TEST-ONLY Debug-Signed Release APK artifact (do not publish)
+        if: steps.build_release.outputs.release_mode == 'test_signed_only'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-release-TEST-ONLY-debug-signed
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/app-release-TEST-ONLY-debug-signed.apk
+            android/app/build/outputs/apk/release/app-release-TEST-ONLY-debug-signed.apk.sha256
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/apk/release/app-release-unsigned.apk.sha256
 
       - name: Upload Installation Test APK artifact
         uses: actions/upload-artifact@v4
@@ -240,13 +436,14 @@ jobs:
             android/gradle/wrapper/gradle-wrapper.jar
             android/gradle/wrapper/gradle-wrapper.properties
 
-      - name: Upload test and lint reports
+      - name: Upload test, lint, and APK comparison reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shinobi-launcher-reports
           if-no-files-found: ignore
           path: |
+            android/apk-comparison-report.md
             android/app/build/reports/tests/testDebugUnitTest/
             android/app/build/test-results/testDebugUnitTest/
             android/app/build/reports/lint-results-debug.html

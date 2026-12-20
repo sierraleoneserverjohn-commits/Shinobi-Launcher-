@@ -59,6 +59,8 @@ class LauncherPreferences(private val context: Context) {
         val SHOW_PAGE_INDICATOR = booleanPreferencesKey("show_page_indicator")
         val PAGE_TRANSITION_STYLE = stringPreferencesKey("page_transition_style")
         val HOME_CARD_SLOTS_DATA = stringPreferencesKey("home_card_slots_data")
+        val KURAMA_ORBIT_SLOTS_DATA = stringPreferencesKey("kurama_orbit_slots_data")
+        val THEME_SNAPSHOTS_DATA = stringPreferencesKey("theme_snapshots_data")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -75,7 +77,60 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun setActiveThemeId(themeId: String) {
-        context.shinobiDataStore.edit { it[Keys.ACTIVE_THEME_ID] = themeId }
+        updateSettings { current ->
+            if (current.activeThemeId == themeId) return@updateSettings current
+            // 1. Snapshot outgoing theme customizations
+            val outgoingSnapshot = com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                customWallpaperUri = current.customWallpaperUri,
+                clockStyle = current.clockStyle,
+                use24HourClock = current.use24HourClock,
+                showDateWidget = current.showDateWidget,
+                showBatteryWidget = current.showBatteryWidget,
+                showMusicWidget = current.showMusicWidget,
+                showGreeting = current.showGreeting,
+                iconSizeScale = current.iconSizeScale,
+                dockStyle = current.dockStyle,
+                drawerColumns = current.drawerColumns,
+                drawerAppearance = current.drawerAppearance,
+                showDrawerLabels = current.showDrawerLabels,
+                animationIntensity = current.animationIntensity,
+                performanceMode = current.performanceMode
+            )
+            val updatedSnapshots = current.themeConfigSnapshots.toMutableMap()
+            updatedSnapshots[current.activeThemeId] = outgoingSnapshot
+
+            // 2. Restore incoming theme snapshot (or theme-appropriate defaults)
+            val incoming = updatedSnapshots[themeId] ?: if (themeId == "naruto_kurama") {
+                com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.CLASSIC_INLINE,
+                    dockStyle = DockStyle.OBSIDIAN_MINIMAL,
+                    drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+            } else {
+                com.shinobi.launcher.core.model.ThemePreferencesSnapshot()
+            }
+
+            current.copy(
+                activeThemeId = themeId,
+                customWallpaperUri = incoming.customWallpaperUri,
+                clockStyle = incoming.clockStyle,
+                use24HourClock = incoming.use24HourClock,
+                showDateWidget = incoming.showDateWidget,
+                showBatteryWidget = incoming.showBatteryWidget,
+                showMusicWidget = incoming.showMusicWidget,
+                showGreeting = incoming.showGreeting,
+                iconSizeScale = incoming.iconSizeScale,
+                dockStyle = incoming.dockStyle,
+                drawerColumns = incoming.drawerColumns,
+                drawerAppearance = incoming.drawerAppearance,
+                showDrawerLabels = incoming.showDrawerLabels,
+                animationIntensity = incoming.animationIntensity,
+                performanceMode = incoming.performanceMode,
+                themeConfigSnapshots = updatedSnapshots
+            )
+        }
     }
 
     suspend fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) {
@@ -115,6 +170,13 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.SHOW_PAGE_INDICATOR] = next.showPageIndicator
             prefs[Keys.PAGE_TRANSITION_STYLE] = next.pageTransitionStyle.name
             prefs[Keys.HOME_CARD_SLOTS_DATA] = HomeLayoutLogic.encodeCardSlots(next.homeCardSlots)
+            prefs[Keys.KURAMA_ORBIT_SLOTS_DATA] = HomeLayoutLogic.encodeOrbitSlots(next.kuramaOrbitSlots)
+            val encodedSnaps = HomeLayoutLogic.encodeThemeSnapshots(next.themeConfigSnapshots)
+            if (encodedSnaps.isEmpty()) {
+                prefs.remove(Keys.THEME_SNAPSHOTS_DATA)
+            } else {
+                prefs[Keys.THEME_SNAPSHOTS_DATA] = encodedSnaps
+            }
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -162,6 +224,8 @@ class LauncherPreferences(private val context: Context) {
                 PageTransitionStyle.SMOOTH_SLIDE
             ),
             homeCardSlots = HomeLayoutLogic.decodeCardSlots(this[Keys.HOME_CARD_SLOTS_DATA]),
+            kuramaOrbitSlots = HomeLayoutLogic.decodeOrbitSlots(this[Keys.KURAMA_ORBIT_SLOTS_DATA]),
+            themeConfigSnapshots = HomeLayoutLogic.decodeThemeSnapshots(this[Keys.THEME_SNAPSHOTS_DATA]),
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

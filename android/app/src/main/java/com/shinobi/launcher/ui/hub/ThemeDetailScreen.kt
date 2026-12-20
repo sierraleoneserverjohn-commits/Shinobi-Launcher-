@@ -44,6 +44,7 @@ import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.HomeCardSlotConfig
 import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.compose.ShinobiComposeTheme
 import com.shinobi.launcher.theme.resolve
@@ -52,6 +53,7 @@ import com.shinobi.launcher.ui.designsystem.ShinobiPrimaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
+import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 
 /**
  * Immersive artwork-led Theme Detail presentation.
@@ -218,6 +220,7 @@ fun ThemeDetailScreen(
                 )
                 WallpaperPreviewTile(
                     title = "Wallpaper",
+                    hint = pack.transformationName,
                     assetPath = pack.assets.themePreviewWallpaperAssetPath,
                     accent = palette.secondaryAccent,
                     onClick = onPreview,
@@ -365,21 +368,34 @@ private fun LiveMiniHomePreviewTile(
                 contentAlignment = Alignment.TopCenter
             ) {
                 ShinobiComposeTheme(themePack = pack) {
-                    ShinobiHomeContent(
-                        settings = previewSettings,
-                        deviceStatus = deviceStatus,
-                        shortcuts = emptyList(),
-                        installedApps = emptyList(),
-                        isPreview = true,
-                        isMiniPreview = true,
-                        modifier = Modifier
-                            .requiredSize(width = virtualWidth, height = virtualHeight)
-                            .graphicsLayer {
-                                this.scaleX = uniformScale
-                                this.scaleY = uniformScale
-                                transformOrigin = TransformOrigin(0.5f, 0f)
-                            }
-                    )
+                    val miniModifier = Modifier
+                        .requiredSize(width = virtualWidth, height = virtualHeight)
+                        .graphicsLayer {
+                            this.scaleX = uniformScale
+                            this.scaleY = uniformScale
+                            transformOrigin = TransformOrigin(0.5f, 0f)
+                        }
+                    if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
+                        KuramaHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else {
+                        ShinobiHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    }
                 }
             }
 
@@ -411,6 +427,7 @@ private fun LiveMiniHomePreviewTile(
 @Composable
 private fun WallpaperPreviewTile(
     title: String,
+    hint: String,
     assetPath: String,
     accent: Color,
     onClick: () -> Unit,
@@ -429,7 +446,7 @@ private fun WallpaperPreviewTile(
             ShinobiArtworkContainer(
                 assetPath = assetPath,
                 slotLabel = title,
-                dimensionsHint = "Sage Mode",
+                dimensionsHint = hint,
                 contentDescription = title,
                 accentColor = accent,
                 modifier = Modifier.fillMaxSize()

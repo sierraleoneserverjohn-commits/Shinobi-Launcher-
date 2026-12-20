@@ -12,6 +12,7 @@ import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.HomePageShortcut
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.core.system.HomeRoleManager
@@ -516,6 +517,35 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 )
                 _feedbackMessage.value = "Reset ${slotId.defaultTitle} card to default"
                 current.copy(homeCardSlots = updatedSlots)
+            }
+        }
+    }
+
+    fun assignOrbitSlot(slotId: OrbitSlotId, entry: AppEntry) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updatedSlots = HomeLayoutLogic.assignOrbitSlot(
+                    slots = current.kuramaOrbitSlots,
+                    slotId = slotId,
+                    packageName = entry.packageName,
+                    activityName = entry.activityName,
+                    label = entry.label
+                )
+                _feedbackMessage.value = "Assigned ${entry.label} to Chakra Orbit"
+                current.copy(kuramaOrbitSlots = updatedSlots)
+            }
+        }
+    }
+
+    fun resetOrbitSlot(slotId: OrbitSlotId) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updatedSlots = HomeLayoutLogic.resetOrbitSlot(
+                    slots = current.kuramaOrbitSlots,
+                    slotId = slotId
+                )
+                _feedbackMessage.value = "Reset ${slotId.defaultTitle} orbit slot"
+                current.copy(kuramaOrbitSlots = updatedSlots)
             }
         }
     }

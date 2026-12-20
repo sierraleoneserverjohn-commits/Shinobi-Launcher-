@@ -23,7 +23,9 @@ import {
   type HomeCardSlotConfig,
   type IconSize,
   type LauncherSettings,
+  type OrbitSlotConfig,
   type PageTransition,
+  type ThemePreferencesSnapshot,
 } from './data/themes';
 import PhoneFrame from './components/PhoneFrame';
 import BottomNav, { type NavTab } from './components/BottomNav';
@@ -46,6 +48,8 @@ const STORAGE_KEYS = {
   saved: 'shinobi_preview_v2_saved',
   recent: 'shinobi_preview_v2_recent',
   defaultHome: 'shinobi_preview_v2_default_home',
+  activeTheme: 'shinobi_preview_v2_active_theme',
+  themeSnapshots: 'shinobi_preview_v2_theme_snapshots',
 } as const;
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -71,7 +75,13 @@ export default function App() {
   const [isDefaultHome, setIsDefaultHome] = useState<boolean>(() =>
     readStorage<boolean>(STORAGE_KEYS.defaultHome, true)
   );
-  const [activePackId] = useState<string>('naruto_sage_mode');
+  const [activePackId, setActivePackId] = useState<string>(() =>
+    readStorage<string>(STORAGE_KEYS.activeTheme, 'naruto_sage_mode')
+  );
+  const [themeSnapshots, setThemeSnapshots] = useState<Record<string, ThemePreferencesSnapshot>>(
+    () => readStorage<Record<string, ThemePreferencesSnapshot>>(STORAGE_KEYS.themeSnapshots, {})
+  );
+  const [previewPackId, setPreviewPackId] = useState<string | null>(null);
 
   // Simulated Android system state (browser cannot read hardware battery/ROLE_HOME)
   const [batteryPercent, setBatteryPercent] = useState<number>(84);
@@ -83,6 +93,7 @@ export default function App() {
   const [activePageIndex, setActivePageIndex] = useState<number>(0);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [assigningSlot, setAssigningSlot] = useState<HomeCardSlotConfig | null>(null);
+  const [assigningOrbitSlot, setAssigningOrbitSlot] = useState<OrbitSlotConfig | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
 
@@ -128,8 +139,67 @@ export default function App() {
     }
   }, [isDefaultHome]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.activeTheme, JSON.stringify(activePackId));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [activePackId]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.themeSnapshots, JSON.stringify(themeSnapshots));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [themeSnapshots]);
+
   const activePack =
     ACTIVE_THEME_PACKS.find((p) => p.id === activePackId) ?? ACTIVE_THEME_PACKS[0];
+  const displayedHomePack =
+    (previewPackId && ACTIVE_THEME_PACKS.find((p) => p.id === previewPackId)) || activePack;
+
+  const applyThemeWithSnapshot = useCallback(
+    (targetThemeId: string) => {
+      if (targetThemeId === activePackId) {
+        setPreviewPackId(null);
+        return;
+      }
+      const nextPack = ACTIVE_THEME_PACKS.find((p) => p.id === targetThemeId);
+      if (!nextPack) return;
+
+      // Snapshot outgoing theme's appearance preferences before restoring incoming theme
+      const outgoingSnapshot: ThemePreferencesSnapshot = {
+        clockStyle: settings.clockStyle,
+        use24Hour: settings.use24Hour,
+        iconSize: settings.iconSize,
+        dockStyle: settings.dockStyle,
+        drawerAppearance: settings.drawerAppearance,
+        animationIntensity: settings.animationIntensity,
+        showBatteryWidget: settings.showBatteryWidget,
+        showDateWidget: settings.showDateWidget,
+        showMusicWidget: settings.showMusicWidget,
+        showGreeting: settings.showGreeting,
+      };
+      setThemeSnapshots((prev) => ({
+        ...prev,
+        [activePackId]: outgoingSnapshot,
+      }));
+
+      const incoming = themeSnapshots[targetThemeId];
+      if (incoming) {
+        setSettings((prev) => ({ ...prev, ...incoming }));
+      }
+      setActivePackId(targetThemeId);
+      setPreviewPackId(null);
+      setDrawerOpen(false);
+      setAssigningSlot(null);
+      setAssigningOrbitSlot(null);
+      showToast(`Applied ${nextPack.character} — ${nextPack.transformation}`);
+    },
+    [activePackId, settings, showToast, themeSnapshots]
+  );
 
   const updateSettings = useCallback((patch: Partial<LauncherSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -152,14 +222,17 @@ export default function App() {
     setView({ kind: 'detail', packId });
   }, []);
 
-  const openHome = useCallback((previewOverlay = false, openDrawer = false) => {
+  const openHome = useCallback((previewOverlay = false, openDrawer = false, overridePackId?: string) => {
+    setPreviewPackId(previewOverlay && overridePackId ? overridePackId : null);
     setDrawerOpen(openDrawer);
     setView({ kind: 'home', previewOverlay });
   }, []);
 
   const openHub = useCallback((tab: NavTab) => {
     setDrawerOpen(false);
+    setPreviewPackId(null);
     setAssigningSlot(null);
+    setAssigningOrbitSlot(null);
     setView({ kind: 'hub', tab });
   }, []);
 
@@ -172,6 +245,9 @@ export default function App() {
 
   const handleClearHistory = useCallback(() => {
     setSettings(DEFAULT_SETTINGS);
+    setThemeSnapshots({});
+    setActivePackId('naruto_sage_mode');
+    setPreviewPackId(null);
     setRecentIds([]);
     setSavedIds(['naruto_sage_mode']);
     setCustomWallpaperUrl(null);
@@ -196,6 +272,44 @@ export default function App() {
           Mirrors the latest native Kotlin Compose launcher inside a portrait Android frame.
         </p>
       </div>
+
+      {/* Theme Edition Switcher (Sage Mode ↔ Kurama Edition) */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C7BFB0]">
+          Active Edition
+        </h3>
+        <div className="grid grid-cols-2 gap-1.5">
+          {ACTIVE_THEME_PACKS.map((pack) => {
+            const isSelected = pack.id === activePackId;
+            return (
+              <button
+                key={pack.id}
+                type="button"
+                onClick={() => {
+                  applyThemeWithSnapshot(pack.id);
+                  openHome(false, false);
+                  setMobileControlsOpen(false);
+                }}
+                className="h-10 px-2.5 rounded-[11px] border text-left cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: isSelected ? `${pack.primaryAccent}2E` : '#12151C',
+                  borderColor: isSelected ? `${pack.secondaryAccent}99` : 'rgba(255,255,255,0.08)',
+                }}
+              >
+                <span className="block text-[11px] font-bold text-[#F5EFE3] truncate">
+                  {pack.layoutVariant === 'kurama_orbit' ? 'Kurama Edition' : 'Sage Mode'}
+                </span>
+                <span
+                  className="block text-[9px] truncate"
+                  style={{ color: isSelected ? pack.secondaryAccent : '#888277' }}
+                >
+                  {pack.layoutVariant === 'kurama_orbit' ? 'Nine-Tails Orbit' : '2x2 Cards'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Screen Switcher */}
       <section className="space-y-2">
@@ -485,7 +599,7 @@ export default function App() {
 
           {view.kind === 'home' && (
             <LauncherHomePreview
-              pack={activePack}
+              pack={displayedHomePack}
               settings={settings}
               batteryPercent={batteryPercent}
               isCharging={isCharging}
@@ -501,6 +615,9 @@ export default function App() {
               assigningSlot={assigningSlot}
               onOpenAssignSlot={setAssigningSlot}
               onCloseAssignSlot={() => setAssigningSlot(null)}
+              assigningOrbitSlot={assigningOrbitSlot}
+              onOpenAssignOrbitSlot={setAssigningOrbitSlot}
+              onCloseAssignOrbitSlot={() => setAssigningOrbitSlot(null)}
               drawerOpen={drawerOpen}
               onDrawerOpenChange={setDrawerOpen}
             />
@@ -516,7 +633,7 @@ export default function App() {
                   recentIds={recentIds}
                   isDefaultHome={isDefaultHome}
                   onExploreThemes={() => openHub('themes')}
-                  onPreviewHome={() => openHome(true, false)}
+                  onPreviewHome={() => openHome(true, false, activePackId)}
                   onOpenPack={openDetail}
                   onOpenCustomize={() => openHub('settings')}
                   onToggleSave={toggleSave}
@@ -529,7 +646,7 @@ export default function App() {
                   activePackId={activePackId}
                   savedIds={savedIds}
                   onOpenPack={openDetail}
-                  onPreviewPack={() => openHome(true, false)}
+                  onPreviewPack={(id) => openHome(true, false, id)}
                   onToggleSave={toggleSave}
                 />
               )}
@@ -566,7 +683,7 @@ export default function App() {
                   }}
                   onClearWallpaper={() => {
                     setCustomWallpaperUrl(null);
-                    showToast('Restored Naruto Sage Mode wallpaper');
+                    showToast(`Restored ${activePack.character} wallpaper`);
                   }}
                   onReplaySplash={() => setView({ kind: 'splash' })}
                   onClearHistory={handleClearHistory}
@@ -600,9 +717,9 @@ export default function App() {
               isSaved={savedIds.includes(view.packId)}
               onBack={() => openHub('themes')}
               onToggleSave={() => toggleSave(view.packId)}
-              onPreview={() => openHome(true, false)}
+              onPreview={() => openHome(true, false, view.packId)}
               onApply={() => {
-                showToast('Naruto Sage Mode active');
+                applyThemeWithSnapshot(view.packId);
                 openHome(false, false);
               }}
             />

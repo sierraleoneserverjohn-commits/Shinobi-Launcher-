@@ -113,7 +113,8 @@ export default function ThemesScreen({
             return (
               <article
                 key={pack.id}
-                className="relative overflow-hidden rounded-[22px] border border-[#F0B342]/30 bg-[#151820]"
+                className="relative overflow-hidden rounded-[22px] border bg-[#151820]"
+                style={{ borderColor: `${pack.secondaryAccent}4D` }}
               >
                 <div className="relative h-[196px]">
                   <img
@@ -131,7 +132,9 @@ export default function ThemesScreen({
                   />
                   <div className="absolute top-3 left-3 flex items-center gap-1.5 text-[10.5px] font-semibold">
                     {isActive && <CheckCircle2 className="w-3.5 h-3.5 text-[#5FA36E]" />}
-                    <span className={isActive ? 'text-[#5FA36E]' : 'text-[#F0B342]'}>
+                    <span
+                      style={{ color: isActive ? '#5FA36E' : pack.secondaryAccent }}
+                    >
                       {isActive ? 'Active Collection' : 'Built-in'}
                     </span>
                   </div>
@@ -148,7 +151,10 @@ export default function ThemesScreen({
                     />
                   </button>
                   <div className="absolute bottom-3 left-3.5 right-3.5 space-y-0.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F0B342]">
+                    <div
+                      className="text-[10px] font-semibold uppercase tracking-[0.12em]"
+                      style={{ color: pack.secondaryAccent }}
+                    >
                       {pack.collectionName}
                     </div>
                     <h2 className="font-display text-lg font-bold text-[#F5EFE3] leading-tight">
@@ -163,7 +169,8 @@ export default function ThemesScreen({
                   <button
                     type="button"
                     onClick={() => onPreviewPack(pack.id)}
-                    className="flex-1 h-9 rounded-[11px] bg-[#E05226] hover:bg-[#EE6235] text-xs font-semibold text-[#F5EFE3] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 h-9 rounded-[11px] text-xs font-semibold text-[#F5EFE3] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    style={{ backgroundColor: pack.primaryAccent }}
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Preview

@@ -644,6 +644,199 @@ object HomeLayoutLogic {
         return normalizeCardSlots(parsed)
     }
 
+    // --- Independent Kurama Edition Chakra Orbit Slot Persistence ---
+
+    private const val ORBIT_SLOTS_HEADER = "orbit_v1"
+
+    fun defaultOrbitSlots(): List<com.shinobi.launcher.core.model.OrbitSlotConfig> =
+        com.shinobi.launcher.core.model.OrbitSlotId.entries.map { slotId ->
+            com.shinobi.launcher.core.model.OrbitSlotConfig(slotId = slotId)
+        }
+
+    fun normalizeOrbitSlots(
+        slots: List<com.shinobi.launcher.core.model.OrbitSlotConfig>
+    ): List<com.shinobi.launcher.core.model.OrbitSlotConfig> {
+        val byId = slots.associateBy { it.slotId }
+        return com.shinobi.launcher.core.model.OrbitSlotId.entries.map { slotId ->
+            val candidate = byId[slotId]
+            if (candidate == null || candidate.assignedPackageName.isNullOrBlank()) {
+                com.shinobi.launcher.core.model.OrbitSlotConfig(slotId = slotId)
+            } else {
+                candidate.copy(
+                    assignedPackageName = candidate.assignedPackageName.trim(),
+                    assignedActivityName = candidate.assignedActivityName?.trim()?.takeIf { it.isNotEmpty() },
+                    assignedLabel = candidate.assignedLabel?.trim()?.takeIf { it.isNotEmpty() }
+                )
+            }
+        }
+    }
+
+    fun assignOrbitSlot(
+        slots: List<com.shinobi.launcher.core.model.OrbitSlotConfig>,
+        slotId: com.shinobi.launcher.core.model.OrbitSlotId,
+        packageName: String,
+        activityName: String?,
+        label: String
+    ): List<com.shinobi.launcher.core.model.OrbitSlotConfig> {
+        val cleanPkg = packageName.trim()
+        if (cleanPkg.isEmpty()) return normalizeOrbitSlots(slots)
+        val cleanLabel = label.trim().ifEmpty { slotId.defaultTitle }
+        return normalizeOrbitSlots(slots).map { existing ->
+            if (existing.slotId == slotId) {
+                com.shinobi.launcher.core.model.OrbitSlotConfig(
+                    slotId = slotId,
+                    assignedPackageName = cleanPkg,
+                    assignedActivityName = activityName?.trim()?.takeIf { it.isNotEmpty() },
+                    assignedLabel = cleanLabel
+                )
+            } else {
+                existing
+            }
+        }
+    }
+
+    fun resetOrbitSlot(
+        slots: List<com.shinobi.launcher.core.model.OrbitSlotConfig>,
+        slotId: com.shinobi.launcher.core.model.OrbitSlotId
+    ): List<com.shinobi.launcher.core.model.OrbitSlotConfig> {
+        return normalizeOrbitSlots(slots).map { existing ->
+            if (existing.slotId == slotId) {
+                com.shinobi.launcher.core.model.OrbitSlotConfig(slotId = slotId)
+            } else {
+                existing
+            }
+        }
+    }
+
+    fun encodeOrbitSlots(slots: List<com.shinobi.launcher.core.model.OrbitSlotConfig>): String {
+        val safe = normalizeOrbitSlots(slots)
+        return buildString {
+            append(ORBIT_SLOTS_HEADER)
+            safe.forEach { slot ->
+                append('\n')
+                append(escape(slot.slotId.name))
+                append('|')
+                append(escape(slot.assignedPackageName.orEmpty()))
+                append('|')
+                append(escape(slot.assignedActivityName.orEmpty()))
+                append('|')
+                append(escape(slot.assignedLabel.orEmpty()))
+            }
+        }
+    }
+
+    fun decodeOrbitSlots(raw: String?): List<com.shinobi.launcher.core.model.OrbitSlotConfig> {
+        if (raw.isNullOrBlank()) return defaultOrbitSlots()
+        val lines = raw.split('\n').filter { it.isNotEmpty() }
+        if (lines.firstOrNull()?.trim() != ORBIT_SLOTS_HEADER) return defaultOrbitSlots()
+        val parsed = lines.drop(1).mapNotNull { line ->
+            val fields = splitEscaped(line, '|')
+            if (fields.size != 4) return@mapNotNull null
+            val slotId = runCatching {
+                com.shinobi.launcher.core.model.OrbitSlotId.valueOf(unescape(fields[0]).trim())
+            }.getOrNull() ?: return@mapNotNull null
+            val pkg = unescape(fields[1]).trim().takeIf { it.isNotEmpty() }
+            val act = unescape(fields[2]).trim().takeIf { it.isNotEmpty() }
+            val label = unescape(fields[3]).trim().takeIf { it.isNotEmpty() }
+            com.shinobi.launcher.core.model.OrbitSlotConfig(
+                slotId = slotId,
+                assignedPackageName = pkg,
+                assignedActivityName = act,
+                assignedLabel = label
+            )
+        }
+        return normalizeOrbitSlots(parsed)
+    }
+
+    // --- Independent Per-Theme Preference Snapshots ---
+
+    private const val SNAPSHOTS_HEADER = "theme_snaps_v1"
+
+    fun encodeThemeSnapshots(
+        snapshots: Map<String, com.shinobi.launcher.core.model.ThemePreferencesSnapshot>
+    ): String {
+        if (snapshots.isEmpty()) return ""
+        return buildString {
+            append(SNAPSHOTS_HEADER)
+            snapshots.forEach { (themeId, snap) ->
+                append('\n')
+                append(escape(themeId))
+                append('|')
+                append(escape(snap.customWallpaperUri.orEmpty()))
+                append('|')
+                append(snap.clockStyle.name)
+                append('|')
+                append(snap.use24HourClock)
+                append('|')
+                append(snap.showDateWidget)
+                append('|')
+                append(snap.showBatteryWidget)
+                append('|')
+                append(snap.showMusicWidget)
+                append('|')
+                append(snap.showGreeting)
+                append('|')
+                append(snap.iconSizeScale.name)
+                append('|')
+                append(snap.dockStyle.name)
+                append('|')
+                append(snap.drawerColumns)
+                append('|')
+                append(snap.drawerAppearance.name)
+                append('|')
+                append(snap.showDrawerLabels)
+                append('|')
+                append(snap.animationIntensity.name)
+                append('|')
+                append(snap.performanceMode.name)
+            }
+        }
+    }
+
+    fun decodeThemeSnapshots(
+        raw: String?
+    ): Map<String, com.shinobi.launcher.core.model.ThemePreferencesSnapshot> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        val lines = raw.split('\n').filter { it.isNotEmpty() }
+        if (lines.firstOrNull()?.trim() != SNAPSHOTS_HEADER) return emptyMap()
+        val result = linkedMapOf<String, com.shinobi.launcher.core.model.ThemePreferencesSnapshot>()
+        lines.drop(1).forEach { line ->
+            val fields = splitEscaped(line, '|')
+            if (fields.size != 15) return@forEach
+            val themeId = unescape(fields[0]).trim()
+            if (themeId.isEmpty()) return@forEach
+            result[themeId] = com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                customWallpaperUri = unescape(fields[1]).trim().takeIf { it.isNotEmpty() },
+                clockStyle = runCatching {
+                    com.shinobi.launcher.core.model.ClockStyle.valueOf(fields[2].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.ClockStyle.EDITORIAL_STACK),
+                use24HourClock = fields[3].trim().toBooleanStrictOrNull() ?: false,
+                showDateWidget = fields[4].trim().toBooleanStrictOrNull() ?: true,
+                showBatteryWidget = fields[5].trim().toBooleanStrictOrNull() ?: true,
+                showMusicWidget = fields[6].trim().toBooleanStrictOrNull() ?: true,
+                showGreeting = fields[7].trim().toBooleanStrictOrNull() ?: true,
+                iconSizeScale = runCatching {
+                    com.shinobi.launcher.core.model.IconSizeScale.valueOf(fields[8].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.IconSizeScale.STANDARD),
+                dockStyle = runCatching {
+                    com.shinobi.launcher.core.model.DockStyle.valueOf(fields[9].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.DockStyle.GLASS_GOLD),
+                drawerColumns = (fields[10].trim().toIntOrNull() ?: 4).coerceIn(3, 5),
+                drawerAppearance = runCatching {
+                    com.shinobi.launcher.core.model.DrawerAppearance.valueOf(fields[11].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.DrawerAppearance.DARK_GLASS),
+                showDrawerLabels = fields[12].trim().toBooleanStrictOrNull() ?: true,
+                animationIntensity = runCatching {
+                    com.shinobi.launcher.core.model.AnimationIntensity.valueOf(fields[13].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.AnimationIntensity.BALANCED),
+                performanceMode = runCatching {
+                    com.shinobi.launcher.core.model.PerformanceMode.valueOf(fields[14].trim())
+                }.getOrDefault(com.shinobi.launcher.core.model.PerformanceMode.STANDARD)
+            )
+        }
+        return result
+    }
+
     private fun escape(value: String): String = buildString(value.length + 4) {
         value.forEach { ch ->
             when (ch) {

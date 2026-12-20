@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.theme.ThemePackRegistry
@@ -60,6 +61,8 @@ fun LauncherNavHost(
     onRemoveShortcutFromHomePage: (Int, String) -> Unit,
     onAssignHomeCardSlot: (HomeCardSlotId, AppEntry) -> Unit,
     onResetHomeCardSlot: (HomeCardSlotId) -> Unit,
+    onAssignOrbitSlot: (OrbitSlotId, AppEntry) -> Unit = { _, _ -> },
+    onResetOrbitSlot: (OrbitSlotId) -> Unit = {},
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onLaunchShortcut: (ResolvedShortcut) -> Unit,
@@ -234,6 +237,8 @@ fun LauncherNavHost(
                 onRemoveShortcutFromPage = onRemoveShortcutFromHomePage,
                 onAssignHomeCardSlot = onAssignHomeCardSlot,
                 onResetHomeCardSlot = onResetHomeCardSlot,
+                onAssignOrbitSlot = onAssignOrbitSlot,
+                onResetOrbitSlot = onResetOrbitSlot,
                 onClearFeedback = onClearFeedback
             )
         }

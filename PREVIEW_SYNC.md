@@ -8,9 +8,15 @@ To prevent the preview from falling behind native Android updates, every change 
 
 | Native Android Kotlin (`/android/app/src/main/java/com/shinobi/launcher/...`) | AI Studio Web Preview (`/src/...`) |
 | --- | --- |
-| `theme/ShinobiDesignTokens.kt`, `theme/NarutoSageModePack.kt`, `theme/ThemePackRegistry.kt` | `src/data/themes.ts` (`SHINOBI_TOKENS`, `ACTIVE_THEME_PACKS`, `ANIME_COLLECTIONS`) |
-| `core/model/LauncherModels.kt`, `data/AppRepository.kt` | `src/data/themes.ts` (`LauncherSettings`, `DEFAULT_HOME_PAGES`, `DEFAULT_CARD_SLOTS`, `DEMO_INSTALLED_APPS`) |
-| `ui/home/ShinobiHomeContent.kt` | `src/components/ShinobiHomeContent.tsx` (shared across Home, Preview, and ThemeDetail miniature tile) |
+| `theme/ShinobiDesignTokens.kt`, `theme/packs/NarutoSageModePack.kt`, `theme/packs/NarutoKuramaPack.kt`, `theme/ThemePackRegistry.kt` | `src/data/themes.ts` (`SHINOBI_TOKENS`, `ACTIVE_THEME_PACKS`, `ANIME_COLLECTIONS`) |
+| `core/model/LauncherSettings.kt`, `core/model/KuramaOrbitModels.kt`, `data/AppRepository.kt` | `src/data/themes.ts` (`LauncherSettings`, `DEFAULT_HOME_PAGES`, `DEFAULT_CARD_SLOTS`, `DEFAULT_ORBIT_SLOTS`, `DEMO_INSTALLED_APPS`) |
+| `ui/home/ShinobiHomeContent.kt` | `src/components/ShinobiHomeContent.tsx` (Sage Mode layout shared across Home, Preview, and ThemeDetail miniature tile) |
+| `ui/kurama/KuramaHomeContent.kt` | `src/components/KuramaHomeContent.tsx` (Kurama Edition layout shared across Home, Preview, and ThemeDetail miniature tile) |
+| `ui/kurama/KuramaBackdropLayer.kt` | Volcanic breathing, crimson-gold sky pulse & ember canvas inside `src/components/KuramaHomeContent.tsx` |
+| `ui/kurama/KuramaStatusAndClock.kt` | Compact date badge, fiery Chakra Reserve gauge & Nine-Tails vertical-slit eye clock inside `src/components/KuramaHomeContent.tsx` |
+| `ui/kurama/ChakraOrbitNav.kt` | Curved Chakra Orbit crescent arc + rotating central seal emblem inside `src/components/KuramaHomeContent.tsx` |
+| `ui/kurama/KuramaMediaWidget.kt` | Compact dark crimson media bar inside `src/components/KuramaHomeContent.tsx` |
+| `ui/kurama/KuramaDockBar.kt` | Flat volcanic-black crimson-gold dock inside `src/components/KuramaHomeContent.tsx` |
 | `ui/home/ChakraReserveWidget.kt` | `ChakraReserveWidget` inside `src/components/ShinobiHomeContent.tsx` |
 | `ui/home/SageClockWidget.kt` | `SageClockWidget` inside `src/components/ShinobiHomeContent.tsx` |
 | `ui/home/HomeShortcutCard.kt` | `PermanentShortcutCard` inside `src/components/ShinobiHomeContent.tsx` |
@@ -21,7 +27,7 @@ To prevent the preview from falling behind native Android updates, every change 
 | `ui/hub/DiscoverScreen.kt` | `src/screens/DiscoverScreen.tsx` |
 | `ui/hub/ThemesScreen.kt` | `src/screens/ThemesScreen.tsx` |
 | `ui/hub/SavedScreen.kt` | `src/screens/SavedScreen.tsx` |
-| `ui/hub/ThemeDetailScreen.kt` | `src/screens/ThemeDetailScreen.tsx` (embeds miniature `ShinobiHomeContent`) |
+| `ui/hub/ThemeDetailScreen.kt` | `src/screens/ThemeDetailScreen.tsx` (embeds miniature `ShinobiHomeContent` or `KuramaHomeContent`) |
 | `ui/settings/SettingsScreen.kt` (8 sections) | `src/screens/SettingsScreen.tsx` |
 | `ui/hub/SplashScreen.kt` | `src/components/SplashScreen.tsx` |
 

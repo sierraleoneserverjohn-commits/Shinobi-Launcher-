@@ -3,11 +3,12 @@ import type { LauncherSettings, ThemePackItem } from '../data/themes';
 import { ShortcutEmblem } from '../components/ShinobiBrand';
 import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 import ShinobiHomeContent from '../components/ShinobiHomeContent';
+import KuramaHomeContent from '../components/KuramaHomeContent';
 
 /**
  * Mirrors `ui/hub/ThemeDetailScreen.kt` (Phase 1 & 2 Live Preview Fix):
- * The Home Layout tile renders the REAL shared `ShinobiHomeContent` component
- * in miniature mode instead of a simplified static mock!
+ * The Home Layout tile renders the REAL shared layout component
+ * (`ShinobiHomeContent` or `KuramaHomeContent`) in miniature mode!
  */
 export default function ThemeDetailScreen({
   pack,
@@ -106,17 +107,29 @@ export default function ThemeDetailScreen({
             <button
               type="button"
               onClick={onPreview}
-              className="group relative h-[215px] rounded-[18px] overflow-hidden border border-[#F0B342]/35 text-left cursor-pointer"
+              className="group relative h-[215px] rounded-[18px] overflow-hidden border text-left cursor-pointer"
+              style={{ borderColor: `${pack.secondaryAccent}58` }}
             >
               <div className="absolute inset-0 pointer-events-none">
-                <ShinobiHomeContent
-                  pack={pack}
-                  settings={settings}
-                  batteryPercent={batteryPercent}
-                  isCharging={isCharging}
-                  customWallpaperUrl={customWallpaperUrl}
-                  miniature
-                />
+                {pack.layoutVariant === 'kurama_orbit' ? (
+                  <KuramaHomeContent
+                    pack={pack}
+                    settings={settings}
+                    batteryPercent={batteryPercent}
+                    isCharging={isCharging}
+                    customWallpaperUrl={customWallpaperUrl}
+                    miniature
+                  />
+                ) : (
+                  <ShinobiHomeContent
+                    pack={pack}
+                    settings={settings}
+                    batteryPercent={batteryPercent}
+                    isCharging={isCharging}
+                    customWallpaperUrl={customWallpaperUrl}
+                    miniature
+                  />
+                )}
               </div>
               <div
                 className="absolute inset-x-0 bottom-0 h-14 pointer-events-none"
@@ -127,7 +140,9 @@ export default function ThemeDetailScreen({
               />
               <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-[#F5EFE3]">Live Home</span>
-                <span className="text-[10px] font-medium text-[#F0B342]">Open</span>
+                <span className="text-[10px] font-medium" style={{ color: pack.secondaryAccent }}>
+                  Open
+                </span>
               </div>
             </button>
 
@@ -193,7 +208,9 @@ export default function ThemeDetailScreen({
               ))}
             </div>
             <p className="text-[10.5px] text-[#888277]">
-              Live clock styles · Permanent Sage Mode shortcut cards · Translucent drawer
+              {pack.layoutVariant === 'kurama_orbit'
+                ? 'Nine-Tails eye clock · Curved Chakra Orbit arc · Volcanic crimson-gold drawer'
+                : 'Live clock styles · Permanent Sage Mode shortcut cards · Translucent drawer'}
             </p>
           </section>
         </div>
@@ -211,7 +228,8 @@ export default function ThemeDetailScreen({
         <button
           type="button"
           onClick={onApply}
-          className="flex-[1.4] h-10 rounded-[12px] bg-[#E05226] hover:bg-[#EE6235] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
+          className="flex-[1.4] h-10 rounded-[12px] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
+          style={{ backgroundColor: pack.primaryAccent }}
         >
           {isActive ? 'Open Active Home' : 'Apply Theme'}
         </button>

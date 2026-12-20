@@ -101,7 +101,10 @@ export default function DiscoverScreen({
             </span>
           </div>
 
-          <div className="relative overflow-hidden rounded-[20px] border border-[#F0B342]/32 bg-[#151820] h-[146px]">
+          <div
+            className="relative overflow-hidden rounded-[20px] border bg-[#151820] h-[146px]"
+            style={{ borderColor: `${activePack.secondaryAccent}52` }}
+          >
             <img
               src={activePack.artworkUrls.detailHero}
               alt={activePack.editionTitle}
@@ -117,7 +120,10 @@ export default function DiscoverScreen({
             />
             <div className="relative z-10 h-full p-4 flex flex-col justify-between">
               <div className="space-y-0.5 max-w-[74%]">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F0B342]">
+                <div
+                  className="text-[10px] font-semibold uppercase tracking-[0.12em]"
+                  style={{ color: activePack.secondaryAccent }}
+                >
                   {activePack.collectionName}
                 </div>
                 <div className="font-display text-base font-bold text-[#F5EFE3] leading-tight">
@@ -129,7 +135,8 @@ export default function DiscoverScreen({
                 <button
                   type="button"
                   onClick={onPreviewHome}
-                  className="px-3.5 py-1.5 rounded-[10px] bg-[#E05226] hover:bg-[#EE6235] text-[11px] font-semibold text-[#F5EFE3] cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-[10px] text-[11px] font-semibold text-[#F5EFE3] cursor-pointer"
+                  style={{ backgroundColor: activePack.primaryAccent }}
                 >
                   Preview
                 </button>

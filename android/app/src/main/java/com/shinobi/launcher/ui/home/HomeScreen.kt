@@ -55,10 +55,14 @@ import com.shinobi.launcher.core.model.HomeCardSlotConfig
 import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.HomePageShortcut
 import com.shinobi.launcher.core.model.HomeShortcutType
+import com.shinobi.launcher.core.model.OrbitSlotConfig
+import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.ResolvedShortcut
+import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.drawer.AppDrawerSheet
+import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import com.shinobi.launcher.ui.state.LauncherUiState
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -88,6 +92,8 @@ fun HomeScreen(
     onRemoveShortcutFromPage: (Int, String) -> Unit,
     onAssignHomeCardSlot: (HomeCardSlotId, AppEntry) -> Unit,
     onResetHomeCardSlot: (HomeCardSlotId) -> Unit,
+    onAssignOrbitSlot: (OrbitSlotId, AppEntry) -> Unit = { _, _ -> },
+    onResetOrbitSlot: (OrbitSlotId) -> Unit = {},
     onClearFeedback: () -> Unit
 ) {
     val pack = LocalShinobiThemePack.current
@@ -109,6 +115,7 @@ fun HomeScreen(
     var drawerOpen by remember { mutableStateOf(false) }
     var drawerAutoFocusSearch by remember { mutableStateOf(false) }
     var cardToAssign by remember { mutableStateOf<HomeCardSlotConfig?>(null) }
+    var orbitToAssign by remember { mutableStateOf<OrbitSlotConfig?>(null) }
 
     // Drag-out-from-drawer session state (keeps AppDrawerSheet mounted invisibly while dragging)
     var drawerDragSession by remember { mutableStateOf<HomeDragSession?>(null) }
@@ -129,6 +136,7 @@ fun HomeScreen(
             drawerAutoFocusSearch = false
             drawerDragSession = null
             cardToAssign = null
+            orbitToAssign = null
             onClearSearch()
             pagerState.animateScrollToPage(safeDefaultIndex)
         }
@@ -213,6 +221,37 @@ fun HomeScreen(
         }
     }
 
+    fun handleOrbitClick(slot: OrbitSlotConfig) {
+        val assignedPkg = slot.assignedPackageName
+        if (!assignedPkg.isNullOrBlank()) {
+            val matchedByKey = slot.assignedActivityName?.let { act -> appsByKey["$assignedPkg/$act"] }
+            val targetApp = matchedByKey ?: appsByPackage[assignedPkg]
+            if (targetApp != null) {
+                if (targetApp.isFrozen) {
+                    scope.launch {
+                        snackbarHostState.showSnackbar("${targetApp.label} is frozen — open App Info from Drawer")
+                    }
+                } else {
+                    onLaunchApp(targetApp)
+                }
+                return
+            }
+            scope.launch {
+                snackbarHostState.showSnackbar("${slot.displayTitle} is no longer available. Hold node to reassign.")
+            }
+            return
+        }
+
+        val fallback = byType[slot.slotId.fallbackShortcutType]
+        if (slot.slotId == OrbitSlotId.ORBIT_6) {
+            onOpenSettings()
+        } else if (fallback != null && fallback.isAvailable) {
+            onLaunchShortcut(fallback)
+        } else {
+            orbitToAssign = slot
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -239,36 +278,65 @@ fun HomeScreen(
                 }
             }
     ) {
-        // 1. Shared live Home Screen layout (identical to ThemePreviewScreen & ThemeDetailScreen)
-        ShinobiHomeContent(
-            settings = settings,
-            deviceStatus = uiState.deviceStatus,
-            shortcuts = uiState.shortcuts,
-            installedApps = uiState.installedApps,
-            isPreview = false,
-            isMiniPreview = false,
-            contentVisible = !drawerVisuallyActive,
-            pagerState = pagerState,
-            externalDragSession = drawerDragSession,
-            onLaunchShortcut = onLaunchShortcut,
-            onLaunchApp = onLaunchApp,
-            onOpenDrawer = { focusSearch ->
-                drawerAutoFocusSearch = focusSearch
-                drawerOpen = true
-            },
-            onOpenSettings = onOpenSettings,
-            onOpenThemeGallery = onOpenThemeGallery,
-            onCardClick = ::handleCardClick,
-            onCardLongClick = { slot -> cardToAssign = slot },
-            onReorderShortcutOnPage = onReorderShortcutOnPage,
-            onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
-            onPlaceAppAt = onPlaceAppOnPageAt,
-            onRemoveShortcut = onRemoveShortcutFromPage,
-            onExternalDropTargetChanged = { pageIdx, targetIdx ->
-                externalDropPage = pageIdx
-                externalDropIndex = targetIdx
-            }
-        )
+        // 1. Shared live Home Screen layout (dispatches independently per theme pack layoutVariant)
+        if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
+            KuramaHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                onLaunchShortcut = onLaunchShortcut,
+                onOpenDrawer = {
+                    drawerAutoFocusSearch = false
+                    drawerOpen = true
+                },
+                onOpenMusicApp = {
+                    val music = byType[HomeShortcutType.MUSIC]
+                    if (music != null && music.isAvailable) {
+                        onLaunchShortcut(music)
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("No music app detected on this device")
+                        }
+                    }
+                },
+                onOrbitClick = ::handleOrbitClick,
+                onOrbitLongClick = { slot -> orbitToAssign = slot }
+            )
+        } else {
+            ShinobiHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                pagerState = pagerState,
+                externalDragSession = drawerDragSession,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onOpenDrawer = { focusSearch ->
+                    drawerAutoFocusSearch = focusSearch
+                    drawerOpen = true
+                },
+                onOpenSettings = onOpenSettings,
+                onOpenThemeGallery = onOpenThemeGallery,
+                onCardClick = ::handleCardClick,
+                onCardLongClick = { slot -> cardToAssign = slot },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onRemoveShortcut = onRemoveShortcutFromPage,
+                onExternalDropTargetChanged = { pageIdx, targetIdx ->
+                    externalDropPage = pageIdx
+                    externalDropIndex = targetIdx
+                }
+            )
+        }
 
         // 2. Native App Drawer overlay (stays mounted transparently during active drag-to-home!)
         AnimatedVisibility(
@@ -458,6 +526,104 @@ fun HomeScreen(
             },
             dismissButton = {
                 TextButton(onClick = { cardToAssign = null }) {
+                    Text("Close", color = palette.textMuted)
+                }
+            }
+        )
+    }
+
+    // Long-press app picker for Kurama Edition Chakra Orbit nodes (persisted independently from Sage Mode cards)
+    val assigningOrbit = orbitToAssign
+    if (assigningOrbit != null) {
+        val assignableApps = remember(uiState.installedApps) {
+            uiState.installedApps.filterNot { it.isFrozen }
+        }
+        AlertDialog(
+            onDismissRequest = { orbitToAssign = null },
+            containerColor = palette.surfaceGlassElevated,
+            titleContentColor = palette.textPrimary,
+            textContentColor = palette.textSecondary,
+            title = {
+                Text("Assign Chakra Orbit · ${assigningOrbit.slotId.defaultTitle}")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Pick any installed app for this Kurama orbit slot. Sage Mode cards remain untouched.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary
+                    )
+                    HorizontalDivider(color = palette.borderHairline)
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 280.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(assignableApps, key = { it.uniqueKey }) { app ->
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        onAssignOrbitSlot(assigningOrbit.slotId, app)
+                                        orbitToAssign = null
+                                    },
+                                shape = RoundedCornerShape(10.dp),
+                                color = palette.backgroundDeep.copy(alpha = 0.72f),
+                                border = BorderStroke(0.6.dp, palette.secondaryAccent.copy(alpha = 0.30f))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    SageModeAppIcon(
+                                        icon = app.icon,
+                                        label = app.label,
+                                        size = 34.dp,
+                                        isIsolatedGlyph = app.iconIsIsolatedGlyph,
+                                        elevatedFrame = false
+                                    )
+                                    Text(
+                                        text = app.label,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = palette.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            orbitToAssign = null
+                            onOpenSettings()
+                        }
+                    ) {
+                        Text("Settings", color = palette.textPrimary)
+                    }
+                    if (assigningOrbit.isCustomAssigned) {
+                        TextButton(
+                            onClick = {
+                                onResetOrbitSlot(assigningOrbit.slotId)
+                                orbitToAssign = null
+                            }
+                        ) {
+                            Text("Reset", color = palette.secondaryAccent)
+                        }
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { orbitToAssign = null }) {
                     Text("Close", color = palette.textMuted)
                 }
             }

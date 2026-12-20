@@ -140,12 +140,22 @@
     },
     {
       "assetId": "naruto_kurama_pack",
-      "character": "Naruto Uzumaki",
-      "transformation": "Nine-Tails / Kurama Mode",
+      "character": "Naruto Uzumaki & Kurama",
+      "transformation": "Kurama Edition — The Nine-Tails Awakened",
       "filePath": "android/app/src/main/assets/themes/naruto_kurama/",
-      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
-      "sourceAndLicense": "UNSUPPLIED",
-      "verificationStatus": "MISSING_PLANNED_EDITION"
+      "bundledFiles": [
+        "kurama_home.jpg (9:16 portrait wallpaper)",
+        "kurama_banner.jpg (16:9 widescreen hero & library card)",
+        "kurama_portrait.jpg (3:4 vertical poster)"
+      ],
+      "missingLayeredAnimationAssets": [
+        "themes/naruto_kurama/layers/naruto_foreground.webp (transparent cutout for independent breathing/cloak flutter)",
+        "themes/naruto_kurama/layers/kurama_body.webp (transparent background beast layer)",
+        "themes/naruto_kurama/layers/kurama_tail_1.webp .. kurama_tail_9.webp (independent tail motion rigs)"
+      ],
+      "assetPurpose": "Independent Kurama Edition theme pack with live atmospheric lighting, embers, breathing zoom, fiery charging gauge, Nine-Tails Clock, Chakra Orbit arc, and crimson-gold dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_FLAT_LAYER"
     },
     {
       "assetId": "naruto_hokage_pack",

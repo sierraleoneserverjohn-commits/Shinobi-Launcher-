@@ -28,6 +28,12 @@ interface ShinobiThemePack {
     val drawerSpec: ShinobiDrawerSpec
     val motionSpec: ShinobiMotionSpec
     val shortcutVisuals: Map<HomeShortcutType, ShortcutVisualSpec>
+    val layoutVariant: HomeLayoutVariant get() = HomeLayoutVariant.SAGE_MODE
+}
+
+enum class HomeLayoutVariant {
+    SAGE_MODE,
+    KURAMA_ORBIT
 }
 
 data class GreetingWindow(

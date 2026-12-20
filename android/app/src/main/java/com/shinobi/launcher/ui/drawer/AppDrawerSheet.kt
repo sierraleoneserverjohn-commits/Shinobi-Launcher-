@@ -73,6 +73,7 @@ import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.DrawerAppearance
 import com.shinobi.launcher.core.model.GridSpacingScale
+import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.components.ThemeWallpaperLayer
@@ -116,6 +117,7 @@ fun AppDrawerSheet(
 ) {
     val pack = LocalShinobiThemePack.current
     val palette = pack.palette
+    val isKurama = pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
     var frozenDialogApp by remember { mutableStateOf<AppEntry?>(null) }
     var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
@@ -192,13 +194,33 @@ fun AppDrawerSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.verticalGradient(
-                        0.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.08f).coerceAtMost(0.95f)),
-                        0.5f to baseBackdrop.copy(alpha = overlayAlpha),
-                        1.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.12f).coerceAtMost(0.96f))
-                    )
+                    if (isKurama) {
+                        Brush.verticalGradient(
+                            0.0f to Color(0xFF0A0405).copy(alpha = (overlayAlpha + 0.14f).coerceAtMost(0.95f)),
+                            0.42f to Color(0xFF1A0708).copy(alpha = (overlayAlpha + 0.04f).coerceAtMost(0.88f)),
+                            1.0f to Color(0xFF070506).copy(alpha = 0.96f)
+                        )
+                    } else {
+                        Brush.verticalGradient(
+                            0.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.08f).coerceAtMost(0.95f)),
+                            0.5f to baseBackdrop.copy(alpha = overlayAlpha),
+                            1.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.12f).coerceAtMost(0.96f))
+                        )
+                    }
                 )
         )
+        if (isKurama) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            0.0f to Color(0xFFC92820).copy(alpha = 0.22f),
+                            0.62f to Color.Transparent
+                        )
+                    )
+            )
+        }
 
         // Independent app-drawer content layer
         Column(
@@ -258,12 +280,15 @@ fun AppDrawerSheet(
                     .fillMaxWidth()
                     .padding(horizontal = 18.dp)
                     .clip(searchShape)
-                    .background(Color(0xFF181B24).copy(alpha = 0.90f))
+                    .background(
+                        if (isKurama) Color(0xFF190A0B).copy(alpha = 0.92f)
+                        else Color(0xFF181B24).copy(alpha = 0.90f)
+                    )
                     .border(
                         width = 1.dp,
                         brush = Brush.linearGradient(
-                            0.0f to palette.secondaryAccent.copy(alpha = 0.36f),
-                            1.0f to palette.primaryAccent.copy(alpha = 0.24f)
+                            0.0f to palette.secondaryAccent.copy(alpha = if (isKurama) 0.56f else 0.36f),
+                            1.0f to palette.primaryAccent.copy(alpha = if (isKurama) 0.42f else 0.24f)
                         ),
                         shape = searchShape
                     )
@@ -335,12 +360,17 @@ fun AppDrawerSheet(
                         modifier = Modifier
                             .clip(chipShape)
                             .background(
-                                if (selected) palette.primaryAccent.copy(alpha = 0.28f)
-                                else Color(0xFF171A23).copy(alpha = 0.72f)
+                                when {
+                                    selected && isKurama -> Color(0xFFC92820).copy(alpha = 0.34f)
+                                    selected -> palette.primaryAccent.copy(alpha = 0.28f)
+                                    isKurama -> Color(0xFF1A0A0B).copy(alpha = 0.80f)
+                                    else -> Color(0xFF171A23).copy(alpha = 0.72f)
+                                }
                             )
                             .border(
                                 width = 1.dp,
-                                color = if (selected) palette.secondaryAccent.copy(alpha = 0.58f)
+                                color = if (selected) palette.secondaryAccent.copy(alpha = if (isKurama) 0.72f else 0.58f)
+                                else if (isKurama) Color(0xFFC92820).copy(alpha = 0.28f)
                                 else palette.borderHairline.copy(alpha = 0.24f),
                                 shape = chipShape
                             )

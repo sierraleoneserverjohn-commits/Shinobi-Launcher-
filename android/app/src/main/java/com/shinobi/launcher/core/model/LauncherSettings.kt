@@ -33,6 +33,9 @@ data class LauncherSettings(
     val showPageIndicator: Boolean = true,
     val pageTransitionStyle: PageTransitionStyle = PageTransitionStyle.SMOOTH_SLIDE,
     val homeCardSlots: List<HomeCardSlotConfig> = HomeLayoutLogic.defaultCardSlots(),
+    // Independent Kurama Edition Chakra Orbit shortcuts & per-theme saved snapshots
+    val kuramaOrbitSlots: List<OrbitSlotConfig> = HomeLayoutLogic.defaultOrbitSlots(),
+    val themeConfigSnapshots: Map<String, ThemePreferencesSnapshot> = emptyMap(),
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),

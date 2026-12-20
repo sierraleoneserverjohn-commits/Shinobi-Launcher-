@@ -98,6 +98,8 @@ class MainActivity : ComponentActivity() {
                         onRemoveShortcutFromHomePage = viewModel::removeShortcutFromHomePage,
                         onAssignHomeCardSlot = viewModel::assignHomeCardSlot,
                         onResetHomeCardSlot = viewModel::resetHomeCardSlot,
+                        onAssignOrbitSlot = viewModel::assignOrbitSlot,
+                        onResetOrbitSlot = viewModel::resetOrbitSlot,
                         onSetHomeGrid = viewModel::setHomeGrid,
                         onSetPageTransitionStyle = viewModel::setPageTransitionStyle,
                         onLaunchShortcut = viewModel::launchShortcut,

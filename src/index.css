@@ -195,6 +195,80 @@ body {
   animation: pageParallaxDrift 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Kurama Edition keyframes — mirrors ui/kurama/* */
+@keyframes kuramaBreath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.032);
+  }
+}
+
+@keyframes kuramaAuraPulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes kuramaEmberRise {
+  0% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-130px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes kuramaEyePulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-kurama-breath {
+  animation: kuramaBreath 12s ease-in-out infinite;
+}
+
+.animate-kurama-aura {
+  animation: kuramaAuraPulse 4.2s ease-in-out infinite;
+}
+
+.animate-kurama-ember {
+  animation: kuramaEmberRise linear infinite;
+}
+
+.animate-kurama-eye {
+  animation: kuramaEyePulse 2.8s ease-in-out infinite;
+}
+
+.animate-kurama-seal {
+  animation: rasenganSpin 8s linear infinite;
+}
+
+.animate-kurama-seal-reverse {
+  animation: rasenganSpinReverse 5.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shinobi-float,
   .animate-shinobi-glow,
@@ -206,7 +280,13 @@ body {
   .animate-music-wave,
   .animate-page-slide,
   .animate-page-depth,
-  .animate-page-parallax {
+  .animate-page-parallax,
+  .animate-kurama-breath,
+  .animate-kurama-aura,
+  .animate-kurama-ember,
+  .animate-kurama-eye,
+  .animate-kurama-seal,
+  .animate-kurama-seal-reverse {
     animation: none;
   }
 }

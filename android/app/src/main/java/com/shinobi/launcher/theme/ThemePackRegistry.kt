@@ -1,5 +1,6 @@
 package com.shinobi.launcher.theme
 
+import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 
 /**
@@ -21,16 +22,15 @@ data class AnimeCollection(
 /**
  * Central registry for Shinobi Launcher anime collections and theme packs.
  *
- * Naruto Sage Mode is the first available theme collection — NOT the identity of
- * the entire application. Future anime collections and theme editions can be added
- * here as independent [ShinobiThemePack] implementations without redesigning screens.
- *
- * Note: We intentionally do NOT expose fake selectable entries for unbuilt themes.
+ * Naruto Sage Mode remains unchanged as the original default pack.
+ * Kurama Edition — The Nine-Tails Awakened is registered as a completely independent
+ * selectable theme with its own layout variant, persistence snapshot, and assets.
  */
 object ThemePackRegistry {
 
     val availablePacks: List<ShinobiThemePack> = listOf(
-        NarutoSageModePack
+        NarutoSageModePack,
+        NarutoKuramaPack
     )
 
     val defaultPack: ShinobiThemePack = NarutoSageModePack
@@ -39,9 +39,9 @@ object ThemePackRegistry {
         AnimeCollection(
             id = "naruto",
             name = "Naruto",
-            subtitle = "Sage Mode available",
+            subtitle = "Sage Mode & Kurama Edition",
             isAvailable = true,
-            previewAssetPath = NarutoSageModePack.assets.themePreviewHeroAssetPath,
+            previewAssetPath = NarutoKuramaPack.assets.themePreviewHeroAssetPath,
             accentHex = 0xFFE85A24
         ),
         AnimeCollection(

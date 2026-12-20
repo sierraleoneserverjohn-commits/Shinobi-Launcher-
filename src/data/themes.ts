@@ -4,9 +4,11 @@
  *
  * 1:1 Mirror of Native Android Kotlin Source:
  * - theme/ShinobiDesignTokens.kt   -> SHINOBI_TOKENS
- * - theme/NarutoSageModePack.kt    -> ACTIVE_THEME_PACKS[0]
+ * - theme/packs/NarutoSageModePack.kt -> ACTIVE_THEME_PACKS[0]
+ * - theme/packs/NarutoKuramaPack.kt   -> ACTIVE_THEME_PACKS[1]
  * - theme/ThemePackRegistry.kt     -> ANIME_COLLECTIONS, ACTIVE_THEME_PACKS
- * - core/model/LauncherModels.kt   -> LauncherSettings, HomePageData, HomeCardSlot, DemoAppEntry
+ * - core/model/KuramaOrbitModels.kt -> OrbitSlotConfig, ThemeSnapshot
+ * - core/model/LauncherSettings.kt -> LauncherSettings, HomePageData, HomeCardSlot, DemoAppEntry
  * - data/AppRepository.kt          -> DEMO_INSTALLED_APPS (includes "Shinobi Hub" + frozen demo app)
  */
 
@@ -35,7 +37,7 @@ export const APP_IDENTITY = {
   tagline: 'Your Home. Your Shinobi World.',
   heroSubtitle: 'Transform your Android experience with immersive anime launcher themes.',
   version: '1.0.0',
-  edition: 'Multi-Anime Platform · Naruto Sage Mode Launch',
+  edition: 'Multi-Anime Platform · Sage Mode & Kurama Edition',
 } as const;
 
 export interface ThemeArtworkMap {
@@ -58,6 +60,8 @@ export interface ThemeExpectedFiles {
   iconsShowcase: string;
 }
 
+export type HomeLayoutVariant = 'sage_mode' | 'kurama_orbit';
+
 export interface ThemePackItem {
   id: string;
   collectionId: string;
@@ -67,6 +71,7 @@ export interface ThemePackItem {
   editionTitle: string;
   tagline: string;
   description: string;
+  layoutVariant: HomeLayoutVariant;
   primaryAccent: string;
   secondaryAccent: string;
   tertiaryAccent: string;
@@ -98,9 +103,9 @@ export const ANIME_COLLECTIONS: AnimeCollection[] = [
   {
     id: 'naruto',
     name: 'Naruto',
-    subtitle: 'Sage Mode Collection · Built-in',
+    subtitle: 'Sage Mode & Kurama Edition',
     isAvailable: true,
-    packCount: 1,
+    packCount: 2,
     accent: '#E05226',
   },
   {
@@ -133,6 +138,7 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
     tagline: 'Natural energy. Unshakeable focus.',
     description:
       'Dark obsidian surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku moss tones.',
+    layoutVariant: 'sage_mode',
     primaryAccent: '#E05226',
     secondaryAccent: '#F0B342',
     tertiaryAccent: '#6B8E6E',
@@ -169,6 +175,55 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
       { label: 'Music', key: 'pulse', color: '#6B8E6E' },
       { label: 'Browser', key: 'shuriken', color: '#6B8E6E' },
       { label: 'Settings', key: 'seal', color: '#F5EFE3' },
+    ],
+  },
+  {
+    id: 'naruto_kurama',
+    collectionId: 'naruto',
+    collectionName: 'Naruto Collection',
+    character: 'Naruto & Kurama',
+    transformation: 'The Nine-Tails Awakened',
+    editionTitle: 'Kurama Edition — The Nine-Tails Awakened',
+    tagline: 'Nine tails unleashed. Molten chakra focus.',
+    description:
+      'Independent volcanic-black launcher featuring the colossal Nine-Tails towering behind Kurama Chakra Mode Naruto, Nine-Tails slit-eye clock, curved Chakra Orbit arc navigation, fiery charging reserve gauge, and a sleek crimson-gold dock.',
+    layoutVariant: 'kurama_orbit',
+    primaryAccent: '#C92820',
+    secondaryAccent: '#FFB627',
+    tertiaryAccent: '#F26419',
+    artworkUrls: {
+      discoverHero: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
+      coverPortrait: '/src/assets/images/naruto_kurama_portrait_1797795710517.jpg',
+      detailHero: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
+      homeWallpaper: '/src/assets/images/naruto_kurama_home_1797795710211.jpg',
+      characterCutout: '/src/assets/images/naruto_kurama_portrait_1797795710517.jpg',
+      previewWallpaper: '/src/assets/images/naruto_kurama_home_1797795710211.jpg',
+      iconsShowcase: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
+    },
+    expectedAssets: {
+      discoverHero: 'themes/naruto_kurama/kurama_banner.jpg',
+      coverPortrait: 'themes/naruto_kurama/kurama_portrait.jpg',
+      detailHero: 'themes/naruto_kurama/kurama_banner.jpg',
+      homeWallpaper: 'themes/naruto_kurama/kurama_home.jpg',
+      characterCutout: 'themes/naruto_kurama/kurama_portrait.jpg',
+      previewWallpaper: 'themes/naruto_kurama/kurama_home.jpg',
+      iconsShowcase: 'themes/naruto_kurama/kurama_banner.jpg',
+    },
+    palette: [
+      { name: 'Volcanic Black', hex: '#070506' },
+      { name: 'Dark Crimson', hex: '#5E1110' },
+      { name: 'Fiery Crimson', hex: '#C92820' },
+      { name: 'Chakra Orange', hex: '#F26419' },
+      { name: 'Molten Gold', hex: '#FFB627' },
+    ],
+    emblems: [
+      { label: 'Phone', key: 'flame', color: '#C92820' },
+      { label: 'Messages', key: 'scroll', color: '#FFB627' },
+      { label: 'Camera', key: 'seal', color: '#F26419' },
+      { label: 'Gallery', key: 'flame', color: '#FFB627' },
+      { label: 'Music', key: 'pulse', color: '#C92820' },
+      { label: 'Browser', key: 'shuriken', color: '#FFE184' },
+      { label: 'Settings', key: 'seal', color: '#FFB627' },
     ],
   },
 ];
@@ -229,6 +284,37 @@ export const DEFAULT_CARD_SLOTS: HomeCardSlotConfig[] = [
   },
 ];
 
+export type OrbitSlotId = 'orbit_1' | 'orbit_2' | 'orbit_3' | 'orbit_4' | 'orbit_5' | 'orbit_6';
+
+export interface OrbitSlotConfig {
+  slotId: OrbitSlotId;
+  defaultTitle: string;
+  assignedPackage: string | null;
+  fallbackPackage: string | null;
+}
+
+export const DEFAULT_ORBIT_SLOTS: OrbitSlotConfig[] = [
+  { slotId: 'orbit_1', defaultTitle: 'Phone', assignedPackage: null, fallbackPackage: 'com.android.dialer' },
+  { slotId: 'orbit_2', defaultTitle: 'Messages', assignedPackage: null, fallbackPackage: 'com.android.mms' },
+  { slotId: 'orbit_3', defaultTitle: 'Camera', assignedPackage: null, fallbackPackage: 'com.android.camera' },
+  { slotId: 'orbit_4', defaultTitle: 'Gallery', assignedPackage: null, fallbackPackage: 'com.android.gallery3d' },
+  { slotId: 'orbit_5', defaultTitle: 'Music', assignedPackage: null, fallbackPackage: 'com.spotify.music' },
+  { slotId: 'orbit_6', defaultTitle: 'Settings', assignedPackage: null, fallbackPackage: 'com.android.settings' },
+];
+
+export interface ThemePreferencesSnapshot {
+  clockStyle: ClockStyle;
+  use24Hour: boolean;
+  iconSize: IconSize;
+  dockStyle: DockStyle;
+  drawerAppearance: DrawerAppearance;
+  animationIntensity: AnimationIntensity;
+  showBatteryWidget: boolean;
+  showDateWidget: boolean;
+  showMusicWidget: boolean;
+  showGreeting: boolean;
+}
+
 export interface HomePageData {
   id: string;
   title: string;
@@ -285,6 +371,7 @@ export interface LauncherSettings {
   defaultPageIndex: number;
   homePages: HomePageData[];
   cardSlots: HomeCardSlotConfig[];
+  kuramaOrbitSlots: OrbitSlotConfig[];
 }
 
 export const DEFAULT_SETTINGS: LauncherSettings = {
@@ -312,6 +399,7 @@ export const DEFAULT_SETTINGS: LauncherSettings = {
   defaultPageIndex: 0,
   homePages: DEFAULT_HOME_PAGES,
   cardSlots: DEFAULT_CARD_SLOTS,
+  kuramaOrbitSlots: DEFAULT_ORBIT_SLOTS,
 };
 
 // ---------------------------------------------------------------------------
@@ -384,6 +472,15 @@ export function getSageGreeting(hour: number): string {
   if (hour >= 17 && hour < 20) return 'Dusk over the valley.';
   if (hour >= 20 && hour < 23) return 'Stillness in the dark.';
   return 'Night watch active.';
+}
+
+/** Time-of-day Kurama Edition greeting matching `NarutoKuramaPack.kt` */
+export function getKuramaGreeting(hour: number): string {
+  if (hour >= 5 && hour < 10) return 'Nine-tails awakens at dawn';
+  if (hour >= 10 && hour < 17) return 'Crimson chakra unleashed';
+  if (hour >= 17 && hour < 20) return 'Volcanic dusk rises';
+  if (hour >= 20 && hour < 23) return 'Embers guard the night';
+  return 'Seal holds in shadow';
 }
 
 export function getGridCapacity(columns: number, rows: number): number {

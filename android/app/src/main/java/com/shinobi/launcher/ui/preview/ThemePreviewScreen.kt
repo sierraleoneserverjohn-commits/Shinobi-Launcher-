@@ -34,9 +34,11 @@ import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.HomeCardSlotConfig
 import com.shinobi.launcher.core.model.HomeCardSlotId
 import com.shinobi.launcher.core.model.LauncherSettings
+import com.shinobi.launcher.theme.HomeLayoutVariant
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.compose.ShinobiComposeTheme
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
+import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import kotlinx.coroutines.launch
 
 /**
@@ -73,23 +75,43 @@ fun ThemePreviewScreen(
     ShinobiComposeTheme(themePack = pack) {
         Box(modifier = Modifier.fillMaxSize()) {
             // Exact live home-screen composable in safe interactive preview mode
-            ShinobiHomeContent(
-                settings = previewSettings,
-                deviceStatus = deviceStatus,
-                shortcuts = emptyList(),
-                installedApps = emptyList(),
-                isPreview = true,
-                isMiniPreview = false,
-                onPreviewInteraction = { message ->
-                    scope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(message)
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 66.dp)
-            )
+            if (pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT) {
+                KuramaHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            } else {
+                ShinobiHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            }
 
             // Compact top preview badge
             Surface(

@@ -48,7 +48,7 @@ export default function SplashScreen({
         if (e.key === 'Enter' || e.key === ' ') onComplete();
       }}
       aria-label="Skip splash screen"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0D] cursor-pointer transition-opacity duration-400 ${
+      className={`absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0D] cursor-pointer transition-opacity duration-400 ${
         phase >= 4 ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -105,8 +105,8 @@ export default function SplashScreen({
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[0.26em] text-[#F5EFE3]">
           SHINOBI LAUNCHER
         </h1>
-        <p className="mt-2 text-xs sm:text-sm tracking-[0.08em] text-[#D9A648]">
-          Awaken Your Shinobi World.
+        <p className="mt-2 text-xs tracking-[0.06em] text-[#D9A648]">
+          Your Home. Your Shinobi World.
         </p>
       </div>
 

@@ -1,22 +1,51 @@
 /**
- * Theme Pack & Asset Registry for the Shinobi Launcher visual preview.
+ * Centralized Design Tokens, Theme Registry, Settings Schema, and Demo Android Data
+ * for the Shinobi Launcher Google AI Studio Live Preview.
  *
- * COPYRIGHT & IDENTITY POLICY:
- * - No generic anime stand-ins, anonymous shinobi, landscapes, or scrolls are
- *   assigned to Naruto Shippuden character placements.
- * - Every artwork slot below maps 1:1 to android/app/src/main/assets/asset_manifest.json.
- * - Set an artworkUrl only after placing a properly licensed / owner-supplied
- *   image depicting the exact named character and transformation.
+ * 1:1 Mirror of Native Android Kotlin Source:
+ * - theme/ShinobiDesignTokens.kt   -> SHINOBI_TOKENS
+ * - theme/NarutoSageModePack.kt    -> ACTIVE_THEME_PACKS[0]
+ * - theme/ThemePackRegistry.kt     -> ANIME_COLLECTIONS, ACTIVE_THEME_PACKS
+ * - core/model/LauncherModels.kt   -> LauncherSettings, HomePageData, HomeCardSlot, DemoAppEntry
+ * - data/AppRepository.kt          -> DEMO_INSTALLED_APPS (includes "Shinobi Hub" + frozen demo app)
  */
 
+export const SHINOBI_TOKENS = {
+  bgObsidian: '#090A0D',
+  bgCharcoal: '#101218',
+  surfaceCard: '#151820',
+  surfaceElevated: '#1C202A',
+  chakraOrange: '#E85A24',
+  chakraOrangePack: '#E05226',
+  mutedGold: '#D9A648',
+  mutedGoldPack: '#F0B342',
+  goldHighlight: '#FFE59E',
+  sageMoss: '#6B8E6E',
+  textPrimary: '#F5EFE3',
+  textSecondary: '#C7BFB0',
+  textMuted: '#888277',
+  statusSuccess: '#5FA36E',
+  statusError: '#E05252',
+  borderHairline: 'rgba(245,239,227,0.13)',
+  borderStrong: 'rgba(217,166,72,0.22)',
+} as const;
+
+export const APP_IDENTITY = {
+  name: 'SHINOBI LAUNCHER',
+  tagline: 'Your Home. Your Shinobi World.',
+  heroSubtitle: 'Transform your Android experience with immersive anime launcher themes.',
+  version: '1.0.0',
+  edition: 'Multi-Anime Platform · Naruto Sage Mode Launch',
+} as const;
+
 export interface ThemeArtworkMap {
-  discoverHero: string | null;
-  coverPortrait: string | null;
-  detailHero: string | null;
-  homeWallpaper: string | null;
-  characterCutout: string | null;
-  previewWallpaper: string | null;
-  iconsShowcase: string | null;
+  discoverHero: string;
+  coverPortrait: string;
+  detailHero: string;
+  homeWallpaper: string;
+  characterCutout: string;
+  previewWallpaper: string;
+  iconsShowcase: string;
 }
 
 export interface ThemeExpectedFiles {
@@ -31,14 +60,16 @@ export interface ThemeExpectedFiles {
 
 export interface ThemePackItem {
   id: string;
+  collectionId: string;
+  collectionName: string;
   character: string;
   transformation: string;
   editionTitle: string;
   tagline: string;
   description: string;
-  category: 'Naruto' | 'Uchiha' | 'Legacy';
-  status: 'installed' | 'upcoming';
-  releaseNote: string;
+  primaryAccent: string;
+  secondaryAccent: string;
+  tertiaryAccent: string;
   artworkUrls: ThemeArtworkMap;
   expectedAssets: ThemeExpectedFiles;
   palette: Array<{ name: string; hex: string }>;
@@ -49,18 +80,62 @@ export interface ThemePackItem {
   }>;
 }
 
+/**
+ * Mirrors `ThemePackRegistry.kt` — `AnimeCollection` entries.
+ * Only Naruto has an active built-in pack; future anime franchises are
+ * honestly marked Coming Soon and non-clickable.
+ */
+export interface AnimeCollection {
+  id: string;
+  name: string;
+  subtitle: string;
+  isAvailable: boolean;
+  packCount: number;
+  accent: string;
+}
+
+export const ANIME_COLLECTIONS: AnimeCollection[] = [
+  {
+    id: 'naruto',
+    name: 'Naruto',
+    subtitle: 'Sage Mode Collection · Built-in',
+    isAvailable: true,
+    packCount: 1,
+    accent: '#E05226',
+  },
+  {
+    id: 'other_anime',
+    name: 'Other Anime',
+    subtitle: 'Expanding launcher universes',
+    isAvailable: false,
+    packCount: 0,
+    accent: '#D9A648',
+  },
+  {
+    id: 'new_collections',
+    name: 'New Collections',
+    subtitle: 'Curated seasonal drops',
+    isAvailable: false,
+    packCount: 0,
+    accent: '#6B8E6E',
+  },
+];
+
+/** Mirrors `NarutoSageModePack.kt` — the active launch theme collection. */
 export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
   {
     id: 'naruto_sage_mode',
+    collectionId: 'naruto',
+    collectionName: 'Naruto Collection',
     character: 'Naruto Uzumaki',
     transformation: 'Sage Mode',
     editionTitle: 'Naruto Uzumaki — Sage Mode Edition',
     tagline: 'Natural energy. Unshakeable focus.',
     description:
-      'Dark glass surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku stone tones.',
-    category: 'Naruto',
-    status: 'installed',
-    releaseNote: 'Version 1 Launch Release',
+      'Dark obsidian surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku moss tones.',
+    primaryAccent: '#E05226',
+    secondaryAccent: '#F0B342',
+    tertiaryAccent: '#6B8E6E',
     artworkUrls: {
       discoverHero: '/src/assets/images/naruto_sage_hero_1797729110830.jpg',
       coverPortrait: '/src/assets/images/naruto_sage_portrait_1797729114133.jpg',
@@ -81,8 +156,8 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
     },
     palette: [
       { name: 'Obsidian', hex: '#090A0D' },
-      { name: 'Chakra Orange', hex: '#E85A24' },
-      { name: 'Senjutsu Gold', hex: '#D9A648' },
+      { name: 'Chakra Orange', hex: '#E05226' },
+      { name: 'Senjutsu Gold', hex: '#F0B342' },
       { name: 'Myoboku Moss', hex: '#6B8E6E' },
       { name: 'Warm Ivory', hex: '#F5EFE3' },
     ],
@@ -98,70 +173,219 @@ export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
   },
 ];
 
-export type CrestMotif = 'orbs' | 'flame' | 'hex' | 'eye' | 'star' | 'ripple' | 'wing' | 'blade' | 'bolt' | 'fang';
-
-export interface UpcomingEdition {
-  id: string;
-  character: string;
-  transformation: string;
-  category: 'Naruto' | 'Uchiha' | 'Legacy';
-  accent: string;
-  surfaceTop: string;
-  motif: CrestMotif;
-  expectedDirectory: string;
-  artworkUrl: string | null;
-}
-
-// All 10 planned future editions matching android/app/src/main/assets/asset_manifest.json 1:1.
-// No reused art, no generic landscapes, and no unverified character images.
-export const UPCOMING_EDITIONS: UpcomingEdition[] = [
-  { id: 'naruto_six_paths', character: 'Naruto Uzumaki', transformation: 'Six Paths Sage Mode', category: 'Naruto', accent: '#E5A93C', surfaceTop: '#2A1F0E', motif: 'orbs', expectedDirectory: 'naruto_six_paths/', artworkUrl: null },
-  { id: 'naruto_kurama', character: 'Naruto Uzumaki', transformation: 'Nine-Tails / Kurama Mode', category: 'Naruto', accent: '#E04D1F', surfaceTop: '#2E130B', motif: 'flame', expectedDirectory: 'naruto_kurama/', artworkUrl: null },
-  { id: 'naruto_hokage', character: 'Naruto Uzumaki', transformation: 'Hokage', category: 'Naruto', accent: '#D97736', surfaceTop: '#26160D', motif: 'hex', expectedDirectory: 'naruto_hokage/', artworkUrl: null },
-  { id: 'sasuke_sharingan', character: 'Sasuke Uchiha', transformation: 'Sharingan', category: 'Uchiha', accent: '#C43737', surfaceTop: '#260D12', motif: 'eye', expectedDirectory: 'sasuke_sharingan/', artworkUrl: null },
-  { id: 'sasuke_ems', character: 'Sasuke Uchiha', transformation: 'Eternal Mangekyo Sharingan', category: 'Uchiha', accent: '#B8344B', surfaceTop: '#240E15', motif: 'star', expectedDirectory: 'sasuke_ems/', artworkUrl: null },
-  { id: 'sasuke_rinnegan', character: 'Sasuke Uchiha', transformation: 'Rinnegan', category: 'Uchiha', accent: '#8F7CC4', surfaceTop: '#1A1429', motif: 'ripple', expectedDirectory: 'sasuke_rinnegan/', artworkUrl: null },
-  { id: 'madara_ten_tails', character: 'Madara Uchiha', transformation: 'Ten-Tails', category: 'Uchiha', accent: '#9E3232', surfaceTop: '#1F0B0D', motif: 'blade', expectedDirectory: 'madara_ten_tails/', artworkUrl: null },
-  { id: 'itachi_akatsuki', character: 'Itachi Uchiha', transformation: 'Akatsuki', category: 'Uchiha', accent: '#B83434', surfaceTop: '#220B0E', motif: 'wing', expectedDirectory: 'itachi_akatsuki/', artworkUrl: null },
-  { id: 'minato_yellow_flash', character: 'Minato Namikaze', transformation: 'Yellow Flash', category: 'Legacy', accent: '#E5C05C', surfaceTop: '#241E0E', motif: 'bolt', expectedDirectory: 'minato_yellow_flash/', artworkUrl: null },
-  { id: 'kakashi_hatake', character: 'Kakashi Hatake', transformation: 'Copy Ninja', category: 'Legacy', accent: '#6B8CA6', surfaceTop: '#101A24', motif: 'fang', expectedDirectory: 'kakashi_hatake/', artworkUrl: null },
-];
+// ---------------------------------------------------------------------------
+// Settings Schema — mirrors `LauncherSettings` in native Android Kotlin
+// ---------------------------------------------------------------------------
 
 export type ClockStyle = 'stacked' | 'inline' | 'compact';
 export type IconSize = 'compact' | 'standard' | 'large';
+export type DockStyle = 'glass_gold' | 'obsidian_minimal' | 'sage_aura';
 export type DrawerAppearance = 'glass' | 'sage' | 'solid';
 export type AnimationIntensity = 'off' | 'subtle' | 'balanced' | 'cinematic';
+export type GridSpacing = 'tight' | 'balanced' | 'airy';
+export type PageTransition = 'smooth_slide' | 'depth_fade' | 'parallax_drift' | 'snap_clean';
 
-export interface AppSettings {
+export interface HomeCardSlotConfig {
+  slotId: 'rasengan' | 'gallery' | 'music' | 'customize';
+  label: string;
+  subtitle: string;
+  assignedPackage: string | null;
+  lockedTitle: string;
+  lockedSubtitle: string;
+}
+
+export const DEFAULT_CARD_SLOTS: HomeCardSlotConfig[] = [
+  {
+    slotId: 'rasengan',
+    label: 'Rasengan',
+    subtitle: 'Tap for Apps · Hold',
+    assignedPackage: null,
+    lockedTitle: 'Rasengan',
+    lockedSubtitle: 'Tap for Apps · Hold',
+  },
+  {
+    slotId: 'gallery',
+    label: 'Gallery',
+    subtitle: 'Photos & art',
+    assignedPackage: 'com.android.gallery3d',
+    lockedTitle: 'Gallery',
+    lockedSubtitle: 'Photos & art',
+  },
+  {
+    slotId: 'music',
+    label: 'Music',
+    subtitle: 'Audio & rhythm',
+    assignedPackage: 'com.spotify.music',
+    lockedTitle: 'Music',
+    lockedSubtitle: 'Audio & rhythm',
+  },
+  {
+    slotId: 'customize',
+    label: 'Customize',
+    subtitle: 'Pages & style',
+    assignedPackage: null,
+    lockedTitle: 'Customize',
+    lockedSubtitle: 'Pages & style',
+  },
+];
+
+export interface HomePageData {
+  id: string;
+  title: string;
+  type: 'sage_hero' | 'apps_grid';
+  appPackages: string[];
+}
+
+export const DEFAULT_HOME_PAGES: HomePageData[] = [
+  {
+    id: 'page_hero',
+    title: 'Sage Home',
+    type: 'sage_hero',
+    appPackages: [],
+  },
+  {
+    id: 'page_apps_1',
+    title: 'Essentials',
+    type: 'apps_grid',
+    appPackages: [
+      'com.whatsapp',
+      'com.google.android.youtube',
+      'com.instagram.android',
+      'com.zhiliaoapp.musically',
+      'com.android.chrome',
+      'com.android.vending',
+      'com.google.android.apps.maps',
+      'com.shinobi.launcher.hub',
+    ],
+  },
+];
+
+export interface LauncherSettings {
   clockStyle: ClockStyle;
   use24Hour: boolean;
   iconSize: IconSize;
+  dockStyle: DockStyle;
+  gridColumns: 3 | 4 | 5;
+  gridRows: 4 | 5;
+  gridSpacing: GridSpacing;
+  pageTransition: PageTransition;
+  showPageIndicator: boolean;
   drawerColumns: 3 | 4 | 5;
   drawerAppearance: DrawerAppearance;
-  showMusicWidget: boolean;
+  showDrawerLabels: boolean;
+  showSystemAppsInDrawer: boolean;
+  showBatteryWidget: boolean; // Chakra Reserve widget
   showDateWidget: boolean;
-  showBatteryWidget: boolean;
+  showMusicWidget: boolean;
   showGreeting: boolean;
+  showWeatherWidget: boolean; // Reserved slot (off/honest by default)
   animationIntensity: AnimationIntensity;
   batterySaver: boolean;
-  wifiOnlyDownloads: boolean;
-  autoCheckUpdates: boolean;
-  notifyNewPacks: boolean;
+  reducedMotion: boolean;
+  defaultPageIndex: number;
+  homePages: HomePageData[];
+  cardSlots: HomeCardSlotConfig[];
 }
 
-export const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: LauncherSettings = {
   clockStyle: 'stacked',
   use24Hour: false,
   iconSize: 'standard',
+  dockStyle: 'glass_gold',
+  gridColumns: 4,
+  gridRows: 4,
+  gridSpacing: 'balanced',
+  pageTransition: 'smooth_slide',
+  showPageIndicator: true,
   drawerColumns: 4,
   drawerAppearance: 'glass',
-  showMusicWidget: true,
-  showDateWidget: true,
+  showDrawerLabels: true,
+  showSystemAppsInDrawer: true,
   showBatteryWidget: true,
+  showDateWidget: true,
+  showMusicWidget: true,
   showGreeting: true,
+  showWeatherWidget: false,
   animationIntensity: 'balanced',
   batterySaver: false,
-  wifiOnlyDownloads: true,
-  autoCheckUpdates: false,
-  notifyNewPacks: true,
+  reducedMotion: false,
+  defaultPageIndex: 0,
+  homePages: DEFAULT_HOME_PAGES,
+  cardSlots: DEFAULT_CARD_SLOTS,
 };
+
+// ---------------------------------------------------------------------------
+// Simulated Android Installed Apps — mirrors `AppRepository.kt`
+// Clearly demo entries for browser preview; real APK queries PackageManager.
+// ---------------------------------------------------------------------------
+
+export type AppCategory = 'apps' | 'games' | 'tools';
+
+export interface DemoAppEntry {
+  packageName: string;
+  label: string;
+  category: AppCategory;
+  isSystem: boolean;
+  isFrozen?: boolean;
+  accent: string;
+  glyph:
+    | 'hub'
+    | 'whatsapp'
+    | 'youtube'
+    | 'instagram'
+    | 'tiktok'
+    | 'chrome'
+    | 'play'
+    | 'phone'
+    | 'messages'
+    | 'camera'
+    | 'gallery'
+    | 'music'
+    | 'maps'
+    | 'calculator'
+    | 'clock'
+    | 'files'
+    | 'settings'
+    | 'game'
+    | 'frozen';
+}
+
+export const DEMO_INSTALLED_APPS: DemoAppEntry[] = [
+  { packageName: 'com.shinobi.launcher.hub', label: 'Shinobi Hub', category: 'tools', isSystem: false, accent: '#E85A24', glyph: 'hub' },
+  { packageName: 'com.whatsapp', label: 'WhatsApp', category: 'apps', isSystem: false, accent: '#25D366', glyph: 'whatsapp' },
+  { packageName: 'com.google.android.youtube', label: 'YouTube', category: 'apps', isSystem: false, accent: '#FF3333', glyph: 'youtube' },
+  { packageName: 'com.instagram.android', label: 'Instagram', category: 'apps', isSystem: false, accent: '#E1306C', glyph: 'instagram' },
+  { packageName: 'com.zhiliaoapp.musically', label: 'TikTok', category: 'apps', isSystem: false, accent: '#25F4EE', glyph: 'tiktok' },
+  { packageName: 'com.android.chrome', label: 'Chrome', category: 'apps', isSystem: true, accent: '#F0B342', glyph: 'chrome' },
+  { packageName: 'com.android.vending', label: 'Play Store', category: 'apps', isSystem: true, accent: '#4FA8F5', glyph: 'play' },
+  { packageName: 'com.android.dialer', label: 'Phone', category: 'tools', isSystem: true, accent: '#5FA36E', glyph: 'phone' },
+  { packageName: 'com.android.mms', label: 'Messages', category: 'apps', isSystem: true, accent: '#4FA8F5', glyph: 'messages' },
+  { packageName: 'com.android.camera', label: 'Camera', category: 'tools', isSystem: true, accent: '#D9A648', glyph: 'camera' },
+  { packageName: 'com.android.gallery3d', label: 'Gallery', category: 'apps', isSystem: true, accent: '#E85A24', glyph: 'gallery' },
+  { packageName: 'com.spotify.music', label: 'Music', category: 'apps', isSystem: false, accent: '#1DB954', glyph: 'music' },
+  { packageName: 'com.google.android.apps.maps', label: 'Maps', category: 'tools', isSystem: true, accent: '#5FA36E', glyph: 'maps' },
+  { packageName: 'com.android.calculator2', label: 'Calculator', category: 'tools', isSystem: true, accent: '#C7BFB0', glyph: 'calculator' },
+  { packageName: 'com.android.deskclock', label: 'Clock', category: 'tools', isSystem: true, accent: '#D9A648', glyph: 'clock' },
+  { packageName: 'com.android.documentsui', label: 'Files', category: 'tools', isSystem: true, accent: '#E08F42', glyph: 'files' },
+  { packageName: 'com.android.settings', label: 'Settings', category: 'tools', isSystem: true, accent: '#9DA5B4', glyph: 'settings' },
+  { packageName: 'com.ninjastorm.demo', label: 'Ninja Storm', category: 'games', isSystem: false, accent: '#E05226', glyph: 'game' },
+  { packageName: 'com.example.frozen.vault', label: 'Vault (Frozen)', category: 'tools', isSystem: false, isFrozen: true, accent: '#76A9FA', glyph: 'frozen' },
+];
+
+export function getDemoApp(packageName: string | null | undefined): DemoAppEntry | undefined {
+  if (!packageName) return undefined;
+  return DEMO_INSTALLED_APPS.find((app) => app.packageName === packageName);
+}
+
+/** Time-of-day Sage Mode greeting matching `SageClockWidget.kt` */
+export function getSageGreeting(hour: number): string {
+  if (hour >= 5 && hour < 10) return 'Dawn training begins.';
+  if (hour >= 10 && hour < 17) return 'Hold your stance.';
+  if (hour >= 17 && hour < 20) return 'Dusk over the valley.';
+  if (hour >= 20 && hour < 23) return 'Stillness in the dark.';
+  return 'Night watch active.';
+}
+
+export function getGridCapacity(columns: number, rows: number): number {
+  return Math.max(6, Math.min(25, columns * rows));
+}

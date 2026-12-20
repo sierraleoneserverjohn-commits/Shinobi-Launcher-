@@ -1,314 +1,222 @@
-import { Search } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Sparkles } from 'lucide-react';
 import {
+  ANIME_COLLECTIONS,
+  APP_IDENTITY,
   type ThemePackItem,
-  UPCOMING_EDITIONS,
 } from '../data/themes';
-import { ShinobiWordmark } from '../components/ShinobiBrand';
-import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
-import { PosterThemeCard, UpcomingCrestCard } from '../components/ThemeCards';
+import { ShinobiEmblem } from '../components/ShinobiBrand';
+import { PosterThemeCard } from '../components/ThemeCards';
 
+/** Mirrors `ui/hub/DiscoverScreen.kt` (Phase 2 multi-anime platform hub). */
 export default function DiscoverScreen({
-  featuredPack,
-  recentlyViewed,
+  packs,
+  activePackId,
   savedIds,
+  recentIds,
+  isDefaultHome,
   onExploreThemes,
-  onOpenSearch,
-  onOpenTheme,
+  onPreviewHome,
+  onOpenPack,
+  onOpenCustomize,
   onToggleSave,
-  onOpenLauncherHome,
+  onOpenCollection,
 }: {
-  featuredPack: ThemePackItem;
-  recentlyViewed: ThemePackItem[];
+  packs: ThemePackItem[];
+  activePackId: string;
   savedIds: string[];
+  recentIds: string[];
+  isDefaultHome: boolean;
   onExploreThemes: () => void;
-  onOpenSearch: () => void;
-  onOpenTheme: (pack: ThemePackItem) => void;
+  onPreviewHome: () => void;
+  onOpenPack: (id: string) => void;
+  onOpenCustomize: () => void;
   onToggleSave: (id: string) => void;
-  onOpenLauncherHome: () => void;
+  onOpenCollection: (collectionId: string) => void;
 }) {
+  const activePack = packs.find((p) => p.id === activePackId) ?? packs[0];
+  const savedOrRecentIds = Array.from(new Set([...savedIds, ...recentIds])).filter((id) =>
+    packs.some((p) => p.id === id)
+  );
+  const featuredPacks = savedOrRecentIds
+    .map((id) => packs.find((p) => p.id === id))
+    .filter((p): p is ThemePackItem => Boolean(p));
+
   return (
-    <div className="pb-24 bg-[#090A0D]">
-      {/* Edge-to-edge cinematic hero — strictly awaiting authorized Naruto Sage Mode artwork */}
-      <section className="relative w-full h-[460px] sm:h-[520px] overflow-hidden">
-        <CharacterArtworkSlot
-          src={featuredPack.artworkUrls.discoverHero}
-          alt="Naruto Uzumaki in Sage Mode hero artwork"
-          character={featuredPack.character}
-          transformation={featuredPack.transformation}
-          slotLabel="Sage Mode hero portrait"
-          expectedFilename={featuredPack.expectedAssets.discoverHero}
-          variant="hero"
-          alignContent="right"
-          className="absolute inset-0"
-        />
+    <div className="flex-1 min-h-0 overflow-y-auto phone-scroll pb-6">
+      {/* Brand Hero */}
+      <section className="relative overflow-hidden px-4 pt-3 pb-5">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9,10,13,0.68) 0%, rgba(9,10,13,0.12) 38%, rgba(9,10,13,0.68) 76%, #090A0D 100%)',
+              'radial-gradient(circle at 82% 18%, rgba(224,82,38,0.22) 0%, rgba(240,179,66,0.08) 38%, transparent 70%)',
           }}
         />
-
-        <div className="relative z-10 h-full max-w-6xl mx-auto px-5 sm:px-8 pt-5 pb-9 flex flex-col justify-between">
-          {/* Compact top bar: brand mark + working search icon */}
-          <div className="flex items-center justify-between">
-            <ShinobiWordmark emblemSize={32} horizontal />
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search themes"
-              className="w-11 h-11 rounded-full bg-black/48 hover:bg-black/72 border border-white/12 backdrop-blur-md flex items-center justify-center text-[#F5EFE3] cursor-pointer transition-colors"
-            >
-              <Search className="w-[18px] h-[18px]" />
-            </button>
+        <div className="relative z-10 space-y-3.5">
+          <div className="flex items-center gap-2.5">
+            <ShinobiEmblem size={30} glow={false} />
+            <span className="font-display text-xs font-bold tracking-[0.2em] text-[#F5EFE3]">
+              {APP_IDENTITY.name}
+            </span>
           </div>
 
-          <div className="max-w-lg space-y-2.5">
-            <p className="text-xs font-medium text-[#D9A648]">
-              {featuredPack.character} · {featuredPack.transformation}
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F5EFE3] leading-[1.06] [text-wrap:balance]">
-              Awaken Your Shinobi World.
+          <div className="space-y-1.5">
+            <h1 className="font-display text-[26px] font-bold tracking-tight leading-[1.1] text-[#F5EFE3]">
+              {APP_IDENTITY.tagline}
             </h1>
-            <p className="text-sm text-[#D4CCC0]">
-              Curated dark character editions built for Android.
+            <p className="text-xs text-[#C7BFB0] leading-relaxed">
+              {APP_IDENTITY.heroSubtitle}
             </p>
-            <div className="flex items-center gap-4 pt-2.5">
-              <button
-                type="button"
-                onClick={onExploreThemes}
-                className="h-12 px-6 text-sm font-semibold bg-[#E85A24] hover:bg-[#F06834] text-[#F5EFE3] rounded-[14px] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Explore Themes
-              </button>
-              <button
-                type="button"
-                onClick={onOpenLauncherHome}
-                className="h-12 px-3 text-sm font-medium text-[#F5EFE3] hover:text-[#D9A648] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Preview Home
-              </button>
-            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 pt-0.5">
+            <button
+              type="button"
+              onClick={onExploreThemes}
+              className="flex-1 h-10 rounded-[12px] bg-[#E05226] hover:bg-[#EE6235] text-xs font-semibold text-[#F5EFE3] cursor-pointer transition-colors"
+            >
+              Explore Themes
+            </button>
+            <button
+              type="button"
+              onClick={onPreviewHome}
+              className="flex-1 h-10 rounded-[12px] border border-[#F0B342]/38 bg-[#151820]/90 hover:bg-[#1C202A] text-xs font-semibold text-[#F5EFE3] cursor-pointer transition-colors"
+            >
+              Preview Home
+            </button>
           </div>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto space-y-9 mt-2">
-        {/* Featured Shinobi — Horizontal Collection */}
-        <section className="space-y-3.5">
-          <div className="flex items-center justify-between px-5 sm:px-8">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
-              Featured Shinobi
+      <div className="px-4 space-y-6">
+        {/* Active Launcher Card */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
+              Active Launcher
             </h2>
-            <button
-              type="button"
-              onClick={onExploreThemes}
-              className="text-xs font-medium text-[#D9A648] hover:text-[#F0C26C] cursor-pointer whitespace-nowrap"
-            >
-              See all
-            </button>
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#5FA36E]">
+              <CheckCircle2 className="w-3 h-3" />
+              {isDefaultHome ? 'Default Home' : 'Preview Mode'}
+            </span>
           </div>
 
-          <div className="flex gap-3.5 overflow-x-auto px-5 sm:px-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <PosterThemeCard
-              pack={featuredPack}
-              isActive
-              isSaved={savedIds.includes(featuredPack.id)}
-              onOpen={() => onOpenTheme(featuredPack)}
-              onToggleSave={() => onToggleSave(featuredPack.id)}
-              className="w-[172px] sm:w-[196px] shrink-0"
-            />
-            {UPCOMING_EDITIONS.slice(0, 4).map((item) => (
-              <UpcomingCrestCard
-                key={`feat-${item.id}`}
-                item={item}
-                className="w-[156px] sm:w-[178px] shrink-0"
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Popular Transformations — Horizontal Collection */}
-        <section className="space-y-3.5">
-          <div className="px-5 sm:px-8">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
-              Popular Transformations
-            </h2>
-          </div>
-
-          <div className="flex gap-3.5 overflow-x-auto px-5 sm:px-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {UPCOMING_EDITIONS.slice(2).map((item) => (
-              <UpcomingCrestCard
-                key={`pop-${item.id}`}
-                item={item}
-                className="w-[146px] sm:w-[168px] shrink-0"
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* New Releases — Dedicated Naruto Sage Mode Artwork Banner (no generic scroll) */}
-        <section className="space-y-3.5 px-5 sm:px-8">
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
-            New Releases
-          </h2>
-          <button
-            type="button"
-            onClick={() => onOpenTheme(featuredPack)}
-            className="group relative w-full h-[200px] sm:h-[230px] rounded-[22px] overflow-hidden border border-white/10 text-left cursor-pointer"
-          >
-            <CharacterArtworkSlot
-              src={featuredPack.artworkUrls.detailHero}
-              alt="Naruto Uzumaki Sage Mode new release artwork"
-              character={featuredPack.character}
-              transformation={featuredPack.transformation}
-              expectedFilename={featuredPack.expectedAssets.detailHero}
-              variant="banner"
-              className="absolute inset-0"
+          <div className="relative overflow-hidden rounded-[20px] border border-[#F0B342]/32 bg-[#151820] h-[146px]">
+            <img
+              src={activePack.artworkUrls.detailHero}
+              alt={activePack.editionTitle}
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-top"
             />
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 55%, rgba(9,10,13,0.12) 100%)',
+                  'linear-gradient(95deg, rgba(9,10,13,0.94) 0%, rgba(9,10,13,0.72) 55%, rgba(9,10,13,0.22) 100%)',
               }}
             />
-            <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end gap-1">
-              <span className="text-xs font-medium text-[#D9A648]">
-                Version 1 Launch
-              </span>
-              <span className="font-display text-2xl sm:text-3xl font-bold text-[#F5EFE3]">
-                {featuredPack.character}
-              </span>
-              <span className="text-sm text-[#C7BFB0]">
-                {featuredPack.transformation} Edition
-              </span>
+            <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+              <div className="space-y-0.5 max-w-[74%]">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F0B342]">
+                  {activePack.collectionName}
+                </div>
+                <div className="font-display text-base font-bold text-[#F5EFE3] leading-tight">
+                  {activePack.character}
+                </div>
+                <div className="text-[11px] text-[#C7BFB0]">{activePack.transformation}</div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onPreviewHome}
+                  className="px-3.5 py-1.5 rounded-[10px] bg-[#E05226] hover:bg-[#EE6235] text-[11px] font-semibold text-[#F5EFE3] cursor-pointer"
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenCustomize}
+                  className="px-3.5 py-1.5 rounded-[10px] border border-white/18 bg-[#090A0D]/70 hover:bg-[#1C202A] text-[11px] font-medium text-[#F5EFE3] cursor-pointer"
+                >
+                  Customize
+                </button>
+              </div>
             </div>
-          </button>
-        </section>
-
-        {/* Featured Theme Packs — Dedicated character/asset slots (no generic medallions or empty landscapes) */}
-        <section className="space-y-3.5">
-          <div className="px-5 sm:px-8">
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
-              Featured Theme Packs
-            </h2>
-          </div>
-
-          <div className="flex gap-3.5 overflow-x-auto px-5 sm:px-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => onOpenTheme(featuredPack)}
-              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
-            >
-              <CharacterArtworkSlot
-                src={featuredPack.artworkUrls.iconsShowcase}
-                alt="Naruto Sage Mode icon collection artwork"
-                character={featuredPack.character}
-                transformation={featuredPack.transformation}
-                expectedFilename={featuredPack.expectedAssets.iconsShowcase}
-                variant="banner"
-                className="absolute inset-0"
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
-                }}
-              />
-              <div className="relative z-10 h-full p-4 flex flex-col justify-end">
-                <div className="font-display text-base font-semibold text-[#F5EFE3]">
-                  Sage Mode Icons
-                </div>
-                <div className="text-xs text-[#D9A648]">7 bespoke vector emblems</div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenLauncherHome}
-              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
-            >
-              <CharacterArtworkSlot
-                src={featuredPack.artworkUrls.homeWallpaper}
-                alt="Naruto Sage Mode home wallpaper"
-                character={featuredPack.character}
-                transformation={featuredPack.transformation}
-                expectedFilename={featuredPack.expectedAssets.homeWallpaper}
-                variant="banner"
-                accent="#D9A648"
-                className="absolute inset-0"
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
-                }}
-              />
-              <div className="relative z-10 h-full p-4 flex flex-col justify-end">
-                <div className="font-display text-base font-semibold text-[#F5EFE3]">
-                  Home Wallpaper
-                </div>
-                <div className="text-xs text-[#D9A648]">Sage Mode home layout</div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenTheme(featuredPack)}
-              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
-            >
-              <CharacterArtworkSlot
-                src={featuredPack.artworkUrls.characterCutout}
-                alt="Naruto Sage Mode character cutout"
-                character={featuredPack.character}
-                transformation={featuredPack.transformation}
-                expectedFilename={featuredPack.expectedAssets.characterCutout}
-                variant="banner"
-                className="absolute inset-0"
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
-                }}
-              />
-              <div className="relative z-10 h-full p-4 flex flex-col justify-end">
-                <div className="font-display text-base font-semibold text-[#F5EFE3]">
-                  Sage Mode Portrait
-                </div>
-                <div className="text-xs text-[#D9A648]">Centerpiece cutout PNG</div>
-              </div>
-            </button>
           </div>
         </section>
 
-        {/* Recently Viewed — Horizontal Row */}
-        <section className="space-y-3.5 px-5 sm:px-8">
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
-            Recently Viewed
+        {/* Explore Anime Collections */}
+        <section className="space-y-2.5">
+          <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
+            Explore Anime Collections
           </h2>
-          {recentlyViewed.length === 0 ? (
-            <p className="text-sm text-[#888277]">Opened themes appear here.</p>
-          ) : (
-            <div className="flex gap-3.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {recentlyViewed.map((pack) => (
+          <div className="space-y-2">
+            {ANIME_COLLECTIONS.map((col) => {
+              const interactive = col.isAvailable;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  disabled={!interactive}
+                  onClick={() => interactive && onOpenCollection(col.id)}
+                  className={`w-full px-3.5 py-3 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
+                    interactive
+                      ? 'bg-[#151820] border-[#F0B342]/28 hover:border-[#F0B342]/55 cursor-pointer'
+                      : 'bg-[#101218]/75 border-white/8 opacity-75 cursor-default'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 border"
+                      style={{
+                        backgroundColor: `${col.accent}1A`,
+                        borderColor: `${col.accent}44`,
+                      }}
+                    >
+                      <Sparkles className="w-4 h-4" style={{ color: col.accent }} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[#F5EFE3] truncate">
+                        {col.name}
+                      </div>
+                      <div className="text-[10.5px] text-[#888277] truncate">
+                        {col.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  {interactive ? (
+                    <ChevronRight className="w-4 h-4 text-[#F0B342] shrink-0" />
+                  ) : (
+                    <span className="text-[10px] font-semibold text-[#888277] shrink-0">
+                      Coming Soon
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Saved & Recently Viewed */}
+        {featuredPacks.length > 0 && (
+          <section className="space-y-2.5">
+            <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
+              Saved & Recently Viewed
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              {featuredPacks.map((pack) => (
                 <PosterThemeCard
-                  key={`rec-${pack.id}`}
+                  key={pack.id}
                   pack={pack}
-                  isActive
+                  isActive={pack.id === activePackId}
                   isSaved={savedIds.includes(pack.id)}
-                  onOpen={() => onOpenTheme(pack)}
+                  onOpen={() => onOpenPack(pack.id)}
                   onToggleSave={() => onToggleSave(pack.id)}
-                  className="w-[152px] sm:w-[172px] shrink-0"
                 />
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );

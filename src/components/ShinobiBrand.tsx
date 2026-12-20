@@ -91,7 +91,7 @@ export function ShinobiWordmark({
           </span>
           {showTagline && (
             <span className="text-[11px] text-[#D9A648] whitespace-nowrap">
-              Awaken Your Shinobi World.
+              Your Home. Your Shinobi World.
             </span>
           )}
         </div>
@@ -108,7 +108,7 @@ export function ShinobiWordmark({
         </div>
         {showTagline && (
           <div className="text-xs sm:text-sm text-[#D9A648] tracking-wide">
-            Awaken Your Shinobi World.
+            Your Home. Your Shinobi World.
           </div>
         )}
       </div>

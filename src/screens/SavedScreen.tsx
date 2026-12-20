@@ -1,94 +1,97 @@
 import { useState } from 'react';
+import { Bookmark } from 'lucide-react';
 import type { ThemePackItem } from '../data/themes';
-import { ShinobiEmblem } from '../components/ShinobiBrand';
 import { PosterThemeCard } from '../components/ThemeCards';
 
+/** Mirrors `ui/hub/SavedScreen.kt` — bookmarked collections with in-phone removal confirmation. */
 export default function SavedScreen({
-  savedPacks,
-  activeThemeId,
-  onExploreThemes,
-  onOpenTheme,
+  packs,
+  activePackId,
+  savedIds,
+  onOpenPack,
   onRemoveSaved,
+  onExplore,
 }: {
-  savedPacks: ThemePackItem[];
-  activeThemeId: string;
-  onExploreThemes: () => void;
-  onOpenTheme: (pack: ThemePackItem) => void;
+  packs: ThemePackItem[];
+  activePackId: string;
+  savedIds: string[];
+  onOpenPack: (id: string) => void;
   onRemoveSaved: (id: string) => void;
+  onExplore: () => void;
 }) {
-  const [confirmRemove, setConfirmRemove] = useState<ThemePackItem | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const savedPacks = packs.filter((p) => savedIds.includes(p.id));
+  const pendingPack = packs.find((p) => p.id === confirmId);
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-5 pb-24 space-y-5">
-      <header className="space-y-0.5">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#F5EFE3]">
+    <div className="relative flex-1 min-h-0 overflow-y-auto phone-scroll px-4 pt-3 pb-6 space-y-4">
+      <header className="space-y-1">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#F5EFE3]">
           Saved
         </h1>
-        {savedPacks.length > 0 && (
-          <p className="text-xs text-[#888277]">
-            {savedPacks.length} {savedPacks.length === 1 ? 'edition' : 'editions'}
-          </p>
-        )}
+        <p className="text-xs text-[#888277]">
+          Bookmarked launcher theme collections
+        </p>
       </header>
 
       {savedPacks.length === 0 ? (
-        <div className="py-24 px-6 flex flex-col items-center text-center gap-4">
-          <ShinobiEmblem size={60} glow={false} />
-          <div className="space-y-1 max-w-xs">
-            <h2 className="font-display text-lg font-semibold text-[#F5EFE3]">
-              No saved themes
-            </h2>
-            <p className="text-sm text-[#888277]">
-              Tap the bookmark icon on any character edition to keep it here.
+        <div className="py-16 flex flex-col items-center text-center gap-3 px-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#151820] border border-white/10 flex items-center justify-center">
+            <Bookmark className="w-5 h-5 text-[#D9A648]" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-[#F5EFE3]">No saved collections yet</p>
+            <p className="text-xs text-[#888277] leading-relaxed">
+              Bookmark any anime launcher theme to keep it ready for quick preview or activation.
             </p>
           </div>
           <button
             type="button"
-            onClick={onExploreThemes}
-            className="mt-1 h-12 px-6 rounded-[14px] bg-[#E85A24] hover:bg-[#F06834] text-sm font-semibold text-[#F5EFE3] cursor-pointer"
+            onClick={onExplore}
+            className="mt-1 px-4 py-2 rounded-[11px] bg-[#E05226] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
           >
-            Explore Themes
+            Browse Themes
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {savedPacks.map((pack) => (
             <PosterThemeCard
               key={pack.id}
               pack={pack}
-              isActive={pack.id === activeThemeId}
+              isActive={pack.id === activePackId}
               isSaved
-              onOpen={() => onOpenTheme(pack)}
-              onToggleSave={() => setConfirmRemove(pack)}
+              onOpen={() => onOpenPack(pack.id)}
+              onToggleSave={() => setConfirmId(pack.id)}
             />
           ))}
         </div>
       )}
 
-      {confirmRemove && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-5">
-          <div className="w-full max-w-sm rounded-[20px] border border-white/15 bg-[#1C202A] p-6 space-y-4">
-            <h3 className="font-display text-lg font-semibold text-[#F5EFE3]">
+      {pendingPack && (
+        <div className="fixed sm:absolute inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5">
+          <div className="w-full max-w-[300px] rounded-[20px] bg-[#1C202A] border border-white/15 p-5 space-y-3.5">
+            <h3 className="font-display text-base font-bold text-[#F5EFE3]">
               Remove from Saved?
             </h3>
-            <p className="text-sm text-[#C7BFB0]">
-              Remove {confirmRemove.character} — {confirmRemove.transformation} from your saved collection?
+            <p className="text-xs text-[#C7BFB0] leading-relaxed">
+              Remove <span className="text-[#F5EFE3] font-semibold">{pendingPack.collectionName}</span> from your saved list? It stays installed on the launcher.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setConfirmRemove(null)}
-                className="px-4 py-2 rounded-[10px] text-xs font-medium text-[#C7BFB0] hover:bg-white/5 cursor-pointer"
+                onClick={() => setConfirmId(null)}
+                className="px-3.5 py-2 rounded-[10px] text-xs font-medium text-[#C7BFB0] hover:bg-white/5 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  onRemoveSaved(confirmRemove.id);
-                  setConfirmRemove(null);
+                  onRemoveSaved(pendingPack.id);
+                  setConfirmId(null);
                 }}
-                className="px-4 py-2 rounded-[10px] bg-[#E85A24] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
+                className="px-3.5 py-2 rounded-[10px] bg-[#E05226] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
               >
                 Remove
               </button>

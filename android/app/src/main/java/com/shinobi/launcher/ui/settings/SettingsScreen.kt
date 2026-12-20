@@ -748,7 +748,7 @@ fun ShinobiSettingsContent(
                         onCheckedChange = { c -> onUpdateSettings { it.copy(showSystemAppsInDrawer = c) } }
                     )
                     Text(
-                        text = "Hold any app in the App Drawer to drag it onto a Home page, pin it, or open Android App Info. Frozen or disabled apps remain visible with a status badge.",
+                        text = "Hold any app in the App Drawer to drag it onto a Home page or pin it to your layout.",
                         style = MaterialTheme.typography.labelSmall,
                         color = ShinobiTokens.TextMuted
                     )

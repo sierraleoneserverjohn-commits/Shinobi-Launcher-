@@ -37,7 +37,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,8 +78,8 @@ import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.components.ThemeWallpaperLayer
 
 /**
- * Native Android App Drawer powered by real PackageManager discovery (including
- * frozen/disabled/suspended apps when exposed by Android).
+ * Native Android App Drawer powered by real PackageManager discovery of enabled,
+ * launchable applications.
  *
  * Supports live long-press drag-and-drop directly onto the Home screen while keeping
  * drawer content mounted invisibly during an active drag so Compose does not cancel
@@ -119,7 +118,6 @@ fun AppDrawerSheet(
     val palette = pack.palette
     val isKurama = pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
-    var frozenDialogApp by remember { mutableStateOf<AppEntry?>(null) }
     var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
     val drawerInteractionSource = remember { MutableInteractionSource() }
     val searchFocusRequester = remember { FocusRequester() }
@@ -137,10 +135,6 @@ fun AppDrawerSheet(
             AppCategory.GAMES to allInstalledApps.count { it.category == AppCategory.GAMES },
             AppCategory.TOOLS to allInstalledApps.count { it.category == AppCategory.TOOLS }
         )
-    }
-
-    val frozenCount = remember(allInstalledApps) {
-        allInstalledApps.count { it.isFrozen }
     }
 
     val displayedApps = remember(apps, activeCategory, searchQuery) {
@@ -249,12 +243,8 @@ fun AppDrawerSheet(
                     Text(
                         text = when {
                             searchQuery.isNotBlank() -> "${displayedApps.size} matching \"$searchQuery\""
-                            frozenCount > 0 && onStartDragToHome != null ->
-                                "$totalAppCount apps ($frozenCount frozen) · Hold & drag to Home"
                             onStartDragToHome != null ->
                                 "$totalAppCount apps · Hold & drag onto $targetHomePageTitle"
-                            frozenCount > 0 ->
-                                "$totalAppCount apps · $frozenCount frozen"
                             else -> "$totalAppCount installed apps"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -471,23 +461,13 @@ fun AppDrawerSheet(
                                     entry = app,
                                     iconSize = effectiveIconSize,
                                     showLabel = showLabels,
-                                    onClick = {
-                                        if (app.isFrozen) {
-                                            frozenDialogApp = app
-                                        } else {
-                                            onLaunchApp(app)
-                                        }
-                                    },
-                                    onLongClick = if (onStartDragToHome == null && onPinToHome != null && !app.isFrozen) {
+                                    onClick = { onLaunchApp(app) },
+                                    onLongClick = if (onStartDragToHome == null && onPinToHome != null) {
                                         { selectedForAction = app }
                                     } else {
                                         null
                                     },
-                                    onStartDragToHome = if (!app.isFrozen && onStartDragToHome != null) {
-                                        onStartDragToHome
-                                    } else {
-                                        null
-                                    },
+                                    onStartDragToHome = onStartDragToHome,
                                     onDragToHomeMove = onDragToHomeMove,
                                     onDragToHomeEnd = onDragToHomeEnd,
                                     onDragToHomeCancel = onDragToHomeCancel
@@ -498,41 +478,6 @@ fun AppDrawerSheet(
                 }
             }
         }
-    }
-
-    // Frozen/disabled app info dialog — never launches disabled packages blindly
-    val frozenTarget = frozenDialogApp
-    if (frozenTarget != null) {
-        AlertDialog(
-            onDismissRequest = { frozenDialogApp = null },
-            containerColor = palette.surfaceGlassElevated,
-            titleContentColor = palette.textPrimary,
-            textContentColor = palette.textSecondary,
-            title = { Text("${frozenTarget.label} is frozen") },
-            text = {
-                Text(
-                    text = "This app is currently disabled, frozen, or suspended by Android. Open App Info to inspect or re-enable it before launching.",
-                    color = palette.textSecondary
-                )
-            },
-            confirmButton = {
-                if (onOpenAppInfo != null) {
-                    TextButton(
-                        onClick = {
-                            frozenDialogApp = null
-                            onOpenAppInfo(frozenTarget.packageName)
-                        }
-                    ) {
-                        Text("Open App Info", color = palette.secondaryAccent)
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { frozenDialogApp = null }) {
-                    Text("Close", color = palette.textMuted)
-                }
-            }
-        )
     }
 
     val pendingApp = selectedForAction
@@ -638,42 +583,13 @@ private fun DrawerAppItem(
             .padding(vertical = 6.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(contentAlignment = Alignment.BottomCenter) {
-            SageModeAppIcon(
-                icon = entry.icon,
-                label = entry.label,
-                size = iconSize,
-                isIsolatedGlyph = entry.iconIsIsolatedGlyph,
-                elevatedFrame = true,
-                modifier = Modifier.graphicsLayer {
-                    alpha = if (entry.isFrozen) 0.48f else 1f
-                }
-            )
-            if (entry.isFrozen) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = Color(0xFF0E1622).copy(alpha = 0.94f),
-                    modifier = Modifier
-                        .border(
-                            width = 0.8.dp,
-                            color = Color(0xFF7BC8FF).copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(6.dp)
-                        )
-                ) {
-                    Text(
-                        text = "FROZEN",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 7.5.sp,
-                            lineHeight = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.4.sp
-                        ),
-                        color = Color(0xFF9ED8FF),
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                    )
-                }
-            }
-        }
+        SageModeAppIcon(
+            icon = entry.icon,
+            label = entry.label,
+            size = iconSize,
+            isIsolatedGlyph = entry.iconIsIsolatedGlyph,
+            elevatedFrame = true
+        )
 
         if (showLabel) {
             Spacer(modifier = Modifier.height(6.dp))
@@ -683,7 +599,7 @@ private fun DrawerAppItem(
                     fontSize = 11.sp,
                     lineHeight = 14.sp
                 ),
-                color = if (entry.isFrozen) palette.textMuted else palette.textPrimary,
+                color = palette.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,

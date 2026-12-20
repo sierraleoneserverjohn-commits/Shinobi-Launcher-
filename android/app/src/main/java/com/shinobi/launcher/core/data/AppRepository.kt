@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -21,15 +22,18 @@ import android.provider.Settings
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.shinobi.launcher.core.domain.LaunchableActivityCandidate
+import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Discovers real launchable applications installed on the Android device, including
- * apps that have been disabled, frozen, or suspended (when Android package visibility
- * exposes them). Never fabricates fake entries or re-adds QUERY_ALL_PACKAGES.
+ * Discovers normally enabled, launchable applications installed on the Android device
+ * using standard PackageManager queries, excluding disabled/frozen/suspended apps and
+ * deduplicating packages with multiple launcher activity aliases. Never fabricates fake
+ * entries or re-adds QUERY_ALL_PACKAGES.
  *
  * For modern Android Adaptive Icons (API 26+), extracts the real foreground glyph
  * layer directly so logos like YouTube, WhatsApp, Instagram, TikTok, Chrome, and
@@ -55,72 +59,107 @@ class AppRepository(private val context: Context) {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
 
-            val queryFlags = PackageManager.MATCH_ALL or
-                PackageManager.MATCH_DISABLED_COMPONENTS or
-                PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS
-
             val resolveInfos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 packageManager.queryIntentActivities(
                     intent,
-                    PackageManager.ResolveInfoFlags.of(queryFlags.toLong())
+                    PackageManager.ResolveInfoFlags.of(0L)
                 )
             } else {
                 @Suppress("DEPRECATION")
-                packageManager.queryIntentActivities(intent, queryFlags)
+                packageManager.queryIntentActivities(intent, 0)
             }
 
             val selfPackage = context.packageName
+            val primaryLaunchActivities = mutableMapOf<String, String?>()
 
-            resolveInfos
+            data class ResolvedCandidate(
+                val candidate: LaunchableActivityCandidate,
+                val resolveInfo: ResolveInfo,
+                val isSelfHub: Boolean,
+                val isSystemApp: Boolean,
+                val appInfo: ApplicationInfo
+            )
+
+            val rawCandidates = resolveInfos.mapNotNull { info ->
+                val activityInfo = info.activityInfo ?: return@mapNotNull null
+                val pkg = activityInfo.packageName ?: return@mapNotNull null
+                val activity = activityInfo.name ?: return@mapNotNull null
+                val isSelfHub = pkg == selfPackage
+                val appInfo = activityInfo.applicationInfo
+                val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                if (!isSelfHub && !includeSystemApps && isSystem) return@mapNotNull null
+
+                val appEnabledSetting = runCatching {
+                    packageManager.getApplicationEnabledSetting(pkg)
+                }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+
+                val componentEnabledSetting = runCatching {
+                    packageManager.getComponentEnabledSetting(ComponentName(pkg, activity))
+                }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+
+                val appDisabled = !appInfo.enabled ||
+                    appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                    appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
+
+                val componentDisabled =
+                    componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                        componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                        componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED ||
+                        (componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && !activityInfo.enabled)
+
+                val isSuspended = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                    (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+
+                val primaryActivity = primaryLaunchActivities.getOrPut(pkg) {
+                    runCatching {
+                        packageManager.getLaunchIntentForPackage(pkg)?.component?.className
+                    }.getOrNull()
+                }
+
+                ResolvedCandidate(
+                    candidate = LaunchableActivityCandidate(
+                        packageName = pkg,
+                        activityName = activity,
+                        isSelfHub = isSelfHub,
+                        isAppEnabled = !appDisabled,
+                        isActivityEnabled = !componentDisabled,
+                        isSuspended = isSuspended,
+                        isPrimaryLaunchActivity = primaryActivity == activity,
+                        isExplicitlyEnabledComponent = componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        isActivityAlias = activityInfo.targetActivity != null,
+                        isDefaultMatch = info.isDefault,
+                        priority = info.priority
+                    ),
+                    resolveInfo = info,
+                    isSelfHub = isSelfHub,
+                    isSystemApp = isSystem,
+                    appInfo = appInfo
+                )
+            }
+
+            val selectedKeys = ShinobiDomainLogic
+                .selectLaunchableCandidates(rawCandidates.map { it.candidate })
+                .map { "${it.packageName}/${it.activityName}" }
+                .toHashSet()
+
+            rawCandidates
                 .asSequence()
-                .mapNotNull { info ->
-                    val activityInfo = info.activityInfo ?: return@mapNotNull null
-                    val pkg = activityInfo.packageName ?: return@mapNotNull null
-                    val activity = activityInfo.name ?: return@mapNotNull null
-                    val isSelfHub = pkg == selfPackage
-                    val appInfo = activityInfo.applicationInfo
-                    val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                    if (!isSelfHub && !includeSystemApps && isSystem) return@mapNotNull null
-
-                    val appEnabledSetting = runCatching {
-                        packageManager.getApplicationEnabledSetting(pkg)
-                    }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
-
-                    val componentEnabledSetting = runCatching {
-                        packageManager.getComponentEnabledSetting(ComponentName(pkg, activity))
-                    }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
-
-                    val appDisabled = !appInfo.enabled ||
-                        appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                        appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                        appEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-
-                    val componentExplicitlyDisabled =
-                        componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
-                            componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
-                            componentEnabledSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED
-
-                    val isSuspended = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-                        (appInfo.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
-
-                    // Skip manifest-disabled alternate icon aliases on active apps so we never
-                    // surface bogus duplicate or non-launchable entries.
-                    if (!activityInfo.enabled && !appDisabled && !componentExplicitlyDisabled && !isSuspended) {
-                        return@mapNotNull null
-                    }
-
-                    val isFrozen = !isSelfHub && (appDisabled || componentExplicitlyDisabled || isSuspended)
-
-                    val label = if (isSelfHub) {
+                .filter { "${it.candidate.packageName}/${it.candidate.activityName}" in selectedKeys }
+                .distinctBy { it.candidate.packageName }
+                .map { resolved ->
+                    val pkg = resolved.candidate.packageName
+                    val activity = resolved.candidate.activityName
+                    val label = if (resolved.isSelfHub) {
                         "Shinobi Hub"
                     } else {
-                        info.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+                        resolved.resolveInfo.loadLabel(packageManager)?.toString()?.trim().orEmpty()
                             .ifEmpty { pkg }
                     }
 
                     val cacheKey = "$pkg/$activity"
                     val cachedIcon = iconCache.get(cacheKey) ?: run {
-                        val drawable = runCatching { info.loadIcon(packageManager) }.getOrNull()
+                        val drawable = runCatching { resolved.resolveInfo.loadIcon(packageManager) }.getOrNull()
                         val processed = drawable?.let { extractSageModeIcon(it, targetSizePx = 144) }
                         if (processed != null) iconCache.put(cacheKey, processed)
                         processed
@@ -131,14 +170,12 @@ class AppRepository(private val context: Context) {
                         activityName = activity,
                         label = label,
                         icon = cachedIcon?.bitmap,
-                        isSystemApp = isSystem,
-                        category = classifyApp(appInfo, pkg, label),
+                        isSystemApp = resolved.isSystemApp,
+                        category = classifyApp(resolved.appInfo, pkg, label),
                         iconIsIsolatedGlyph = cachedIcon?.isIsolatedGlyph ?: false,
-                        isFrozen = isFrozen
+                        isFrozen = false
                     )
                 }
-                .sortedWith(compareBy<AppEntry> { it.isFrozen }.thenBy { it.label.lowercase() })
-                .distinctBy { it.uniqueKey }
                 .sortedBy { it.label.lowercase() }
                 .toList()
         }

@@ -1,5 +1,6 @@
 package com.shinobi.launcher
 
+import com.shinobi.launcher.core.domain.LaunchableActivityCandidate
 import com.shinobi.launcher.core.domain.ShinobiDomainLogic
 import com.shinobi.launcher.core.domain.ThemeFilterCategory
 import com.shinobi.launcher.core.domain.ThemeInstallState
@@ -218,5 +219,97 @@ class ShinobiDomainLogicTest {
 
         val filtered = ShinobiDomainLogic.filterApps(listOf(active, frozen), "vault")
         assertEquals(listOf(frozen), filtered)
+    }
+
+    @Test
+    fun selectLaunchableCandidatesExcludesFrozenDisabledAndSuspendedAppsWhileKeepingEnabledFreezerApp() {
+        val candidates = listOf(
+            LaunchableActivityCandidate(
+                packageName = "com.google.android.youtube",
+                activityName = "com.google.android.youtube.HomeActivity",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isPrimaryLaunchActivity = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.oem.freezer",
+                activityName = "com.oem.freezer.FreezerMainActivity",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isPrimaryLaunchActivity = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.frozen.app",
+                activityName = ".MainActivity",
+                isAppEnabled = false,
+                isActivityEnabled = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.disabled.component",
+                activityName = ".LauncherAlias",
+                isAppEnabled = true,
+                isActivityEnabled = false
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.suspended.app",
+                activityName = ".MainActivity",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isSuspended = true
+            )
+        )
+
+        val selected = ShinobiDomainLogic.selectLaunchableCandidates(candidates)
+        assertEquals(
+            listOf("com.google.android.youtube", "com.oem.freezer"),
+            selected.map { it.packageName }
+        )
+    }
+
+    @Test
+    fun selectLaunchableCandidatesDeduplicatesMultipleAliasesPerPackageAndPrefersPrimaryActivity() {
+        val candidates = listOf(
+            LaunchableActivityCandidate(
+                packageName = "com.duolingo",
+                activityName = "com.duolingo.IconAliasFire",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isActivityAlias = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.duolingo",
+                activityName = "com.duolingo.app.LoginActivity",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isPrimaryLaunchActivity = true,
+                isActivityAlias = false
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.duolingo",
+                activityName = "com.duolingo.IconAliasGold",
+                isAppEnabled = true,
+                isActivityEnabled = true,
+                isActivityAlias = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.frozen.duolingo",
+                activityName = "com.frozen.duolingo.AliasOne",
+                isAppEnabled = false,
+                isActivityEnabled = false,
+                isActivityAlias = true
+            ),
+            LaunchableActivityCandidate(
+                packageName = "com.frozen.duolingo",
+                activityName = "com.frozen.duolingo.AliasTwo",
+                isAppEnabled = false,
+                isActivityEnabled = false,
+                isActivityAlias = true
+            )
+        )
+
+        val selected = ShinobiDomainLogic.selectLaunchableCandidates(candidates)
+        assertEquals(1, selected.size)
+        assertEquals("com.duolingo", selected.single().packageName)
+        assertEquals("com.duolingo.app.LoginActivity", selected.single().activityName)
     }
 }

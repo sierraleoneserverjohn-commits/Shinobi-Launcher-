@@ -38,6 +38,20 @@ data class ShortcutMappingReport(
     val isValid: Boolean get() = missingTypes.isEmpty() && duplicateAssetPaths.isEmpty()
 }
 
+data class LaunchableActivityCandidate(
+    val packageName: String,
+    val activityName: String,
+    val isSelfHub: Boolean = false,
+    val isAppEnabled: Boolean = true,
+    val isActivityEnabled: Boolean = true,
+    val isSuspended: Boolean = false,
+    val isPrimaryLaunchActivity: Boolean = false,
+    val isExplicitlyEnabledComponent: Boolean = false,
+    val isActivityAlias: Boolean = false,
+    val isDefaultMatch: Boolean = false,
+    val priority: Int = 0
+)
+
 /**
  * Pure, Android-free domain logic shared by ViewModel, Hub screens, and JVM unit tests.
  */
@@ -176,5 +190,32 @@ object ShinobiDomainLogic {
             missingTypes = missingTypes,
             duplicateAssetPaths = duplicates
         )
+    }
+
+    /**
+     * Filters out disabled, frozen, or suspended launcher entries and deduplicates
+     * packages that expose multiple launcher activity aliases, preferring the primary
+     * enabled launcher activity.
+     */
+    fun selectLaunchableCandidates(
+        candidates: List<LaunchableActivityCandidate>
+    ): List<LaunchableActivityCandidate> {
+        val rankComparator = compareByDescending<LaunchableActivityCandidate> { it.isPrimaryLaunchActivity }
+            .thenByDescending { it.isExplicitlyEnabledComponent }
+            .thenBy { it.isActivityAlias }
+            .thenByDescending { it.isDefaultMatch }
+            .thenByDescending { it.priority }
+            .thenBy { it.activityName }
+
+        return candidates
+            .asSequence()
+            .filter { candidate ->
+                candidate.isSelfHub ||
+                    (candidate.isAppEnabled && candidate.isActivityEnabled && !candidate.isSuspended)
+            }
+            .groupBy { it.packageName }
+            .values
+            .mapNotNull { perPackage -> perPackage.minWithOrNull(rankComparator) }
+            .toList()
     }
 }

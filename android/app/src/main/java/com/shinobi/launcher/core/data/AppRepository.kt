@@ -7,8 +7,12 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -22,15 +26,24 @@ import kotlinx.coroutines.withContext
 
 /**
  * Discovers real launchable applications installed on the Android device.
- * Uses an in-memory LRU icon cache sized conservatively for budget/mid-range phones
- * such as the TECNO Spark 20 (6.6" 720x1612 HD+).
+ *
+ * For modern Android Adaptive Icons (API 26+), extracts the real foreground glyph
+ * layer directly so logos like YouTube, WhatsApp, Instagram, TikTok, Chrome, and
+ * Play Store float cleanly inside the Sage Mode obsidian surface without harsh
+ * white OEM background squares — while preserving 100% of each app's recognizable
+ * identity and aspect ratio.
  */
 class AppRepository(private val context: Context) {
 
+    private data class CachedAppIcon(
+        val bitmap: ImageBitmap,
+        val isIsolatedGlyph: Boolean
+    )
+
     private val packageManager: PackageManager = context.packageManager
 
-    // Cache decoded app icons (approx max 80 KB * 120 icons ~ 9.6 MB cap).
-    private val iconCache = object : LruCache<String, ImageBitmap>(120) {}
+    // Cache decoded app icons (conservative LRU cap suited for TECNO Spark 20).
+    private val iconCache = object : LruCache<String, CachedAppIcon>(120) {}
 
     suspend fun loadInstalledApps(includeSystemApps: Boolean = true): List<AppEntry> =
         withContext(Dispatchers.IO) {
@@ -68,18 +81,19 @@ class AppRepository(private val context: Context) {
                     val cacheKey = "$pkg/$activity"
                     val cachedIcon = iconCache.get(cacheKey) ?: run {
                         val drawable = runCatching { info.loadIcon(packageManager) }.getOrNull()
-                        val bmp = drawable?.let { drawableToImageBitmap(it, targetSizePx = 128) }
-                        if (bmp != null) iconCache.put(cacheKey, bmp)
-                        bmp
+                        val processed = drawable?.let { extractSageModeIcon(it, targetSizePx = 144) }
+                        if (processed != null) iconCache.put(cacheKey, processed)
+                        processed
                     }
 
                     AppEntry(
                         packageName = pkg,
                         activityName = activity,
                         label = label,
-                        icon = cachedIcon,
+                        icon = cachedIcon?.bitmap,
                         isSystemApp = isSystem,
-                        category = classifyApp(appInfo, pkg, label)
+                        category = classifyApp(appInfo, pkg, label),
+                        iconIsIsolatedGlyph = cachedIcon?.isIsolatedGlyph ?: false
                     )
                 }
                 .distinctBy { it.uniqueKey }
@@ -143,42 +157,214 @@ class AppRepository(private val context: Context) {
         return AppCategory.APPS
     }
 
-    private fun drawableToImageBitmap(drawable: Drawable, targetSizePx: Int): ImageBitmap? {
+    /**
+     * Extracts the real application glyph whenever an AdaptiveIconDrawable provides a
+     * genuinely transparent foreground layer, tightly trimming excess transparent margins
+     * while strictly preserving original aspect ratio and recognizable brand colors.
+     *
+     * Purely dark monochrome foreground glyphs are gently illuminated to warm ivory so
+     * they remain legible on obsidian Sage Mode surfaces.
+     */
+    private fun extractSageModeIcon(drawable: Drawable, targetSizePx: Int): CachedAppIcon? {
         return runCatching {
-            val output = Bitmap.createBitmap(targetSizePx, targetSizePx, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(output)
-
-            if (drawable is BitmapDrawable && drawable.bitmap != null) {
-                val src = drawable.bitmap
-                val srcW = src.width.coerceAtLeast(1)
-                val srcH = src.height.coerceAtLeast(1)
-                val scale = minOf(targetSizePx.toFloat() / srcW, targetSizePx.toFloat() / srcH)
-                val drawW = (srcW * scale).toInt().coerceIn(1, targetSizePx)
-                val drawH = (srcH * scale).toInt().coerceIn(1, targetSizePx)
-                val left = (targetSizePx - drawW) / 2
-                val top = (targetSizePx - drawH) / 2
-                val dstRect = Rect(left, top, left + drawW, top + drawH)
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-                canvas.drawBitmap(src, null, dstRect, paint)
-            } else {
-                val intrinsicW = drawable.intrinsicWidth
-                val intrinsicH = drawable.intrinsicHeight
-                val (drawW, drawH) = if (intrinsicW > 0 && intrinsicH > 0) {
-                    val scale = minOf(
-                        targetSizePx.toFloat() / intrinsicW,
-                        targetSizePx.toFloat() / intrinsicH
-                    )
-                    (intrinsicW * scale).toInt().coerceIn(1, targetSizePx) to
-                        (intrinsicH * scale).toInt().coerceIn(1, targetSizePx)
-                } else {
-                    targetSizePx to targetSizePx
+            if (drawable is AdaptiveIconDrawable) {
+                val fg = drawable.foreground
+                if (fg != null) {
+                    val rawFg = renderDrawableFitCenter(fg, targetSizePx)
+                    if (hasTransparentOuterRim(rawFg)) {
+                        val trimmed = trimTransparentMarginSquare(rawFg, targetSizePx, marginFraction = 0.04f)
+                        val lifted = liftNearBlackMonochromeGlyph(trimmed)
+                        return@runCatching CachedAppIcon(lifted.asImageBitmap(), isIsolatedGlyph = true)
+                    }
+                    rawFg.recycle()
                 }
-                val left = (targetSizePx - drawW) / 2
-                val top = (targetSizePx - drawH) / 2
-                drawable.setBounds(left, top, left + drawW, top + drawH)
-                drawable.draw(canvas)
             }
-            output.asImageBitmap()
+
+            // Legacy non-adaptive icons or opaque foregrounds: preserve full identity fit-centered.
+            val fullBmp = renderDrawableFitCenter(drawable, targetSizePx)
+            CachedAppIcon(fullBmp.asImageBitmap(), isIsolatedGlyph = false)
         }.getOrNull()
+    }
+
+    private fun renderDrawableFitCenter(drawable: Drawable, targetSizePx: Int): Bitmap {
+        val output = Bitmap.createBitmap(targetSizePx, targetSizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+
+        if (drawable is BitmapDrawable && drawable.bitmap != null) {
+            val src = drawable.bitmap
+            val srcW = src.width.coerceAtLeast(1)
+            val srcH = src.height.coerceAtLeast(1)
+            val scale = minOf(targetSizePx.toFloat() / srcW, targetSizePx.toFloat() / srcH)
+            val drawW = (srcW * scale).toInt().coerceIn(1, targetSizePx)
+            val drawH = (srcH * scale).toInt().coerceIn(1, targetSizePx)
+            val left = (targetSizePx - drawW) / 2
+            val top = (targetSizePx - drawH) / 2
+            val dstRect = Rect(left, top, left + drawW, top + drawH)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(src, null, dstRect, paint)
+        } else {
+            val intrinsicW = drawable.intrinsicWidth
+            val intrinsicH = drawable.intrinsicHeight
+            val (drawW, drawH) = if (intrinsicW > 0 && intrinsicH > 0) {
+                val scale = minOf(
+                    targetSizePx.toFloat() / intrinsicW,
+                    targetSizePx.toFloat() / intrinsicH
+                )
+                (intrinsicW * scale).toInt().coerceIn(1, targetSizePx) to
+                    (intrinsicH * scale).toInt().coerceIn(1, targetSizePx)
+            } else {
+                targetSizePx to targetSizePx
+            }
+            val left = (targetSizePx - drawW) / 2
+            val top = (targetSizePx - drawH) / 2
+            drawable.setBounds(left, top, left + drawW, top + drawH)
+            drawable.draw(canvas)
+        }
+        return output
+    }
+
+    private fun hasTransparentOuterRim(bitmap: Bitmap): Boolean {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w < 8 || h < 8) return false
+
+        val sampleStep = (w / 12).coerceAtLeast(1)
+        var totalSamples = 0
+        var transparentSamples = 0
+        var opaqueInnerSamples = 0
+
+        // Check outer 10% border ring for genuine transparency.
+        val rim = (w * 0.10f).toInt().coerceAtLeast(2)
+        var x = 0
+        while (x < w) {
+            val topAlpha = Color.alpha(bitmap.getPixel(x, rim / 2))
+            val bottomAlpha = Color.alpha(bitmap.getPixel(x, h - 1 - rim / 2))
+            if (topAlpha < 40) transparentSamples++
+            if (bottomAlpha < 40) transparentSamples++
+            totalSamples += 2
+            x += sampleStep
+        }
+        var y = 0
+        while (y < h) {
+            val leftAlpha = Color.alpha(bitmap.getPixel(rim / 2, y))
+            val rightAlpha = Color.alpha(bitmap.getPixel(w - 1 - rim / 2, y))
+            if (leftAlpha < 40) transparentSamples++
+            if (rightAlpha < 40) transparentSamples++
+            totalSamples += 2
+            y += sampleStep
+        }
+
+        // Confirm the icon actually contains visible foreground pixels near the center.
+        val cStartX = (w * 0.25f).toInt()
+        val cEndX = (w * 0.75f).toInt()
+        val cStartY = (h * 0.25f).toInt()
+        val cEndY = (h * 0.75f).toInt()
+        y = cStartY
+        while (y < cEndY) {
+            x = cStartX
+            while (x < cEndX) {
+                if (Color.alpha(bitmap.getPixel(x, y)) > 120) opaqueInnerSamples++
+                x += sampleStep
+            }
+            y += sampleStep
+        }
+
+        val rimTransparentRatio = transparentSamples.toFloat() / totalSamples.coerceAtLeast(1)
+        return rimTransparentRatio >= 0.72f && opaqueInnerSamples >= 3
+    }
+
+    private fun trimTransparentMarginSquare(
+        source: Bitmap,
+        targetSizePx: Int,
+        marginFraction: Float
+    ): Bitmap {
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+
+        var minX = w
+        var minY = h
+        var maxX = -1
+        var maxY = -1
+
+        for (y in 0 until h) {
+            val rowOffset = y * w
+            for (x in 0 until w) {
+                if (Color.alpha(pixels[rowOffset + x]) > 24) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                    if (y < minY) minY = y
+                    if (y > maxY) maxY = y
+                }
+            }
+        }
+
+        if (maxX <= minX || maxY <= minY) return source
+
+        val contentW = maxX - minX + 1
+        val contentH = maxY - minY + 1
+        val longestSide = maxOf(contentW, contentH)
+        val innerTarget = (targetSizePx * (1f - marginFraction * 2f)).toInt().coerceAtLeast(1)
+        val scale = innerTarget.toFloat() / longestSide
+        val drawW = (contentW * scale).toInt().coerceIn(1, targetSizePx)
+        val drawH = (contentH * scale).toInt().coerceIn(1, targetSizePx)
+        val left = (targetSizePx - drawW) / 2
+        val top = (targetSizePx - drawH) / 2
+
+        val result = Bitmap.createBitmap(targetSizePx, targetSizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        val srcRect = Rect(minX, minY, maxX + 1, maxY + 1)
+        val dstRect = Rect(left, top, left + drawW, top + drawH)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(source, srcRect, dstRect, paint)
+        source.recycle()
+        return result
+    }
+
+    /**
+     * Lifts purely dark, low-saturation monochrome glyphs (e.g., flat black line icons)
+     * to warm Sage Mode ivory so they stay crisp over obsidian backgrounds.
+     * Colored brand glyphs (YouTube, Chrome, Play Store, WhatsApp, Instagram, TikTok)
+     * are left completely untouched so their authentic identity never shifts.
+     */
+    private fun liftNearBlackMonochromeGlyph(source: Bitmap): Bitmap {
+        val w = source.width
+        val h = source.height
+        val step = (w / 18).coerceAtLeast(1)
+        val hsv = FloatArray(3)
+        var count = 0
+        var lumSum = 0f
+        var satSum = 0f
+
+        var y = 0
+        while (y < h) {
+            var x = 0
+            while (x < w) {
+                val px = source.getPixel(x, y)
+                if (Color.alpha(px) > 150) {
+                    Color.colorToHSV(px, hsv)
+                    lumSum += hsv[2]
+                    satSum += hsv[1]
+                    count++
+                }
+                x += step
+            }
+            y += step
+        }
+
+        if (count < 5) return source
+        val avgLum = lumSum / count
+        val avgSat = satSum / count
+        if (avgLum >= 0.25f || avgSat >= 0.14f) return source
+
+        val lifted = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(lifted)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = PorterDuffColorFilter(Color.parseColor("#F5EFE3"), PorterDuff.Mode.SRC_IN)
+        }
+        canvas.drawBitmap(source, 0f, 0f, paint)
+        source.recycle()
+        return lifted
     }
 }

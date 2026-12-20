@@ -192,6 +192,9 @@ fun HomeScreen(
     val appsByKey = remember(uiState.installedApps) {
         uiState.installedApps.associateBy { it.uniqueKey }
     }
+    val appsByPackage = remember(uiState.installedApps) {
+        uiState.installedApps.associateBy { it.packageName }
+    }
 
     val lowerGridShortcuts = remember(byType) {
         listOfNotNull(
@@ -431,6 +434,7 @@ fun HomeScreen(
                     drawerAutoFocusSearch = false
                     drawerOpen = true
                 },
+                installedAppsByPackage = appsByPackage,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
@@ -1033,6 +1037,7 @@ private fun PinnedAppShortcutTile(
             icon = app?.icon,
             label = app?.label ?: shortcut.label,
             size = iconSize,
+            isIsolatedGlyph = app?.iconIsIsolatedGlyph ?: false,
             elevatedFrame = allowGlass
         )
         if (showLabel) {

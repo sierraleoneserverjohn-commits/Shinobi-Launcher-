@@ -489,6 +489,7 @@ private fun DrawerAppItem(
             icon = entry.icon,
             label = entry.label,
             size = iconSize,
+            isIsolatedGlyph = entry.iconIsIsolatedGlyph,
             elevatedFrame = true
         )
 

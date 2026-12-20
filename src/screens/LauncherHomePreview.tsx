@@ -11,10 +11,10 @@ import {
 } from 'lucide-react';
 import {
   type AppSettings,
-  MEDIA_ASSETS,
   type ThemePackItem,
 } from '../data/themes';
 import { ShortcutEmblem } from '../components/ShinobiBrand';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 
 const HOME_PARTICLES = [
   { left: 14, top: 72, size: 3, delay: 0, dur: 5.2, gold: true },
@@ -149,15 +149,19 @@ export default function LauncherHomePreview({
 
   return (
     <div className="fixed inset-0 z-40 overflow-hidden bg-[#090A0D] text-[#F5EFE3]">
-      {/* Clean vertical Sage Mode twilight wallpaper (zero baked text/UI) */}
-      <img
-        src={MEDIA_ASSETS.sageWallpaperClean}
-        alt="Serene misty mountain ridge at twilight"
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-center"
+      {/* Honest Naruto Sage Mode wallpaper slot (no empty mountain stand-in) */}
+      <CharacterArtworkSlot
+        src={pack.artworkUrls.homeWallpaper}
+        alt={`${pack.character} ${pack.transformation} home wallpaper`}
+        character={pack.character}
+        transformation={pack.transformation}
+        expectedFilename={pack.expectedAssets.homeWallpaper}
+        variant="wallpaper"
+        showLabel={!drawerOpen}
+        className="absolute inset-0"
       />
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background:
             'linear-gradient(180deg, rgba(9,10,13,0.42) 0%, rgba(9,10,13,0.12) 44%, rgba(9,10,13,0.68) 80%, rgba(9,10,13,0.92) 100%)',

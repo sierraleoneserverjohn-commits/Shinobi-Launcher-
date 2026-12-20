@@ -45,7 +45,7 @@ export default function ThemesScreen({
       const catOk =
         category === 'All' ||
         category === 'Installed' ||
-        (category === 'Naruto' && p.character === 'Naruto') ||
+        (category === 'Naruto' && p.category === 'Naruto') ||
         (category === 'Saved' && savedIds.includes(p.id));
       const textOk =
         !q ||

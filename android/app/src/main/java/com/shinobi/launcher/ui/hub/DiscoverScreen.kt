@@ -55,13 +55,16 @@ private data class UpcomingPreview(
 )
 
 private val UPCOMING_TRANSFORMATIONS = listOf(
-    UpcomingPreview("naruto_six_paths", "Naruto", "Six Paths", Color(0xFFE5A93C), Color(0xFF281F10)),
-    UpcomingPreview("naruto_nine_tails", "Naruto", "Nine-Tails", Color(0xFFE04D1F), Color(0xFF2C130C)),
-    UpcomingPreview("naruto_hokage", "Naruto", "Hokage", Color(0xFFD97736), Color(0xFF24160E)),
-    UpcomingPreview("sasuke_sharingan", "Sasuke", "Sharingan", Color(0xFFC43737), Color(0xFF250E12)),
-    UpcomingPreview("sasuke_rinnegan", "Sasuke", "Rinnegan", Color(0xFF8370B3), Color(0xFF1A1527)),
-    UpcomingPreview("itachi_uchiha", "Itachi", "Uchiha", Color(0xFFB83434), Color(0xFF210C0F)),
-    UpcomingPreview("kakashi_hatake", "Kakashi", "Hatake", Color(0xFF6B8CA6), Color(0xFF111A24))
+    UpcomingPreview("naruto_six_paths", "Naruto Uzumaki", "Six Paths Sage Mode", Color(0xFFE5A93C), Color(0xFF281F10)),
+    UpcomingPreview("naruto_kurama", "Naruto Uzumaki", "Nine-Tails / Kurama Mode", Color(0xFFE04D1F), Color(0xFF2C130C)),
+    UpcomingPreview("naruto_hokage", "Naruto Uzumaki", "Hokage", Color(0xFFD97736), Color(0xFF24160E)),
+    UpcomingPreview("sasuke_sharingan", "Sasuke Uchiha", "Sharingan", Color(0xFFC43737), Color(0xFF250E12)),
+    UpcomingPreview("sasuke_ems", "Sasuke Uchiha", "Eternal Mangekyo Sharingan", Color(0xFFB8344B), Color(0xFF240E15)),
+    UpcomingPreview("sasuke_rinnegan", "Sasuke Uchiha", "Rinnegan", Color(0xFF8370B3), Color(0xFF1A1527)),
+    UpcomingPreview("madara_ten_tails", "Madara Uchiha", "Ten-Tails", Color(0xFF9E3232), Color(0xFF1F0D0F)),
+    UpcomingPreview("itachi_akatsuki", "Itachi Uchiha", "Akatsuki", Color(0xFFB83434), Color(0xFF210C0F)),
+    UpcomingPreview("minato_yellow_flash", "Minato Namikaze", "Yellow Flash", Color(0xFFE5C05C), Color(0xFF241E0F)),
+    UpcomingPreview("kakashi_hatake", "Kakashi Hatake", "Copy Ninja", Color(0xFF6B8CA6), Color(0xFF111A24))
 )
 
 /**
@@ -334,8 +337,8 @@ fun DiscoverScreen(
                     }
                     item {
                         PackStripCard(
-                            title = "Mount Myoboku Dusk",
-                            subtitle = "Active home layout",
+                            title = "Home Wallpaper",
+                            subtitle = "${featuredPack.characterName} · ${featuredPack.transformationName}",
                             assetPath = featuredPack.assets.homeWallpaperAssetPath,
                             accent = featuredPack.palette.secondaryAccent,
                             onClick = onOpenHomeLauncher

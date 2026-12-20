@@ -69,15 +69,16 @@ private data class RoadmapGridItem(
 )
 
 private val ROADMAP_GRID_ITEMS = listOf(
-    RoadmapGridItem("naruto_six_paths", "Naruto", "Six Paths", ThemeCategoryFilter.NARUTO, Color(0xFFE5A93C), Color(0xFF281F10)),
-    RoadmapGridItem("naruto_nine_tails", "Naruto", "Nine-Tails", ThemeCategoryFilter.NARUTO, Color(0xFFE04D1F), Color(0xFF2C130C)),
-    RoadmapGridItem("naruto_hokage", "Naruto", "Hokage", ThemeCategoryFilter.NARUTO, Color(0xFFD97736), Color(0xFF24160E)),
-    RoadmapGridItem("sasuke_sharingan", "Sasuke", "Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFC43737), Color(0xFF250E12)),
-    RoadmapGridItem("sasuke_rinnegan", "Sasuke", "Rinnegan", ThemeCategoryFilter.UCHIHA, Color(0xFF8370B3), Color(0xFF1A1527)),
-    RoadmapGridItem("itachi_uchiha", "Itachi", "Uchiha", ThemeCategoryFilter.UCHIHA, Color(0xFFB83434), Color(0xFF210C0F)),
-    RoadmapGridItem("madara_uchiha", "Madara", "Uchiha", ThemeCategoryFilter.UCHIHA, Color(0xFF9E3232), Color(0xFF1F0D0F)),
-    RoadmapGridItem("minato_namikaze", "Minato", "Namikaze", ThemeCategoryFilter.LEGACY, Color(0xFFE5C05C), Color(0xFF241E0F)),
-    RoadmapGridItem("kakashi_hatake", "Kakashi", "Hatake", ThemeCategoryFilter.LEGACY, Color(0xFF6B8CA6), Color(0xFF111A24))
+    RoadmapGridItem("naruto_six_paths", "Naruto Uzumaki", "Six Paths Sage Mode", ThemeCategoryFilter.NARUTO, Color(0xFFE5A93C), Color(0xFF281F10)),
+    RoadmapGridItem("naruto_kurama", "Naruto Uzumaki", "Nine-Tails / Kurama Mode", ThemeCategoryFilter.NARUTO, Color(0xFFE04D1F), Color(0xFF2C130C)),
+    RoadmapGridItem("naruto_hokage", "Naruto Uzumaki", "Hokage", ThemeCategoryFilter.NARUTO, Color(0xFFD97736), Color(0xFF24160E)),
+    RoadmapGridItem("sasuke_sharingan", "Sasuke Uchiha", "Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFC43737), Color(0xFF250E12)),
+    RoadmapGridItem("sasuke_ems", "Sasuke Uchiha", "Eternal Mangekyo Sharingan", ThemeCategoryFilter.UCHIHA, Color(0xFFB8344B), Color(0xFF240E15)),
+    RoadmapGridItem("sasuke_rinnegan", "Sasuke Uchiha", "Rinnegan", ThemeCategoryFilter.UCHIHA, Color(0xFF8370B3), Color(0xFF1A1527)),
+    RoadmapGridItem("madara_ten_tails", "Madara Uchiha", "Ten-Tails", ThemeCategoryFilter.UCHIHA, Color(0xFF9E3232), Color(0xFF1F0D0F)),
+    RoadmapGridItem("itachi_akatsuki", "Itachi Uchiha", "Akatsuki", ThemeCategoryFilter.UCHIHA, Color(0xFFB83434), Color(0xFF210C0F)),
+    RoadmapGridItem("minato_yellow_flash", "Minato Namikaze", "Yellow Flash", ThemeCategoryFilter.LEGACY, Color(0xFFE5C05C), Color(0xFF241E0F)),
+    RoadmapGridItem("kakashi_hatake", "Kakashi Hatake", "Copy Ninja", ThemeCategoryFilter.LEGACY, Color(0xFF6B8CA6), Color(0xFF111A24))
 )
 
 /**

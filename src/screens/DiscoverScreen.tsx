@@ -1,10 +1,10 @@
 import { Search } from 'lucide-react';
 import {
-  MEDIA_ASSETS,
   type ThemePackItem,
   UPCOMING_EDITIONS,
 } from '../data/themes';
 import { ShinobiWordmark } from '../components/ShinobiBrand';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 import { PosterThemeCard, UpcomingCrestCard } from '../components/ThemeCards';
 
 export default function DiscoverScreen({
@@ -28,16 +28,21 @@ export default function DiscoverScreen({
 }) {
   return (
     <div className="pb-24 bg-[#090A0D]">
-      {/* Edge-to-edge cinematic hero */}
+      {/* Edge-to-edge cinematic hero — strictly awaiting authorized Naruto Sage Mode artwork */}
       <section className="relative w-full h-[460px] sm:h-[520px] overflow-hidden">
-        <img
-          src={MEDIA_ASSETS.sageHeroEdge}
-          alt="Lone shinobi overlooking a misty twilight valley"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+        <CharacterArtworkSlot
+          src={featuredPack.artworkUrls.discoverHero}
+          alt="Naruto Uzumaki in Sage Mode hero artwork"
+          character={featuredPack.character}
+          transformation={featuredPack.transformation}
+          slotLabel="Sage Mode hero portrait"
+          expectedFilename={featuredPack.expectedAssets.discoverHero}
+          variant="hero"
+          alignContent="right"
+          className="absolute inset-0"
         />
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
               'linear-gradient(180deg, rgba(9,10,13,0.68) 0%, rgba(9,10,13,0.12) 38%, rgba(9,10,13,0.68) 76%, #090A0D 100%)',
@@ -60,7 +65,7 @@ export default function DiscoverScreen({
 
           <div className="max-w-lg space-y-2.5">
             <p className="text-xs font-medium text-[#D9A648]">
-              Sage Mode Edition
+              {featuredPack.character} · {featuredPack.transformation}
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F5EFE3] leading-[1.06] [text-wrap:balance]">
               Awaken Your Shinobi World.
@@ -142,7 +147,7 @@ export default function DiscoverScreen({
           </div>
         </section>
 
-        {/* New Releases — Wide Edge-to-Edge Artwork Banner */}
+        {/* New Releases — Dedicated Naruto Sage Mode Artwork Banner (no generic scroll) */}
         <section className="space-y-3.5 px-5 sm:px-8">
           <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
             New Releases
@@ -152,14 +157,17 @@ export default function DiscoverScreen({
             onClick={() => onOpenTheme(featuredPack)}
             className="group relative w-full h-[200px] sm:h-[230px] rounded-[22px] overflow-hidden border border-white/10 text-left cursor-pointer"
           >
-            <img
-              src={MEDIA_ASSETS.summoningScroll}
-              alt="Crimson and gold summoning scroll"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            <CharacterArtworkSlot
+              src={featuredPack.artworkUrls.previewWallpaper}
+              alt="Naruto Uzumaki Sage Mode new release artwork"
+              character={featuredPack.character}
+              transformation={featuredPack.transformation}
+              expectedFilename={featuredPack.expectedAssets.previewWallpaper}
+              variant="banner"
+              className="absolute inset-0"
             />
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 background:
                   'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 55%, rgba(9,10,13,0.12) 100%)',
@@ -179,7 +187,7 @@ export default function DiscoverScreen({
           </button>
         </section>
 
-        {/* Featured Theme Packs — Horizontal Visual Cards */}
+        {/* Featured Theme Packs — Dedicated character/asset slots (no generic medallions or empty landscapes) */}
         <section className="space-y-3.5">
           <div className="px-5 sm:px-8">
             <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F5EFE3]">
@@ -191,19 +199,22 @@ export default function DiscoverScreen({
             <button
               type="button"
               onClick={() => onOpenTheme(featuredPack)}
-              className="group relative w-[256px] sm:w-[290px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
+              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
             >
-              <img
-                src={MEDIA_ASSETS.sageIconsShowcase}
-                alt="Custom metallic medallions and crimson seals icon collection"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              <CharacterArtworkSlot
+                src={featuredPack.artworkUrls.iconsShowcase}
+                alt="Naruto Sage Mode icon collection artwork"
+                character={featuredPack.character}
+                transformation={featuredPack.transformation}
+                expectedFilename={featuredPack.expectedAssets.iconsShowcase}
+                variant="banner"
+                className="absolute inset-0"
               />
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, transparent 25%, rgba(9,10,13,0.92) 100%)',
+                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
                 }}
               />
               <div className="relative z-10 h-full p-4 flex flex-col justify-end">
@@ -217,52 +228,59 @@ export default function DiscoverScreen({
             <button
               type="button"
               onClick={onOpenLauncherHome}
-              className="group relative w-[256px] sm:w-[290px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
+              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
             >
-              <img
-                src={MEDIA_ASSETS.valleyDusk}
-                alt="Misty canyon bridge at twilight"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              <CharacterArtworkSlot
+                src={featuredPack.artworkUrls.homeWallpaper}
+                alt="Naruto Sage Mode home wallpaper"
+                character={featuredPack.character}
+                transformation={featuredPack.transformation}
+                expectedFilename={featuredPack.expectedAssets.homeWallpaper}
+                variant="banner"
+                accent="#D9A648"
+                className="absolute inset-0"
               />
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, transparent 25%, rgba(9,10,13,0.92) 100%)',
+                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
                 }}
               />
               <div className="relative z-10 h-full p-4 flex flex-col justify-end">
                 <div className="font-display text-base font-semibold text-[#F5EFE3]">
-                  Mount Myoboku Dusk
+                  Home Wallpaper
                 </div>
-                <div className="text-xs text-[#D9A648]">Active home layout</div>
+                <div className="text-xs text-[#D9A648]">Sage Mode home layout</div>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => onOpenTheme(featuredPack)}
-              className="group relative w-[256px] sm:w-[290px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
+              className="group relative w-[264px] sm:w-[296px] h-[156px] rounded-[20px] overflow-hidden border border-white/10 shrink-0 text-left cursor-pointer"
             >
-              <img
-                src={MEDIA_ASSETS.sageCloakDetail}
-                alt="Flame-patterned cloak detail"
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              <CharacterArtworkSlot
+                src={featuredPack.artworkUrls.characterCutout}
+                alt="Naruto Sage Mode character cutout"
+                character={featuredPack.character}
+                transformation={featuredPack.transformation}
+                expectedFilename={featuredPack.expectedAssets.characterCutout}
+                variant="banner"
+                className="absolute inset-0"
               />
               <div
-                className="absolute inset-0"
+                className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(180deg, transparent 25%, rgba(9,10,13,0.92) 100%)',
+                    'linear-gradient(90deg, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.52) 60%, rgba(9,10,13,0.18) 100%)',
                 }}
               />
               <div className="relative z-10 h-full p-4 flex flex-col justify-end">
                 <div className="font-display text-base font-semibold text-[#F5EFE3]">
-                  Cloak &amp; Scroll Pack
+                  Sage Mode Portrait
                 </div>
-                <div className="text-xs text-[#D9A648]">Dark glass surfaces</div>
+                <div className="text-xs text-[#D9A648]">Centerpiece cutout PNG</div>
               </div>
             </button>
           </div>
@@ -285,7 +303,6 @@ export default function DiscoverScreen({
                   isSaved={savedIds.includes(pack.id)}
                   onOpen={() => onOpenTheme(pack)}
                   onToggleSave={() => onToggleSave(pack.id)}
-                  imageOverride={MEDIA_ASSETS.sageCloakDetail}
                   className="w-[152px] sm:w-[172px] shrink-0"
                 />
               ))}

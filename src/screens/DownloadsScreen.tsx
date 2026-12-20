@@ -1,5 +1,6 @@
 import { CheckCircle2, ChevronRight, CloudDownload } from 'lucide-react';
 import type { ThemePackItem } from '../data/themes';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 
 export default function DownloadsScreen({
   installedPack,
@@ -42,11 +43,14 @@ export default function DownloadsScreen({
           onClick={() => onOpenTheme(installedPack)}
           className="w-full rounded-[20px] border border-white/10 hover:border-[#D9A648]/40 bg-[#151820] p-3 flex items-center gap-3.5 text-left cursor-pointer transition-colors"
         >
-          <img
-            src={installedPack.coverImage}
+          <CharacterArtworkSlot
+            src={installedPack.artworkUrls.coverPortrait}
             alt={installedPack.editionTitle}
-            referrerPolicy="no-referrer"
-            className="w-14 h-[72px] rounded-[12px] object-cover object-top shrink-0"
+            character={installedPack.character}
+            transformation={installedPack.transformation}
+            expectedFilename={installedPack.expectedAssets.coverPortrait}
+            variant="compact"
+            className="w-14 h-[72px] rounded-[12px] shrink-0"
           />
           <div className="flex-1 min-w-0 space-y-0.5">
             <div className="font-display text-base font-semibold text-[#F5EFE3] truncate">

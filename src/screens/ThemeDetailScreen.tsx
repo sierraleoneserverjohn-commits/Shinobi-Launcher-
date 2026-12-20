@@ -1,6 +1,7 @@
 import { ArrowLeft, Bookmark, CheckCircle2 } from 'lucide-react';
 import type { ThemePackItem } from '../data/themes';
 import { ShortcutEmblem } from '../components/ShinobiBrand';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 
 export default function ThemeDetailScreen({
   pack,
@@ -23,14 +24,18 @@ export default function ThemeDetailScreen({
     <div className="min-h-screen bg-[#090A0D] pb-28">
       {/* Full-bleed immersive cinematic hero */}
       <section className="relative w-full h-[460px] sm:h-[540px] overflow-hidden">
-        <img
-          src={pack.detailImage}
+        <CharacterArtworkSlot
+          src={pack.artworkUrls.detailHero}
           alt={pack.editionTitle}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          character={pack.character}
+          transformation={pack.transformation}
+          slotLabel={`${pack.transformation} hero portrait`}
+          expectedFilename={pack.expectedAssets.detailHero}
+          variant="hero"
+          className="absolute inset-0"
         />
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
               'linear-gradient(180deg, rgba(9,10,13,0.62) 0%, rgba(9,10,13,0.08) 38%, rgba(9,10,13,0.72) 76%, #090A0D 100%)',
@@ -69,7 +74,7 @@ export default function ThemeDetailScreen({
                 {isActive ? 'Active edition' : 'Built-in · Ready to apply'}
               </span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F5EFE3] leading-[1.05]">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5EFE3] leading-[1.05]">
               {pack.character}
             </h1>
             <p className="text-base font-medium text-[#D9A648]">
@@ -91,17 +96,20 @@ export default function ThemeDetailScreen({
             onClick={onPreview}
             className="group relative h-[260px] sm:h-[340px] rounded-[22px] overflow-hidden border border-white/12 text-left cursor-pointer"
           >
-            <img
-              src={pack.wallpaperImage}
-              alt="Sage Mode home layout preview"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            <CharacterArtworkSlot
+              src={pack.artworkUrls.homeWallpaper}
+              alt={`${pack.character} ${pack.transformation} home layout preview`}
+              character={pack.character}
+              transformation={pack.transformation}
+              expectedFilename={pack.expectedAssets.homeWallpaper}
+              variant="portrait"
+              className="absolute inset-0"
             />
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(9,10,13,0.34) 0%, rgba(9,10,13,0.16) 50%, rgba(9,10,13,0.90) 100%)',
+                  'linear-gradient(180deg, rgba(9,10,13,0.34) 0%, rgba(9,10,13,0.16) 50%, rgba(9,10,13,0.92) 100%)',
               }}
             />
             {/* Miniature clock overlay preview */}
@@ -120,17 +128,21 @@ export default function ThemeDetailScreen({
             onClick={onPreview}
             className="group relative h-[260px] sm:h-[340px] rounded-[22px] overflow-hidden border border-white/12 text-left cursor-pointer"
           >
-            <img
-              src={pack.bannerImage}
-              alt="Sage Mode twilight wallpaper preview"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            <CharacterArtworkSlot
+              src={pack.artworkUrls.previewWallpaper}
+              alt={`${pack.character} ${pack.transformation} wallpaper preview`}
+              character={pack.character}
+              transformation={pack.transformation}
+              expectedFilename={pack.expectedAssets.previewWallpaper}
+              variant="portrait"
+              accent="#D9A648"
+              className="absolute inset-0"
             />
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, transparent 42%, rgba(9,10,13,0.90) 100%)',
+                  'linear-gradient(180deg, transparent 42%, rgba(9,10,13,0.92) 100%)',
               }}
             />
             <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between">
@@ -140,29 +152,40 @@ export default function ThemeDetailScreen({
           </button>
         </section>
 
-        {/* Icon collection preview */}
+        {/* Icon collection preview — real original vector emblems + honest banner slot */}
         <section className="space-y-3.5">
           <div className="flex items-baseline justify-between">
             <h2 className="font-display text-base font-semibold text-[#F5EFE3]">
               Icon Collection
             </h2>
-            <span className="text-xs text-[#888277]">7 custom emblems</span>
+            <span className="text-xs text-[#888277]">7 custom vector emblems</span>
           </div>
 
-          <div className="relative h-32 sm:h-40 rounded-[20px] overflow-hidden border border-white/10">
-            <img
-              src={pack.iconsImage}
-              alt="Custom metallic shinobi icon medallions"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+          <div className="relative h-28 sm:h-32 rounded-[20px] overflow-hidden border border-white/10">
+            <CharacterArtworkSlot
+              src={pack.artworkUrls.iconsShowcase}
+              alt={`${pack.character} ${pack.transformation} icon showcase`}
+              character={pack.character}
+              transformation={pack.transformation}
+              expectedFilename={pack.expectedAssets.iconsShowcase}
+              variant="banner"
+              className="absolute inset-0"
             />
             <div
-              className="absolute inset-0"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(9,10,13,0.12) 0%, rgba(9,10,13,0.72) 100%)',
+                  'linear-gradient(90deg, rgba(9,10,13,0.88) 0%, rgba(9,10,13,0.42) 60%, rgba(9,10,13,0.18) 100%)',
               }}
             />
+            <div className="relative z-10 h-full px-5 flex flex-col justify-center gap-0.5">
+              <span className="text-sm font-semibold text-[#F5EFE3]">
+                Verified Original Vectors
+              </span>
+              <span className="text-xs text-[#C7BFB0]">
+                Composite showcase slot awaiting authorized artwork
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-7 gap-2">

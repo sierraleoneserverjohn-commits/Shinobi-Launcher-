@@ -28,10 +28,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Accept Android SDK licenses and install Platform 35
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
+          set -euo pipefail
+          (yes || true) | sdkmanager --licenses > /dev/null
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
@@ -40,46 +43,53 @@ jobs:
           gradle-version: "8.9"
           cache-read-only: false
 
+      - name: Ensure Gradle 8.9 wrapper exists
+        id: wrapper
+        working-directory: android
+        run: |
+          set -euo pipefail
+          if [ ! -f "./gradlew" ] || [ ! -f "./gradlew.bat" ] || [ ! -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
+            echo "Gradle wrapper files missing in checkout; generating official Gradle 8.9 wrapper..."
+            gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generated=false" >> "$GITHUB_OUTPUT"
+          fi
+          chmod +x ./gradlew
+          test -s "./gradlew"
+          test -s "./gradlew.bat"
+          test -s "./gradle/wrapper/gradle-wrapper.jar"
+          test -s "./gradle/wrapper/gradle-wrapper.properties"
+          ./gradlew --version --no-daemon
+
       - name: Validate Gradle configuration
         working-directory: android
         run: |
-          if [ -x "./gradlew" ]; then
-            ./gradlew tasks --all --no-daemon > /dev/null
-          else
-            echo "Note: android/gradlew not present in checkout; validating with setup-gradle 8.9."
-            gradle tasks --all --no-daemon > /dev/null
-          fi
+          set -euo pipefail
+          ./gradlew tasks --no-daemon --stacktrace --warning-mode=summary
 
       - name: Run unit tests
         working-directory: android
         run: |
-          if [ -x "./gradlew" ]; then
-            ./gradlew testDebugUnitTest --no-daemon --stacktrace
-          else
-            gradle testDebugUnitTest --no-daemon --stacktrace
-          fi
+          set -euo pipefail
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace
 
       - name: Run Android Lint
         working-directory: android
         run: |
-          if [ -x "./gradlew" ]; then
-            ./gradlew lintDebug --no-daemon --stacktrace
-          else
-            gradle lintDebug --no-daemon --stacktrace
-          fi
+          set -euo pipefail
+          ./gradlew lintDebug --no-daemon --stacktrace
 
       - name: Build Debug APK
         working-directory: android
         run: |
-          if [ -x "./gradlew" ]; then
-            ./gradlew assembleDebug --no-daemon --stacktrace
-          else
-            gradle assembleDebug --no-daemon --stacktrace
-          fi
+          set -euo pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Verify APK exists and is non-empty
         working-directory: android
         run: |
+          set -euo pipefail
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -f "$APK_PATH" ]; then
             echo "ERROR: Expected APK not found at android/$APK_PATH"
@@ -101,6 +111,18 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Upload generated Gradle 8.9 wrapper artifact
+        if: steps.wrapper.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-launcher-gradle-wrapper
+          if-no-files-found: error
+          path: |
+            android/gradlew
+            android/gradlew.bat
+            android/gradle/wrapper/gradle-wrapper.jar
+            android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Upload test and lint reports
         if: always()

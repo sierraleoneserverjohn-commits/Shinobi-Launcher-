@@ -7,6 +7,7 @@ import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,7 +44,16 @@ class ShinobiDomainLogicTest {
     fun registryOrganizesAnimeCollectionsWithoutFakeAvailablePacks() {
         val availableCollections = ThemePackRegistry.availableCollections
         assertTrue(availableCollections.any { it.id == "naruto" && it.isAvailable })
-        assertEquals(listOf(NarutoSageModePack), ThemePackRegistry.packsInCollection("naruto"))
+
+        val narutoPacks = ThemePackRegistry.packsInCollection("naruto")
+        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack), narutoPacks)
+        assertTrue(narutoPacks.contains(NarutoSageModePack))
+        assertTrue(narutoPacks.contains(NarutoKuramaPack))
+        assertEquals(listOf("naruto_sage_mode", "naruto_kurama"), narutoPacks.map { it.themeId })
+        assertEquals(NarutoSageModePack, ThemePackRegistry.findById("naruto_sage_mode"))
+        assertEquals(NarutoKuramaPack, ThemePackRegistry.findById("naruto_kurama"))
+        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack), ThemePackRegistry.availablePacks)
+
         assertTrue(ThemePackRegistry.packsInCollection("other_anime").isEmpty())
         assertTrue(ThemePackRegistry.collections.any { !it.isAvailable })
     }

@@ -45,6 +45,14 @@ data class LauncherSettings(
     val itachiHapticFeedbackEnabled: Boolean = true,
     val itachiSoundEffectsEnabled: Boolean = false,
     val itachiReducedMotion: Boolean = false,
+    // Independent Minato Namikaze Edition customization (isolated from Sage Mode, Kurama, and Itachi)
+    val minatoEffectIntensity: AnimationIntensity = AnimationIntensity.BALANCED,
+    val minatoTeleportEnabled: Boolean = true,
+    val minatoRaijinSealsEnabled: Boolean = true,
+    val minatoRasenganEnabled: Boolean = true,
+    val minatoParticlesEnabled: Boolean = true,
+    val minatoHapticFeedbackEnabled: Boolean = true,
+    val minatoReducedMotion: Boolean = false,
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),

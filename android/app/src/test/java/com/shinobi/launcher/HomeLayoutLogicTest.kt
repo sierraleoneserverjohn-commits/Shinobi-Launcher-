@@ -396,5 +396,21 @@ class HomeLayoutLogicTest {
         assertEquals(sageSettings.kuramaOrbitSlots, itachiSettings.kuramaOrbitSlots)
         assertTrue(itachiSettings.itachiReducedMotion)
         assertFalse(itachiSettings.itachiCrowsEnabled)
+
+        val minatoSettings = itachiSettings.copy(
+            activeThemeId = "minato_yellow_flash",
+            minatoTeleportEnabled = false,
+            minatoRasenganEnabled = false,
+            minatoReducedMotion = true
+        )
+        assertEquals(sageSettings.homePages, minatoSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, minatoSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, minatoSettings.defaultMusicAppPackage)
+        assertEquals(sageSettings.homeCardSlots, minatoSettings.homeCardSlots)
+        assertEquals(sageSettings.kuramaOrbitSlots, minatoSettings.kuramaOrbitSlots)
+        assertTrue(minatoSettings.minatoReducedMotion)
+        assertFalse(minatoSettings.minatoTeleportEnabled)
+        assertFalse(minatoSettings.minatoRasenganEnabled)
+        assertTrue(minatoSettings.minatoRaijinSealsEnabled)
     }
 }

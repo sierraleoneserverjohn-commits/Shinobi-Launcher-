@@ -55,6 +55,7 @@ import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
 import com.shinobi.launcher.ui.itachi.ItachiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
+import com.shinobi.launcher.ui.minato.MinatoHomeContent
 
 /**
  * Immersive artwork-led Theme Detail presentation.
@@ -388,6 +389,16 @@ private fun LiveMiniHomePreviewTile(
                         )
                     } else if (pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO) {
                         ItachiHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else if (pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH) {
+                        MinatoHomeContent(
                             settings = previewSettings,
                             deviceStatus = deviceStatus,
                             shortcuts = emptyList(),

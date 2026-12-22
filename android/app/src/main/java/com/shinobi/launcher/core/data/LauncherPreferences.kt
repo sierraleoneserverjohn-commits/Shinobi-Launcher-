@@ -69,6 +69,13 @@ class LauncherPreferences(private val context: Context) {
         val ITACHI_HAPTIC_ENABLED = booleanPreferencesKey("itachi_haptic_enabled")
         val ITACHI_SOUND_ENABLED = booleanPreferencesKey("itachi_sound_enabled")
         val ITACHI_REDUCED_MOTION = booleanPreferencesKey("itachi_reduced_motion")
+        val MINATO_EFFECT_INTENSITY = stringPreferencesKey("minato_effect_intensity")
+        val MINATO_TELEPORT_ENABLED = booleanPreferencesKey("minato_teleport_enabled")
+        val MINATO_RAIJIN_SEALS_ENABLED = booleanPreferencesKey("minato_raijin_seals_enabled")
+        val MINATO_RASENGAN_ENABLED = booleanPreferencesKey("minato_rasengan_enabled")
+        val MINATO_PARTICLES_ENABLED = booleanPreferencesKey("minato_particles_enabled")
+        val MINATO_HAPTIC_ENABLED = booleanPreferencesKey("minato_haptic_enabled")
+        val MINATO_REDUCED_MOTION = booleanPreferencesKey("minato_reduced_motion")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -121,6 +128,13 @@ class LauncherPreferences(private val context: Context) {
                     clockStyle = ClockStyle.EDITORIAL_STACK,
                     dockStyle = DockStyle.OBSIDIAN_MINIMAL,
                     drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+                "minato_yellow_flash" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.EDITORIAL_STACK,
+                    dockStyle = DockStyle.OBSIDIAN_MINIMAL,
+                    drawerAppearance = DrawerAppearance.DARK_GLASS,
                     animationIntensity = AnimationIntensity.BALANCED
                 )
                 else -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot()
@@ -204,6 +218,13 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.ITACHI_HAPTIC_ENABLED] = next.itachiHapticFeedbackEnabled
             prefs[Keys.ITACHI_SOUND_ENABLED] = next.itachiSoundEffectsEnabled
             prefs[Keys.ITACHI_REDUCED_MOTION] = next.itachiReducedMotion
+            prefs[Keys.MINATO_EFFECT_INTENSITY] = next.minatoEffectIntensity.name
+            prefs[Keys.MINATO_TELEPORT_ENABLED] = next.minatoTeleportEnabled
+            prefs[Keys.MINATO_RAIJIN_SEALS_ENABLED] = next.minatoRaijinSealsEnabled
+            prefs[Keys.MINATO_RASENGAN_ENABLED] = next.minatoRasenganEnabled
+            prefs[Keys.MINATO_PARTICLES_ENABLED] = next.minatoParticlesEnabled
+            prefs[Keys.MINATO_HAPTIC_ENABLED] = next.minatoHapticFeedbackEnabled
+            prefs[Keys.MINATO_REDUCED_MOTION] = next.minatoReducedMotion
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -261,6 +282,13 @@ class LauncherPreferences(private val context: Context) {
             itachiHapticFeedbackEnabled = this[Keys.ITACHI_HAPTIC_ENABLED] ?: true,
             itachiSoundEffectsEnabled = this[Keys.ITACHI_SOUND_ENABLED] ?: false,
             itachiReducedMotion = this[Keys.ITACHI_REDUCED_MOTION] ?: false,
+            minatoEffectIntensity = enumOrDefault(this[Keys.MINATO_EFFECT_INTENSITY], AnimationIntensity.BALANCED),
+            minatoTeleportEnabled = this[Keys.MINATO_TELEPORT_ENABLED] ?: true,
+            minatoRaijinSealsEnabled = this[Keys.MINATO_RAIJIN_SEALS_ENABLED] ?: true,
+            minatoRasenganEnabled = this[Keys.MINATO_RASENGAN_ENABLED] ?: true,
+            minatoParticlesEnabled = this[Keys.MINATO_PARTICLES_ENABLED] ?: true,
+            minatoHapticFeedbackEnabled = this[Keys.MINATO_HAPTIC_ENABLED] ?: true,
+            minatoReducedMotion = this[Keys.MINATO_REDUCED_MOTION] ?: false,
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

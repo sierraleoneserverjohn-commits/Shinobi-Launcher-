@@ -223,11 +223,21 @@
     {
       "assetId": "minato_yellow_flash_pack",
       "character": "Minato Namikaze",
-      "transformation": "Yellow Flash",
+      "transformation": "Minato Namikaze Edition — The Yellow Flash",
       "filePath": "android/app/src/main/assets/themes/minato_yellow_flash/",
-      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
-      "sourceAndLicense": "UNSUPPLIED",
-      "verificationStatus": "MISSING_PLANNED_EDITION"
+      "bundledFiles": [
+        "minato_home.webp (9:16 portrait wallpaper, 768x1376)",
+        "minato_banner.webp (16:9 widescreen hero & library card, 1280x714)",
+        "minato_portrait.webp (3:4 vertical portrait, 896x1200)",
+        "minato_bg_sky.webp (9:16 Hokage Monument night sky layer behind cutout, 768x1376)",
+        "minato_cutout.webp (transparent RGBA Minato character foreground cutout for authentic Yellow Flash teleportation, 765x1024)"
+      ],
+      "missingLayeredAnimationAssets": [
+        "themes/minato_yellow_flash/layers/hokage_cloak_cloth.webp (optional rigged cloth mesh for independent fabric physics; no synthetic cloth distortion is applied)"
+      ],
+      "assetPurpose": "Independent Minato Namikaze Edition — The Yellow Flash theme pack with layered Hokage night sky + transparent Minato cutout for authentic Yellow Flash teleportation bursts, rotating Flying Raijin kunai & Hiraishin seals, swirling multi-layer Rasengan orb, drifting golden chakra particles, Fourth Hokage digital clock, Flying Raijin navigation bar, obsidian-gold music strip, and Hokage dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested). Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_CUTOUT_LAYER"
     },
     {
       "assetId": "kakashi_hatake_pack",

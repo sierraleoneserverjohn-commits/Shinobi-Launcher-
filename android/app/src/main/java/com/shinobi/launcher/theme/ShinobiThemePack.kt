@@ -34,7 +34,8 @@ interface ShinobiThemePack {
 enum class HomeLayoutVariant {
     SAGE_MODE,
     KURAMA_ORBIT,
-    ITACHI_MANGEKYO
+    ITACHI_MANGEKYO,
+    MINATO_FLASH
 }
 
 data class GreetingWindow(

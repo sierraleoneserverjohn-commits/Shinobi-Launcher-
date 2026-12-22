@@ -1,6 +1,7 @@
 package com.shinobi.launcher.theme
 
 import com.shinobi.launcher.theme.packs.ItachiUchihaPack
+import com.shinobi.launcher.theme.packs.MinatoYellowFlashPack
 import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 
@@ -24,7 +25,7 @@ data class AnimeCollection(
  * Central registry for Shinobi Launcher anime collections and theme packs.
  *
  * Naruto Sage Mode remains unchanged as the original default pack.
- * Kurama Edition — The Nine-Tails Awakened and Itachi Uchiha Edition — The Shinobi of Sacrifice
+ * Kurama Edition, Minato Namikaze Edition — The Yellow Flash, and Itachi Uchiha Edition
  * are registered as completely independent selectable themes with their own layout variants,
  * preference snapshots, and artwork assets.
  */
@@ -33,6 +34,7 @@ object ThemePackRegistry {
     val availablePacks: List<ShinobiThemePack> = listOf(
         NarutoSageModePack,
         NarutoKuramaPack,
+        MinatoYellowFlashPack,
         ItachiUchihaPack
     )
 
@@ -42,7 +44,7 @@ object ThemePackRegistry {
         AnimeCollection(
             id = "naruto",
             name = "Naruto",
-            subtitle = "Sage Mode & Kurama Edition",
+            subtitle = "Sage Mode, Kurama & Yellow Flash",
             isAvailable = true,
             previewAssetPath = NarutoKuramaPack.assets.themePreviewHeroAssetPath,
             accentHex = 0xFFE85A24

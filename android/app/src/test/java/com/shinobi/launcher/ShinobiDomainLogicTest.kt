@@ -9,6 +9,7 @@ import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ThemePackRegistry
 import com.shinobi.launcher.theme.packs.ItachiUchihaPack
+import com.shinobi.launcher.theme.packs.MinatoYellowFlashPack
 import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
 import org.junit.Assert.assertEquals
@@ -49,19 +50,24 @@ class ShinobiDomainLogicTest {
         assertTrue(availableCollections.any { it.id == "itachi" && it.isAvailable })
 
         val narutoPacks = ThemePackRegistry.packsInCollection("naruto")
-        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack), narutoPacks)
+        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack, MinatoYellowFlashPack), narutoPacks)
         assertTrue(narutoPacks.contains(NarutoSageModePack))
         assertTrue(narutoPacks.contains(NarutoKuramaPack))
-        assertEquals(listOf("naruto_sage_mode", "naruto_kurama"), narutoPacks.map { it.themeId })
+        assertTrue(narutoPacks.contains(MinatoYellowFlashPack))
+        assertEquals(
+            listOf("naruto_sage_mode", "naruto_kurama", "minato_yellow_flash"),
+            narutoPacks.map { it.themeId }
+        )
 
         val itachiPacks = ThemePackRegistry.packsInCollection("itachi")
         assertEquals(listOf(ItachiUchihaPack), itachiPacks)
 
         assertEquals(NarutoSageModePack, ThemePackRegistry.findById("naruto_sage_mode"))
         assertEquals(NarutoKuramaPack, ThemePackRegistry.findById("naruto_kurama"))
+        assertEquals(MinatoYellowFlashPack, ThemePackRegistry.findById("minato_yellow_flash"))
         assertEquals(ItachiUchihaPack, ThemePackRegistry.findById("itachi_akatsuki"))
         assertEquals(
-            listOf(NarutoSageModePack, NarutoKuramaPack, ItachiUchihaPack),
+            listOf(NarutoSageModePack, NarutoKuramaPack, MinatoYellowFlashPack, ItachiUchihaPack),
             ThemePackRegistry.availablePacks
         )
 
@@ -448,7 +454,7 @@ class ShinobiDomainLogicTest {
     }
 
     @Test
-    fun sageModeKuramaAndItachiThemesDeclareDistinctPageZeroVariantsWhileSharingRegistry() {
+    fun allFourThemesDeclareDistinctPageZeroVariantsWhileSharingRegistry() {
         assertEquals(
             com.shinobi.launcher.theme.HomeLayoutVariant.SAGE_MODE,
             NarutoSageModePack.layoutVariant
@@ -458,11 +464,16 @@ class ShinobiDomainLogicTest {
             NarutoKuramaPack.layoutVariant
         )
         assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.MINATO_FLASH,
+            MinatoYellowFlashPack.layoutVariant
+        )
+        assertEquals(
             com.shinobi.launcher.theme.HomeLayoutVariant.ITACHI_MANGEKYO,
             ItachiUchihaPack.layoutVariant
         )
         assertTrue(ThemePackRegistry.availablePacks.all { it.themeId.isNotBlank() })
         assertEquals(HomeShortcutType.entries.size, ItachiUchihaPack.shortcutVisuals.size)
+        assertEquals(HomeShortcutType.entries.size, MinatoYellowFlashPack.shortcutVisuals.size)
 
         val itachiSearchHits = ShinobiDomainLogic.filterThemePacks(
             packs = ThemePackRegistry.availablePacks,
@@ -473,5 +484,15 @@ class ShinobiDomainLogicTest {
             collectionId = "itachi"
         )
         assertEquals(listOf(ItachiUchihaPack), itachiSearchHits)
+
+        val minatoSearchHits = ShinobiDomainLogic.filterThemePacks(
+            packs = ThemePackRegistry.availablePacks,
+            rawQuery = "yellow flash",
+            category = ThemeFilterCategory.NARUTO,
+            savedThemeIds = emptySet(),
+            installedThemeIds = setOf("minato_yellow_flash"),
+            collectionId = "naruto"
+        )
+        assertEquals(listOf(MinatoYellowFlashPack), minatoSearchHits)
     }
 }

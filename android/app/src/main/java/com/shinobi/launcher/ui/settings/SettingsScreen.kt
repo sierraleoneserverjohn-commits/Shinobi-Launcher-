@@ -548,6 +548,98 @@ fun ShinobiSettingsContent(
                 }
             }
 
+            if (pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH) {
+                item(key = "sec_minato") {
+                    SettingsSectionBlock(
+                        iconRes = R.drawable.ic_emblem_flying_raijin,
+                        title = "Minato Namikaze Edition",
+                        subtitle = "Dedicated wallpaper, Fourth Hokage clock, Yellow Flash teleportation, Flying Raijin, Rasengan & particles (isolated from other themes)"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFFF5C542).copy(alpha = 0.60f))
+                            ) {
+                                Text("Minato Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
+                            }
+                            if (!settings.customWallpaperUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                                ) {
+                                    Text("Use Default Art", color = Color(0xFFFFD84D), maxLines = 1)
+                                }
+                            }
+                        }
+                        SegmentRow(
+                            label = "Fourth Hokage clock appearance",
+                            options = ClockStyle.entries.map {
+                                it to when (it) {
+                                    ClockStyle.EDITORIAL_STACK -> "Flash Bold"
+                                    ClockStyle.CLASSIC_INLINE -> "Inline"
+                                    ClockStyle.MINIMAL_COMPACT -> "Compact"
+                                }
+                            },
+                            selected = settings.clockStyle,
+                            onSelect = { style -> onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
+                        SwitchRow(
+                            title = "24-hour Hokage clock",
+                            subtitle = "Display hours 00–23 on the Fourth Hokage timepiece",
+                            checked = settings.use24HourClock,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                        )
+                        SettingsDivider()
+                        SegmentRow(
+                            label = "Yellow Flash animation intensity",
+                            options = AnimationIntensity.entries.map { it to it.displayName },
+                            selected = settings.minatoEffectIntensity,
+                            onSelect = { level -> onUpdateSettings { it.copy(minatoEffectIntensity = level) } }
+                        )
+                        SwitchRow(
+                            title = "Yellow Flash teleportation",
+                            subtitle = "Minato cutout flashes out in golden speedlight bursts and teleports across the frame",
+                            checked = settings.minatoTeleportEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoTeleportEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Flying Raijin kunai & seals",
+                            subtitle = "Three-pronged Flying Raijin kunai trajectories and Hiraishin formula rings",
+                            checked = settings.minatoRaijinSealsEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoRaijinSealsEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Swirling Rasengan core",
+                            subtitle = "Multi-layered rotating electric-blue Rasengan orb with directional vortex highlights",
+                            checked = settings.minatoRasenganEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoRasenganEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Golden chakra particles",
+                            subtitle = "Drifting golden chakra motes and flash sparks rising through the scene",
+                            checked = settings.minatoParticlesEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoParticlesEnabled = c) } }
+                        )
+                        SettingsDivider()
+                        SwitchRow(
+                            title = "Haptic feedback",
+                            subtitle = "Tactile impulse when activating Flying Raijin navigation seals",
+                            checked = settings.minatoHapticFeedbackEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoHapticFeedbackEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Reduced motion (Minato Edition)",
+                            subtitle = "Pauses teleportation snaps, kunai trajectories, Rasengan spin, particles & depth motion",
+                            checked = settings.minatoReducedMotion,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(minatoReducedMotion = c) } }
+                        )
+                    }
+                }
+            }
+
             // C. HOME SCREEN
             item(key = "sec_home") {
                 SettingsSectionBlock(

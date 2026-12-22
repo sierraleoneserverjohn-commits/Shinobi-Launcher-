@@ -8,10 +8,14 @@ import com.shinobi.launcher.core.model.AppCategory
 import com.shinobi.launcher.core.model.AppEntry
 import com.shinobi.launcher.core.model.HomeShortcutType
 import com.shinobi.launcher.theme.ThemePackRegistry
+import com.shinobi.launcher.theme.resolveMotivationalQuote
 import com.shinobi.launcher.theme.packs.ItachiUchihaPack
+import com.shinobi.launcher.theme.packs.JiraiyaLegendaryToadSagePack
+import com.shinobi.launcher.theme.packs.KakashiCopyNinjaPack
 import com.shinobi.launcher.theme.packs.MinatoYellowFlashPack
 import com.shinobi.launcher.theme.packs.NarutoKuramaPack
 import com.shinobi.launcher.theme.packs.NarutoSageModePack
+import com.shinobi.launcher.theme.packs.SasukeUltimateShadowPack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,12 +54,32 @@ class ShinobiDomainLogicTest {
         assertTrue(availableCollections.any { it.id == "itachi" && it.isAvailable })
 
         val narutoPacks = ThemePackRegistry.packsInCollection("naruto")
-        assertEquals(listOf(NarutoSageModePack, NarutoKuramaPack, MinatoYellowFlashPack), narutoPacks)
+        assertEquals(
+            listOf(
+                NarutoSageModePack,
+                NarutoKuramaPack,
+                MinatoYellowFlashPack,
+                SasukeUltimateShadowPack,
+                JiraiyaLegendaryToadSagePack,
+                KakashiCopyNinjaPack
+            ),
+            narutoPacks
+        )
         assertTrue(narutoPacks.contains(NarutoSageModePack))
         assertTrue(narutoPacks.contains(NarutoKuramaPack))
         assertTrue(narutoPacks.contains(MinatoYellowFlashPack))
+        assertTrue(narutoPacks.contains(SasukeUltimateShadowPack))
+        assertTrue(narutoPacks.contains(JiraiyaLegendaryToadSagePack))
+        assertTrue(narutoPacks.contains(KakashiCopyNinjaPack))
         assertEquals(
-            listOf("naruto_sage_mode", "naruto_kurama", "minato_yellow_flash"),
+            listOf(
+                "naruto_sage_mode",
+                "naruto_kurama",
+                "minato_yellow_flash",
+                "sasuke_ultimate_shadow",
+                "jiraiya_legendary_toad_sage",
+                "kakashi_copy_ninja"
+            ),
             narutoPacks.map { it.themeId }
         )
 
@@ -65,9 +89,20 @@ class ShinobiDomainLogicTest {
         assertEquals(NarutoSageModePack, ThemePackRegistry.findById("naruto_sage_mode"))
         assertEquals(NarutoKuramaPack, ThemePackRegistry.findById("naruto_kurama"))
         assertEquals(MinatoYellowFlashPack, ThemePackRegistry.findById("minato_yellow_flash"))
+        assertEquals(SasukeUltimateShadowPack, ThemePackRegistry.findById("sasuke_ultimate_shadow"))
+        assertEquals(JiraiyaLegendaryToadSagePack, ThemePackRegistry.findById("jiraiya_legendary_toad_sage"))
+        assertEquals(KakashiCopyNinjaPack, ThemePackRegistry.findById("kakashi_copy_ninja"))
         assertEquals(ItachiUchihaPack, ThemePackRegistry.findById("itachi_akatsuki"))
         assertEquals(
-            listOf(NarutoSageModePack, NarutoKuramaPack, MinatoYellowFlashPack, ItachiUchihaPack),
+            listOf(
+                NarutoSageModePack,
+                NarutoKuramaPack,
+                MinatoYellowFlashPack,
+                SasukeUltimateShadowPack,
+                JiraiyaLegendaryToadSagePack,
+                KakashiCopyNinjaPack,
+                ItachiUchihaPack
+            ),
             ThemePackRegistry.availablePacks
         )
 
@@ -454,7 +489,7 @@ class ShinobiDomainLogicTest {
     }
 
     @Test
-    fun allFourThemesDeclareDistinctPageZeroVariantsWhileSharingRegistry() {
+    fun allFiveThemesDeclareDistinctPageZeroVariantsWhileSharingRegistry() {
         assertEquals(
             com.shinobi.launcher.theme.HomeLayoutVariant.SAGE_MODE,
             NarutoSageModePack.layoutVariant
@@ -468,12 +503,27 @@ class ShinobiDomainLogicTest {
             MinatoYellowFlashPack.layoutVariant
         )
         assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.SASUKE_SHADOW,
+            SasukeUltimateShadowPack.layoutVariant
+        )
+        assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.JIRAIYA_SAGE,
+            JiraiyaLegendaryToadSagePack.layoutVariant
+        )
+        assertEquals(
+            com.shinobi.launcher.theme.HomeLayoutVariant.KAKASHI_COPY_NINJA,
+            KakashiCopyNinjaPack.layoutVariant
+        )
+        assertEquals(
             com.shinobi.launcher.theme.HomeLayoutVariant.ITACHI_MANGEKYO,
             ItachiUchihaPack.layoutVariant
         )
         assertTrue(ThemePackRegistry.availablePacks.all { it.themeId.isNotBlank() })
         assertEquals(HomeShortcutType.entries.size, ItachiUchihaPack.shortcutVisuals.size)
         assertEquals(HomeShortcutType.entries.size, MinatoYellowFlashPack.shortcutVisuals.size)
+        assertEquals(HomeShortcutType.entries.size, SasukeUltimateShadowPack.shortcutVisuals.size)
+        assertEquals(HomeShortcutType.entries.size, JiraiyaLegendaryToadSagePack.shortcutVisuals.size)
+        assertEquals(HomeShortcutType.entries.size, KakashiCopyNinjaPack.shortcutVisuals.size)
 
         val itachiSearchHits = ShinobiDomainLogic.filterThemePacks(
             packs = ThemePackRegistry.availablePacks,
@@ -494,5 +544,65 @@ class ShinobiDomainLogicTest {
             collectionId = "naruto"
         )
         assertEquals(listOf(MinatoYellowFlashPack), minatoSearchHits)
+
+        val sasukeSearchHits = ShinobiDomainLogic.filterThemePacks(
+            packs = ThemePackRegistry.availablePacks,
+            rawQuery = "ultimate shadow",
+            category = ThemeFilterCategory.NARUTO,
+            savedThemeIds = emptySet(),
+            installedThemeIds = setOf("sasuke_ultimate_shadow"),
+            collectionId = "naruto"
+        )
+        assertEquals(listOf(SasukeUltimateShadowPack), sasukeSearchHits)
+
+        val jiraiyaSearchHits = ShinobiDomainLogic.filterThemePacks(
+            packs = ThemePackRegistry.availablePacks,
+            rawQuery = "toad sage",
+            category = ThemeFilterCategory.NARUTO,
+            savedThemeIds = emptySet(),
+            installedThemeIds = setOf("jiraiya_legendary_toad_sage"),
+            collectionId = "naruto"
+        )
+        assertEquals(listOf(JiraiyaLegendaryToadSagePack), jiraiyaSearchHits)
+
+        val kakashiSearchHits = ShinobiDomainLogic.filterThemePacks(
+            packs = ThemePackRegistry.availablePacks,
+            rawQuery = "copy ninja",
+            category = ThemeFilterCategory.NARUTO,
+            savedThemeIds = emptySet(),
+            installedThemeIds = setOf("kakashi_copy_ninja"),
+            collectionId = "naruto"
+        )
+        assertEquals(listOf(KakashiCopyNinjaPack), kakashiSearchHits)
+    }
+
+    @Test
+    fun allThemesProvideIsolatedMotivationalQuotesWithSafeRotation() {
+        val expectedCounts = mapOf(
+            "naruto_sage_mode" to 5,
+            "naruto_kurama" to 5,
+            "itachi_akatsuki" to 6,
+            "minato_yellow_flash" to 5,
+            "sasuke_ultimate_shadow" to 5,
+            "jiraiya_legendary_toad_sage" to 5,
+            "kakashi_copy_ninja" to 6
+        )
+        val ownersByQuote = mutableMapOf<String, String>()
+
+        ThemePackRegistry.availablePacks.forEach { pack ->
+            val expectedCount = expectedCounts[pack.themeId]
+            assertEquals("Quote count mismatch for ${pack.themeId}", expectedCount, pack.motivationalQuotes.size)
+            assertTrue(pack.motivationalQuotes.all { it.isNotBlank() })
+            assertEquals(pack.motivationalQuotes.first(), pack.resolveMotivationalQuote(0))
+            assertEquals(pack.motivationalQuotes.first(), pack.resolveMotivationalQuote(pack.motivationalQuotes.size))
+            assertEquals(pack.motivationalQuotes.last(), pack.resolveMotivationalQuote(-1))
+            pack.motivationalQuotes.forEach { quote ->
+                val prevOwner = ownersByQuote.put(quote, pack.themeId)
+                assertTrue(
+                    "Quote '$quote' duplicated between $prevOwner and ${pack.themeId}",
+                    prevOwner == null
+                )
+            }
+        }
     }
 }

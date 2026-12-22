@@ -1,14 +1,16 @@
-import { ArrowLeft, Bookmark, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, AlertTriangle } from 'lucide-react';
 import type { LauncherSettings, ThemePackItem } from '../data/themes';
 import { ShortcutEmblem } from '../components/ShinobiBrand';
 import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
-import ShinobiHomeContent from '../components/ShinobiHomeContent';
-import KuramaHomeContent from '../components/KuramaHomeContent';
+import {
+  describeThemeLayoutVariant,
+  ThemeHomeRenderer,
+} from '../components/ThemeRendererRegistry';
 
 /**
- * Mirrors `ui/hub/ThemeDetailScreen.kt` (Phase 1 & 2 Live Preview Fix):
- * The Home Layout tile renders the REAL shared layout component
- * (`ShinobiHomeContent` or `KuramaHomeContent`) in miniature mode!
+ * Mirrors `ui/hub/ThemeDetailScreen.kt`:
+ * Renders the REAL shared layout component from `ThemeRendererRegistry`
+ * (`Sage Mode`, `Kurama`, `Itachi`, `Minato`, or `DynamicThemeHomeContent` for future packs).
  */
 export default function ThemeDetailScreen({
   pack,
@@ -47,6 +49,8 @@ export default function ThemeDetailScreen({
             transformation={pack.transformation}
             slotLabel={`${pack.transformation} hero portrait`}
             expectedFilename={pack.expectedAssets.detailHero}
+            accent={pack.primaryAccent}
+            secondaryAccent={pack.secondaryAccent}
             variant="hero"
             className="absolute inset-0"
           />
@@ -85,14 +89,14 @@ export default function ThemeDetailScreen({
             <div className="space-y-1">
               <div className="flex items-center gap-1.5 text-[10.5px] font-semibold">
                 {isActive && <CheckCircle2 className="w-3.5 h-3.5 text-[#5FA36E]" />}
-                <span className={isActive ? 'text-[#5FA36E]' : 'text-[#F0B342]'}>
+                <span style={{ color: isActive ? '#5FA36E' : pack.secondaryAccent }}>
                   {isActive ? 'Active collection' : 'Built-in · Ready to apply'}
                 </span>
               </div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#F5EFE3] leading-tight">
                 {pack.character}
               </h1>
-              <p className="text-xs font-medium text-[#F0B342]">
+              <p className="text-xs font-medium" style={{ color: pack.secondaryAccent }}>
                 {pack.collectionName} · {pack.transformation}
               </p>
             </div>
@@ -102,7 +106,20 @@ export default function ThemeDetailScreen({
         <div className="px-4 space-y-5 mt-1">
           <p className="text-xs text-[#C7BFB0] leading-relaxed">{pack.description}</p>
 
-          {/* Side-by-side Live Home Layout (shared component!) & Wallpaper */}
+          {!pack.assetStatus.isComplete && (
+            <div className="rounded-[14px] border border-[#E05252]/40 bg-[#E05252]/10 p-3 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-[#E05252] shrink-0 mt-0.5" />
+              <div className="text-[11px] text-[#F5EFE3] leading-relaxed">
+                Missing asset{pack.assetStatus.missing.length === 1 ? '' : 's'} in{' '}
+                <span className="font-mono text-[#E0C8B8]">android/app/src/main/assets/</span>:{' '}
+                <span className="font-mono text-[#FCA5A5] break-all">
+                  {pack.assetStatus.missing.join(', ')}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Side-by-side Live Home Layout (shared ThemeHomeRenderer!) & Wallpaper */}
           <section className="grid grid-cols-2 gap-3">
             <div
               role="button"
@@ -119,25 +136,14 @@ export default function ThemeDetailScreen({
               style={{ borderColor: `${pack.secondaryAccent}58` }}
             >
               <div className="absolute inset-0 pointer-events-none" aria-hidden="true" inert>
-                {pack.layoutVariant === 'kurama_orbit' ? (
-                  <KuramaHomeContent
-                    pack={pack}
-                    settings={settings}
-                    batteryPercent={batteryPercent}
-                    isCharging={isCharging}
-                    customWallpaperUrl={customWallpaperUrl}
-                    miniature
-                  />
-                ) : (
-                  <ShinobiHomeContent
-                    pack={pack}
-                    settings={settings}
-                    batteryPercent={batteryPercent}
-                    isCharging={isCharging}
-                    customWallpaperUrl={customWallpaperUrl}
-                    miniature
-                  />
-                )}
+                <ThemeHomeRenderer
+                  pack={pack}
+                  settings={settings}
+                  batteryPercent={batteryPercent}
+                  isCharging={isCharging}
+                  customWallpaperUrl={customWallpaperUrl}
+                  miniature
+                />
               </div>
               <div
                 className="absolute inset-x-0 bottom-0 h-14 pointer-events-none"
@@ -159,11 +165,16 @@ export default function ThemeDetailScreen({
               onClick={onPreview}
               className="group relative h-[215px] rounded-[18px] overflow-hidden border border-white/12 text-left cursor-pointer"
             >
-              <img
+              <CharacterArtworkSlot
                 src={customWallpaperUrl || pack.artworkUrls.previewWallpaper}
                 alt={`${pack.character} wallpaper preview`}
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-top"
+                character={pack.character}
+                transformation={pack.transformation}
+                expectedFilename={pack.expectedAssets.previewWallpaper}
+                accent={pack.primaryAccent}
+                secondaryAccent={pack.secondaryAccent}
+                variant="wallpaper"
+                className="absolute inset-0"
               />
               <div
                 className="absolute inset-0 pointer-events-none"
@@ -174,7 +185,9 @@ export default function ThemeDetailScreen({
               />
               <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-[#F5EFE3]">Wallpaper</span>
-                <span className="text-[10px] font-medium text-[#F0B342]">HD</span>
+                <span className="text-[10px] font-medium" style={{ color: pack.secondaryAccent }}>
+                  HD
+                </span>
               </div>
             </button>
           </section>
@@ -185,14 +198,17 @@ export default function ThemeDetailScreen({
               <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
                 Icon Collection
               </h2>
-              <span className="text-[10.5px] text-[#888277]">7 custom emblems</span>
+              <span className="text-[10.5px] text-[#888277]">
+                {pack.emblems.length} custom emblems
+              </span>
             </div>
             <div className="grid grid-cols-7 gap-1.5">
               {pack.emblems.map((emblem) => (
                 <div
-                  key={emblem.label}
+                  key={`${emblem.slot}-${emblem.label}`}
                   title={emblem.label}
-                  className="aspect-square rounded-[11px] border border-[#F0B342]/20 bg-[#151820] flex items-center justify-center"
+                  className="aspect-square rounded-[11px] border bg-[#151820] flex items-center justify-center"
+                  style={{ borderColor: `${pack.secondaryAccent}33` }}
                 >
                   <ShortcutEmblem name={emblem.key} color={emblem.color} size={16} />
                 </div>
@@ -208,7 +224,7 @@ export default function ThemeDetailScreen({
             <div className="h-3 w-full rounded-full overflow-hidden flex border border-white/10">
               {pack.palette.map((c) => (
                 <span
-                  key={c.hex}
+                  key={`${c.name}-${c.hex}`}
                   title={`${c.name} ${c.hex}`}
                   className="flex-1 h-full"
                   style={{ backgroundColor: c.hex }}
@@ -216,9 +232,7 @@ export default function ThemeDetailScreen({
               ))}
             </div>
             <p className="text-[10.5px] text-[#888277]">
-              {pack.layoutVariant === 'kurama_orbit'
-                ? 'Nine-Tails eye clock · Curved Chakra Orbit arc · Volcanic crimson-gold drawer'
-                : 'Live clock styles · Permanent Sage Mode shortcut cards · Translucent drawer'}
+              {describeThemeLayoutVariant(pack)}
             </p>
           </section>
         </div>
@@ -236,8 +250,11 @@ export default function ThemeDetailScreen({
         <button
           type="button"
           onClick={onApply}
-          className="flex-[1.4] h-10 rounded-[12px] text-xs font-semibold text-[#F5EFE3] cursor-pointer"
-          style={{ backgroundColor: pack.primaryAccent }}
+          className="flex-[1.4] h-10 rounded-[12px] text-xs font-semibold cursor-pointer"
+          style={{
+            backgroundColor: pack.primaryAccent,
+            color: pack.id === 'minato_yellow_flash' ? '#080A10' : '#F5EFE3',
+          }}
         >
           {isActive ? 'Open Active Home' : 'Apply Theme'}
         </button>

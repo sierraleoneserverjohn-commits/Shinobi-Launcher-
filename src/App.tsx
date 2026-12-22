@@ -16,7 +16,10 @@ import {
 } from 'lucide-react';
 import {
   ACTIVE_THEME_PACKS,
+  ANIME_COLLECTIONS,
+  DEFAULT_PACK_ID,
   DEFAULT_SETTINGS,
+  resolveThemePackStrict,
   type ClockStyle,
   type DemoAppEntry,
   type DockStyle,
@@ -30,6 +33,7 @@ import {
 import PhoneFrame from './components/PhoneFrame';
 import BottomNav, { type NavTab } from './components/BottomNav';
 import SplashScreen from './components/SplashScreen';
+import ThemeMissingState from './components/ThemeMissingState';
 import DiscoverScreen from './screens/DiscoverScreen';
 import ThemesScreen from './screens/ThemesScreen';
 import SavedScreen from './screens/SavedScreen';
@@ -67,21 +71,22 @@ export default function App() {
     ...readStorage<Partial<LauncherSettings>>(STORAGE_KEYS.settings, {}),
   }));
   const [savedIds, setSavedIds] = useState<string[]>(() =>
-    readStorage<string[]>(STORAGE_KEYS.saved, ['naruto_sage_mode'])
+    readStorage<string[]>(STORAGE_KEYS.saved, [DEFAULT_PACK_ID])
   );
   const [recentIds, setRecentIds] = useState<string[]>(() =>
-    readStorage<string[]>(STORAGE_KEYS.recent, ['naruto_sage_mode'])
+    readStorage<string[]>(STORAGE_KEYS.recent, [DEFAULT_PACK_ID])
   );
   const [isDefaultHome, setIsDefaultHome] = useState<boolean>(() =>
     readStorage<boolean>(STORAGE_KEYS.defaultHome, true)
   );
   const [activePackId, setActivePackId] = useState<string>(() =>
-    readStorage<string>(STORAGE_KEYS.activeTheme, 'naruto_sage_mode')
+    readStorage<string>(STORAGE_KEYS.activeTheme, DEFAULT_PACK_ID)
   );
   const [themeSnapshots, setThemeSnapshots] = useState<Record<string, ThemePreferencesSnapshot>>(
     () => readStorage<Record<string, ThemePreferencesSnapshot>>(STORAGE_KEYS.themeSnapshots, {})
   );
   const [previewPackId, setPreviewPackId] = useState<string | null>(null);
+  const [themesFilter, setThemesFilter] = useState<string>('all');
 
   // Simulated Android system state (browser cannot read hardware battery/ROLE_HOME)
   const [batteryPercent, setBatteryPercent] = useState<number>(84);
@@ -155,19 +160,24 @@ export default function App() {
     }
   }, [themeSnapshots]);
 
-  const activePack =
-    ACTIVE_THEME_PACKS.find((p) => p.id === activePackId) ?? ACTIVE_THEME_PACKS[0];
-  const displayedHomePack =
-    (previewPackId && ACTIVE_THEME_PACKS.find((p) => p.id === previewPackId)) || activePack;
+  const activeResolution = resolveThemePackStrict(ACTIVE_THEME_PACKS, activePackId);
+  const displayedHomeResolution = previewPackId
+    ? resolveThemePackStrict(ACTIVE_THEME_PACKS, previewPackId)
+    : activeResolution;
+  const activePack = activeResolution.ok ? activeResolution.pack : null;
 
   const applyThemeWithSnapshot = useCallback(
     (targetThemeId: string) => {
+      const targetResolution = resolveThemePackStrict(ACTIVE_THEME_PACKS, targetThemeId);
+      if (!targetResolution.ok) {
+        showToast(`Theme not registered: ${targetThemeId}`);
+        return;
+      }
       if (targetThemeId === activePackId) {
         setPreviewPackId(null);
         return;
       }
-      const nextPack = ACTIVE_THEME_PACKS.find((p) => p.id === targetThemeId);
-      if (!nextPack) return;
+      const nextPack = targetResolution.pack;
 
       // Snapshot outgoing theme's appearance preferences before restoring incoming theme
       const outgoingSnapshot: ThemePreferencesSnapshot = {
@@ -228,11 +238,14 @@ export default function App() {
     setView({ kind: 'home', previewOverlay });
   }, []);
 
-  const openHub = useCallback((tab: NavTab) => {
+  const openHub = useCallback((tab: NavTab, collectionFilter?: string) => {
     setDrawerOpen(false);
     setPreviewPackId(null);
     setAssigningSlot(null);
     setAssigningOrbitSlot(null);
+    if (tab === 'themes') {
+      setThemesFilter(collectionFilter ? `col:${collectionFilter}` : 'all');
+    }
     setView({ kind: 'hub', tab });
   }, []);
 
@@ -246,13 +259,14 @@ export default function App() {
   const handleClearHistory = useCallback(() => {
     setSettings(DEFAULT_SETTINGS);
     setThemeSnapshots({});
-    setActivePackId('naruto_sage_mode');
+    setActivePackId(DEFAULT_PACK_ID);
     setPreviewPackId(null);
     setRecentIds([]);
-    setSavedIds(['naruto_sage_mode']);
+    setSavedIds([DEFAULT_PACK_ID]);
     setCustomWallpaperUrl(null);
     setActivePageIndex(0);
     setIsDefaultHome(true);
+    setThemesFilter('all');
     showToast('Reset preview preferences to defaults');
   }, [showToast]);
 
@@ -273,11 +287,16 @@ export default function App() {
         </p>
       </div>
 
-      {/* Theme Edition Switcher (Sage Mode ↔ Kurama Edition) */}
+      {/* Dynamic Theme Edition Switcher — auto-populated from ThemePackRegistry.kt */}
       <section className="space-y-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C7BFB0]">
-          Active Edition
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C7BFB0]">
+            Active Edition
+          </h3>
+          <span className="text-[10px] font-mono text-[#888277]">
+            {ACTIVE_THEME_PACKS.length} packs
+          </span>
+        </div>
         <div className="grid grid-cols-2 gap-1.5">
           {ACTIVE_THEME_PACKS.map((pack) => {
             const isSelected = pack.id === activePackId;
@@ -290,20 +309,20 @@ export default function App() {
                   openHome(false, false);
                   setMobileControlsOpen(false);
                 }}
-                className="h-10 px-2.5 rounded-[11px] border text-left cursor-pointer transition-colors"
+                className="h-11 px-2.5 rounded-[11px] border text-left cursor-pointer transition-colors"
                 style={{
                   backgroundColor: isSelected ? `${pack.primaryAccent}2E` : '#12151C',
                   borderColor: isSelected ? `${pack.secondaryAccent}99` : 'rgba(255,255,255,0.08)',
                 }}
               >
                 <span className="block text-[11px] font-bold text-[#F5EFE3] truncate">
-                  {pack.layoutVariant === 'kurama_orbit' ? 'Kurama Edition' : 'Sage Mode'}
+                  {pack.character}
                 </span>
                 <span
                   className="block text-[9px] truncate"
                   style={{ color: isSelected ? pack.secondaryAccent : '#888277' }}
                 >
-                  {pack.layoutVariant === 'kurama_orbit' ? 'Nine-Tails Orbit' : '2x2 Cards'}
+                  {pack.transformation}
                 </span>
               </button>
             );
@@ -597,37 +616,50 @@ export default function App() {
             />
           )}
 
-          {view.kind === 'home' && (
-            <LauncherHomePreview
-              pack={displayedHomePack}
-              settings={settings}
-              batteryPercent={batteryPercent}
-              isCharging={isCharging}
-              customWallpaperUrl={customWallpaperUrl}
-              isPreviewOverlay={view.previewOverlay}
-              activePageIndex={activePageIndex}
-              onPageChange={setActivePageIndex}
-              onBackToHub={() => openHub('discover')}
-              onOpenSettings={() => openHub('settings')}
-              onUpdateSettings={updateSettings}
-              onLaunchApp={handleLaunchApp}
-              onShowToast={showToast}
-              assigningSlot={assigningSlot}
-              onOpenAssignSlot={setAssigningSlot}
-              onCloseAssignSlot={() => setAssigningSlot(null)}
-              assigningOrbitSlot={assigningOrbitSlot}
-              onOpenAssignOrbitSlot={setAssigningOrbitSlot}
-              onCloseAssignOrbitSlot={() => setAssigningOrbitSlot(null)}
-              drawerOpen={drawerOpen}
-              onDrawerOpenChange={setDrawerOpen}
-            />
-          )}
+          {view.kind === 'home' &&
+            (displayedHomeResolution.ok ? (
+              <LauncherHomePreview
+                pack={displayedHomeResolution.pack}
+                settings={settings}
+                batteryPercent={batteryPercent}
+                isCharging={isCharging}
+                customWallpaperUrl={customWallpaperUrl}
+                isPreviewOverlay={view.previewOverlay}
+                activePageIndex={activePageIndex}
+                onPageChange={setActivePageIndex}
+                onBackToHub={() => openHub('discover')}
+                onOpenSettings={() => openHub('settings')}
+                onUpdateSettings={updateSettings}
+                onLaunchApp={handleLaunchApp}
+                onShowToast={showToast}
+                assigningSlot={assigningSlot}
+                onOpenAssignSlot={setAssigningSlot}
+                onCloseAssignSlot={() => setAssigningSlot(null)}
+                assigningOrbitSlot={assigningOrbitSlot}
+                onOpenAssignOrbitSlot={setAssigningOrbitSlot}
+                onCloseAssignOrbitSlot={() => setAssigningOrbitSlot(null)}
+                drawerOpen={drawerOpen}
+                onDrawerOpenChange={setDrawerOpen}
+              />
+            ) : (
+              <ThemeMissingState
+                requestedId={displayedHomeResolution.requestedId}
+                reason={displayedHomeResolution.reason}
+                availableIds={displayedHomeResolution.availableIds}
+                onReturnToThemes={() => openHub('themes')}
+                onSelectValidTheme={(id) => {
+                  applyThemeWithSnapshot(id);
+                  openHome(false, false);
+                }}
+              />
+            ))}
 
           {view.kind === 'hub' && (
             <div className="flex-1 min-h-0 flex flex-col bg-[#090A0D]">
               {view.tab === 'discover' && (
                 <DiscoverScreen
                   packs={ACTIVE_THEME_PACKS}
+                  collections={ANIME_COLLECTIONS}
                   activePackId={activePackId}
                   savedIds={savedIds}
                   recentIds={recentIds}
@@ -637,12 +669,14 @@ export default function App() {
                   onOpenPack={openDetail}
                   onOpenCustomize={() => openHub('settings')}
                   onToggleSave={toggleSave}
-                  onOpenCollection={() => openHub('themes')}
+                  onOpenCollection={(collectionId) => openHub('themes', collectionId)}
                 />
               )}
               {view.tab === 'themes' && (
                 <ThemesScreen
                   packs={ACTIVE_THEME_PACKS}
+                  collections={ANIME_COLLECTIONS}
+                  initialFilter={themesFilter}
                   activePackId={activePackId}
                   savedIds={savedIds}
                   onOpenPack={openDetail}
@@ -683,7 +717,7 @@ export default function App() {
                   }}
                   onClearWallpaper={() => {
                     setCustomWallpaperUrl(null);
-                    showToast(`Restored ${activePack.character} wallpaper`);
+                    showToast(`Restored ${activePack?.character ?? 'theme'} wallpaper`);
                   }}
                   onReplaySplash={() => setView({ kind: 'splash' })}
                   onClearHistory={handleClearHistory}
@@ -704,26 +738,39 @@ export default function App() {
             </div>
           )}
 
-          {view.kind === 'detail' && (
-            <ThemeDetailScreen
-              pack={
-                ACTIVE_THEME_PACKS.find((p) => p.id === view.packId) ?? activePack
+          {view.kind === 'detail' &&
+            (() => {
+              const detailResolution = resolveThemePackStrict(ACTIVE_THEME_PACKS, view.packId);
+              if (!detailResolution.ok) {
+                return (
+                  <ThemeMissingState
+                    requestedId={detailResolution.requestedId}
+                    reason={detailResolution.reason}
+                    availableIds={detailResolution.availableIds}
+                    onReturnToThemes={() => openHub('themes')}
+                    onSelectValidTheme={(id) => openDetail(id)}
+                  />
+                );
               }
-              settings={settings}
-              batteryPercent={batteryPercent}
-              isCharging={isCharging}
-              customWallpaperUrl={customWallpaperUrl}
-              isActive={view.packId === activePackId}
-              isSaved={savedIds.includes(view.packId)}
-              onBack={() => openHub('themes')}
-              onToggleSave={() => toggleSave(view.packId)}
-              onPreview={() => openHome(true, false, view.packId)}
-              onApply={() => {
-                applyThemeWithSnapshot(view.packId);
-                openHome(false, false);
-              }}
-            />
-          )}
+              return (
+                <ThemeDetailScreen
+                  pack={detailResolution.pack}
+                  settings={settings}
+                  batteryPercent={batteryPercent}
+                  isCharging={isCharging}
+                  customWallpaperUrl={customWallpaperUrl}
+                  isActive={detailResolution.pack.id === activePackId}
+                  isSaved={savedIds.includes(detailResolution.pack.id)}
+                  onBack={() => openHub('themes')}
+                  onToggleSave={() => toggleSave(detailResolution.pack.id)}
+                  onPreview={() => openHome(true, false, detailResolution.pack.id)}
+                  onApply={() => {
+                    applyThemeWithSnapshot(detailResolution.pack.id);
+                    openHome(false, false);
+                  }}
+                />
+              );
+            })()}
 
           {/* In-phone Toast Feedback */}
           {toast && (

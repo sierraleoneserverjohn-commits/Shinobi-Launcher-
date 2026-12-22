@@ -24,7 +24,7 @@ import {
   DEMO_INSTALLED_APPS,
   getDemoApp,
   getGridCapacity,
-  getSageGreeting,
+  resolvePackQuote,
   type AppCategory,
   type DemoAppEntry,
   type HomeCardSlotConfig,
@@ -195,11 +195,13 @@ function SageClockWidget({
   use24Hour,
   showGreeting,
   now,
+  quote,
 }: {
   clockStyle: LauncherSettings['clockStyle'];
   use24Hour: boolean;
   showGreeting: boolean;
   now: Date;
+  quote: string;
 }) {
   const rawHour = now.getHours();
   const displayHour = use24Hour
@@ -207,7 +209,7 @@ function SageClockWidget({
     : String(rawHour % 12 || 12).padStart(2, '0');
   const minutes = String(now.getMinutes()).padStart(2, '0');
   const amPm = rawHour >= 12 ? 'PM' : 'AM';
-  const greeting = getSageGreeting(rawHour);
+  const greeting = quote;
 
   if (clockStyle === 'inline') {
     return (
@@ -321,11 +323,11 @@ function PermanentShortcutCard({
 
   const bgImage =
     slot.slotId === 'gallery'
-      ? pack.artworkUrls.detailHero
+      ? (pack.artworkUrls.detailHero ?? undefined)
       : slot.slotId === 'music'
-        ? pack.artworkUrls.discoverHero
+        ? (pack.artworkUrls.discoverHero ?? undefined)
         : slot.slotId === 'customize'
-          ? pack.artworkUrls.coverPortrait
+          ? (pack.artworkUrls.coverPortrait ?? undefined)
           : null;
 
   return (
@@ -542,8 +544,20 @@ export default function ShinobiHomeContent({
     !settings.batterySaver &&
     !settings.reducedMotion &&
     settings.animationIntensity !== 'off';
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  useEffect(() => {
+    setQuoteIndex(0);
+  }, [pack.id]);
+  useEffect(() => {
+    if (miniature || !allowAnimation || pack.motivationalQuotes.length <= 1) return;
+    const t = window.setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % pack.motivationalQuotes.length);
+    }, 8_000);
+    return () => window.clearInterval(t);
+  }, [miniature, allowAnimation, pack.id, pack.motivationalQuotes.length]);
+  const activeQuote = resolvePackQuote(pack, quoteIndex, now.getHours());
 
-  const wallpaper = customWallpaperUrl || pack.artworkUrls.homeWallpaper;
+  const wallpaper = customWallpaperUrl || pack.artworkUrls.homeWallpaper || undefined;
   const dateLabel = useMemo(
     () =>
       now.toLocaleDateString('en-US', {
@@ -773,6 +787,7 @@ export default function ShinobiHomeContent({
                 use24Hour={settings.use24Hour}
                 showGreeting={settings.showGreeting && !miniature}
                 now={now}
+                quote={activeQuote}
               />
             </div>
 
@@ -806,8 +821,8 @@ export default function ShinobiHomeContent({
                 >
                   <span className="w-7 h-7 rounded-full overflow-hidden ring-[1.5px] ring-[#F0B342] shrink-0">
                     <img
-                      src={pack.artworkUrls.characterCutout}
-                      alt="Naruto Sage Mode"
+                      src={pack.artworkUrls.characterCutout ?? undefined}
+                      alt={pack.editionTitle}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover object-top"
                     />

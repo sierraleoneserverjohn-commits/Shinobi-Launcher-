@@ -57,6 +57,7 @@ import com.shinobi.launcher.core.model.ClockStyle
 import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
+import com.shinobi.launcher.theme.resolveMotivationalQuote
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -377,10 +378,16 @@ fun MinatoHokageClock(
     val currentHour = remember(now) {
         Calendar.getInstance().apply { time = now }.get(Calendar.HOUR_OF_DAY)
     }
-    val greetingLine = remember(currentHour, pack) {
-        pack.greetingsByHour.firstOrNull {
-            currentHour in it.startHourInclusive until it.endHourExclusive
-        }?.line ?: pack.tagline
+    var quoteIndex by remember(pack.themeId) { mutableStateOf(0) }
+    LaunchedEffect(pack.themeId, pack.motivationalQuotes.size, animateEnabled) {
+        if (!animateEnabled || pack.motivationalQuotes.size <= 1) return@LaunchedEffect
+        while (true) {
+            delay(8_000L)
+            quoteIndex = (quoteIndex + 1) % pack.motivationalQuotes.size
+        }
+    }
+    val greetingLine = remember(currentHour, pack.themeId, quoteIndex) {
+        pack.resolveMotivationalQuote(rotationIndex = quoteIndex, fallbackHour = currentHour)
     }
 
     val digitSize = when (settings.clockStyle) {

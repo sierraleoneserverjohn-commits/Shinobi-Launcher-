@@ -240,13 +240,65 @@
       "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_CUTOUT_LAYER"
     },
     {
-      "assetId": "kakashi_hatake_pack",
+      "assetId": "sasuke_ultimate_shadow_pack",
+      "character": "Sasuke Uchiha",
+      "transformation": "Sasuke Uchiha Edition — Ultimate Shadow",
+      "filePath": "android/app/src/main/assets/themes/sasuke_ultimate_shadow/",
+      "bundledFiles": [
+        "sasuke_home.webp (9:16 portrait wallpaper, 768x1376)",
+        "sasuke_cutout.webp (3:4 hero portrait isolated on pure black, 765x1024)",
+        "sasuke_banner.webp (16:9 widescreen hero & discovery banner, 1280x714)",
+        "sasuke_detail.webp (3:4 dramatic detail & wallpaper preview, 768x1024)",
+        "sasuke_susanoo.webp (9:16 spectral purple Susanoo overlay on pure black for Screen blending, 768x1376)",
+        "sasuke_chidori.webp (1:1 electric-blue Chidori plasma overlay on pure black for Screen blending, 640x640)",
+        "sasuke_mangekyo.webp (1:1 canonical transparent RGBA Eternal Mangekyo Sharingan, 512x512)",
+        "sasuke_rinnegan.webp (1:1 canonical transparent RGBA 6-Tomoe Rinnegan, 512x512)"
+      ],
+      "missingLayeredAnimationAssets": [],
+      "assetPurpose": "Independent Sasuke Uchiha Edition — Ultimate Shadow theme pack with Eternal Mangekyo Sharingan & 6-Tomoe Rinnegan interactive eye crests, breathing screen-blended purple Susanoo armor, screen-blended Chidori plasma + organic Canvas branching lightning arcs, drifting violet/blue/crimson/silver chakra particles, circular Shadow arc navigation, obsidian-violet music bar, and gradient-trimmed dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested) plus mathematically rendered canonical eye emblems. Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_LAYERED_VFX_AND_EMBLEMS"
+    },
+    {
+      "assetId": "jiraiya_legendary_toad_sage_pack",
+      "character": "Jiraiya",
+      "transformation": "Jiraiya Edition — The Legendary Toad Sage",
+      "filePath": "android/app/src/main/assets/themes/jiraiya_legendary_toad_sage/",
+      "bundledFiles": [
+        "jiraiya_home.webp (9:16 seamless Mount Myoboku portrait wallpaper, 768x1376)",
+        "jiraiya_cutout.webp (3:4 Sage Mode portrait cutout with transparent alpha, 768x1024)",
+        "jiraiya_banner.webp (16:9 widescreen hero & discovery banner, 1280x714)",
+        "jiraiya_detail.webp (3:4 sunset stone-toad showcase artwork, 768x1024)",
+        "jiraiya_fukasaku_shima.webp (16:9 separated elder sage toads Fukasaku & Shima with transparent alpha, 1024x576)",
+        "jiraiya_gamabunta.webp (9:16 colossal Gamabunta summoning overlay on pure black for Screen blending, 768x1376)",
+        "jiraiya_rasengan.webp (1:1 multi-layer swirling Giant Rasengan vortex transparent RGBA, 512x512)",
+        "jiraiya_sage_eye.webp (1:1 canonical Toad Sage Mode eye emblem transparent RGBA, 512x512)"
+      ],
+      "missingLayeredAnimationAssets": [],
+      "assetPurpose": "Independent Jiraiya Edition — The Legendary Toad Sage theme pack with interactive Toad Sage eye activation, Sage Mode portrait crossfade, floating Fukasaku & Shima elder toads, screen-blended Gamabunta summoning atmosphere + smoke drift, multi-layer rotating Giant Rasengan, drifting golden sage motes, ivory/crimson rolled ninja-scroll navigation, warm charcoal music bar, and Toad Sage dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested) plus mathematically rendered Giant Rasengan and Toad Sage eye emblems. Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_LAYERED_VFX_AND_EMBLEMS"
+    },
+    {
+      "assetId": "kakashi_copy_ninja_pack",
       "character": "Kakashi Hatake",
-      "transformation": "Copy Ninja",
-      "filePath": "android/app/src/main/assets/themes/kakashi_hatake/",
-      "assetPurpose": "Future ThemePackRegistry pack — wallpaper, portrait, cutout, and 7 shortcut emblems.",
-      "sourceAndLicense": "UNSUPPLIED",
-      "verificationStatus": "MISSING_PLANNED_EDITION"
+      "transformation": "Kakashi Hatake Edition — The Copy Ninja",
+      "filePath": "android/app/src/main/assets/themes/kakashi_copy_ninja/",
+      "bundledFiles": [
+        "kakashi_home.webp (9:16 obsidian atmospheric portrait wallpaper with clean upper clock area, 768x1376)",
+        "kakashi_cutout.webp (3:4 Kakashi foreground portrait cutout with transparent alpha, 768x1024)",
+        "kakashi_banner.webp (16:9 widescreen hero & discovery banner, 1280x714)",
+        "kakashi_detail.webp (3:4 dynamic Raikiri & Susanoo showcase artwork, 768x1024)",
+        "kakashi_susanoo.webp (9:16 cerulean-blue & deep-violet samurai Susanoo overlay on pure black for Screen blending, 768x1376)",
+        "kakashi_raikiri.webp (1:1 branching electric-blue Raikiri plasma orb on pure black for Screen blending, 640x640)",
+        "kakashi_sharingan.webp (1:1 canonical 3-tomoe Sharingan emblem transparent RGBA, 512x512)",
+        "kakashi_kamui_mangekyo.webp (1:1 canonical 3-blade pinwheel Kamui Mangekyo Sharingan transparent RGBA, 512x512)",
+        "kakashi_kamui_vortex.webp (1:1 localized blue-violet Kamui dimensional spatial vortex transparent RGBA, 512x512)"
+      ],
+      "missingLayeredAnimationAssets": [],
+      "assetPurpose": "Independent Kakashi Hatake Edition — The Copy Ninja theme pack with canonical 3-tomoe Sharingan awakening, distinct Double Mangekyo & gradual cerulean-violet Susanoo materialization, screen-blended Raikiri plasma with irregular branching electric-blue lightning arcs, localized rotating Kamui dimensional vortex, ANBU atmospheric particles, asymmetric tactical blade navigation, obsidian-blue music bar, and silver-trimmed dock.",
+      "sourceAndLicense": "Generated original fan artwork via AI Studio image generation (user-requested) plus mathematically rendered canonical 3-tomoe Sharingan, Kamui Mangekyo, and Kamui vortex RGBA emblems. Not official Shueisha/Pierrot licensed media.",
+      "verificationStatus": "BUNDLED_GENERATED_FAN_ART_WITH_LAYERED_VFX_AND_EMBLEMS"
     }
   ],
   "bundledOriginalVectorAssets": [

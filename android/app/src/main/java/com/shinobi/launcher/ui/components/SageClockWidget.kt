@@ -27,11 +27,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.core.model.ClockStyle
 import com.shinobi.launcher.core.model.DeviceStatus
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import com.shinobi.launcher.theme.resolve
+import com.shinobi.launcher.theme.resolveMotivationalQuote
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -126,6 +128,20 @@ fun SageClockWidget(
         pack.greetingsByHour.firstOrNull {
             now.hour >= it.startHourInclusive && now.hour < it.endHourExclusive
         } ?: pack.greetingsByHour.first()
+    }
+    var quoteIndex by remember(pack.themeId) { mutableStateOf(0) }
+    LaunchedEffect(pack.themeId, pack.motivationalQuotes.size, settings.animationIntensity, settings.performanceMode) {
+        if (pack.motivationalQuotes.size <= 1) return@LaunchedEffect
+        if (settings.animationIntensity == AnimationIntensity.OFF || !settings.performanceMode.allowAmbientParticles) {
+            return@LaunchedEffect
+        }
+        while (true) {
+            delay(8_000L)
+            quoteIndex = (quoteIndex + 1) % pack.motivationalQuotes.size
+        }
+    }
+    val activeQuote = remember(pack.themeId, quoteIndex, now.hour) {
+        pack.resolveMotivationalQuote(rotationIndex = quoteIndex, fallbackHour = now.hour)
     }
 
     val hourColor = pack.palette.resolve(pack.clockSpec.hourColorRole)
@@ -236,7 +252,7 @@ fun SageClockWidget(
         if (settings.showGreeting) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = greeting.line,
+                text = activeQuote,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                 color = pack.palette.textPrimary,
                 textAlign = TextAlign.Center,

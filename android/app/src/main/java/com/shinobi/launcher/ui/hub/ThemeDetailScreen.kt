@@ -54,8 +54,11 @@ import com.shinobi.launcher.ui.designsystem.ShinobiSecondaryButton
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
 import com.shinobi.launcher.ui.itachi.ItachiHomeContent
+import com.shinobi.launcher.ui.jiraiya.JiraiyaHomeContent
+import com.shinobi.launcher.ui.kakashi.KakashiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import com.shinobi.launcher.ui.minato.MinatoHomeContent
+import com.shinobi.launcher.ui.sasuke.SasukeHomeContent
 
 /**
  * Immersive artwork-led Theme Detail presentation.
@@ -399,6 +402,36 @@ private fun LiveMiniHomePreviewTile(
                         )
                     } else if (pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH) {
                         MinatoHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else if (pack.layoutVariant == HomeLayoutVariant.SASUKE_SHADOW) {
+                        SasukeHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else if (pack.layoutVariant == HomeLayoutVariant.JIRAIYA_SAGE) {
+                        JiraiyaHomeContent(
+                            settings = previewSettings,
+                            deviceStatus = deviceStatus,
+                            shortcuts = emptyList(),
+                            installedApps = emptyList(),
+                            isPreview = true,
+                            isMiniPreview = true,
+                            modifier = miniModifier
+                        )
+                    } else if (pack.layoutVariant == HomeLayoutVariant.KAKASHI_COPY_NINJA) {
+                        KakashiHomeContent(
                             settings = previewSettings,
                             deviceStatus = deviceStatus,
                             shortcuts = emptyList(),

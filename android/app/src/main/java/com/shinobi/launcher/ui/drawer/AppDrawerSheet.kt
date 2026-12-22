@@ -119,6 +119,9 @@ fun AppDrawerSheet(
     val isKurama = pack.layoutVariant == HomeLayoutVariant.KURAMA_ORBIT
     val isItachi = pack.layoutVariant == HomeLayoutVariant.ITACHI_MANGEKYO
     val isMinato = pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH
+    val isSasuke = pack.layoutVariant == HomeLayoutVariant.SASUKE_SHADOW
+    val isJiraiya = pack.layoutVariant == HomeLayoutVariant.JIRAIYA_SAGE
+    val isKakashi = pack.layoutVariant == HomeLayoutVariant.KAKASHI_COPY_NINJA
     var selectedForAction by remember { mutableStateOf<AppEntry?>(null) }
     var activeCategory by remember { mutableStateOf(AppCategory.ALL) }
     val drawerInteractionSource = remember { MutableInteractionSource() }
@@ -206,6 +209,21 @@ fun AppDrawerSheet(
                             0.45f to Color(0xFF121622).copy(alpha = (overlayAlpha + 0.06f).coerceAtMost(0.90f)),
                             1.0f to Color(0xFF080A10).copy(alpha = 0.97f)
                         )
+                        isSasuke -> Brush.verticalGradient(
+                            0.0f to Color(0xFF06070B).copy(alpha = (overlayAlpha + 0.16f).coerceAtMost(0.96f)),
+                            0.45f to Color(0xFF120C20).copy(alpha = (overlayAlpha + 0.06f).coerceAtMost(0.90f)),
+                            1.0f to Color(0xFF06070B).copy(alpha = 0.97f)
+                        )
+                        isJiraiya -> Brush.verticalGradient(
+                            0.0f to Color(0xFF120C0B).copy(alpha = (overlayAlpha + 0.16f).coerceAtMost(0.96f)),
+                            0.45f to Color(0xFF241311).copy(alpha = (overlayAlpha + 0.06f).coerceAtMost(0.90f)),
+                            1.0f to Color(0xFF120C0B).copy(alpha = 0.97f)
+                        )
+                        isKakashi -> Brush.verticalGradient(
+                            0.0f to Color(0xFF07090F).copy(alpha = (overlayAlpha + 0.16f).coerceAtMost(0.96f)),
+                            0.45f to Color(0xFF101524).copy(alpha = (overlayAlpha + 0.06f).coerceAtMost(0.90f)),
+                            1.0f to Color(0xFF07090F).copy(alpha = 0.97f)
+                        )
                         else -> Brush.verticalGradient(
                             0.0f to baseBackdrop.copy(alpha = (overlayAlpha + 0.08f).coerceAtMost(0.95f)),
                             0.5f to baseBackdrop.copy(alpha = overlayAlpha),
@@ -245,6 +263,42 @@ fun AppDrawerSheet(
                         Brush.radialGradient(
                             0.0f to Color(0xFFF5C542).copy(alpha = 0.14f),
                             0.58f to Color(0xFF38BDF8).copy(alpha = 0.06f),
+                            1.0f to Color.Transparent
+                        )
+                    )
+            )
+        } else if (isSasuke) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            0.0f to Color(0xFF7C3AED).copy(alpha = 0.16f),
+                            0.55f to Color(0xFF38BDF8).copy(alpha = 0.07f),
+                            1.0f to Color.Transparent
+                        )
+                    )
+            )
+        } else if (isJiraiya) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            0.0f to Color(0xFFEA580C).copy(alpha = 0.16f),
+                            0.55f to Color(0xFF991B1B).copy(alpha = 0.09f),
+                            1.0f to Color.Transparent
+                        )
+                    )
+            )
+        } else if (isKakashi) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            0.0f to Color(0xFF0EA5E9).copy(alpha = 0.15f),
+                            0.55f to Color(0xFF7C3AED).copy(alpha = 0.10f),
                             1.0f to Color.Transparent
                         )
                     )
@@ -310,6 +364,9 @@ fun AppDrawerSheet(
                             isKurama -> Color(0xFF190A0B).copy(alpha = 0.92f)
                             isItachi -> Color(0xFF17171D).copy(alpha = 0.94f)
                             isMinato -> Color(0xFF121622).copy(alpha = 0.94f)
+                            isSasuke -> Color(0xFF0E0D17).copy(alpha = 0.94f)
+                            isJiraiya -> Color(0xFF1B1210).copy(alpha = 0.94f)
+                            isKakashi -> Color(0xFF0E1320).copy(alpha = 0.94f)
                             else -> Color(0xFF181B24).copy(alpha = 0.90f)
                         }
                     )
@@ -321,6 +378,9 @@ fun AppDrawerSheet(
                                     isKurama -> 0.56f
                                     isItachi -> 0.48f
                                     isMinato -> 0.52f
+                                    isSasuke -> 0.54f
+                                    isJiraiya -> 0.56f
+                                    isKakashi -> 0.56f
                                     else -> 0.36f
                                 }
                             ),
@@ -329,6 +389,9 @@ fun AppDrawerSheet(
                                     isKurama -> 0.42f
                                     isItachi -> 0.36f
                                     isMinato -> 0.38f
+                                    isSasuke -> 0.46f
+                                    isJiraiya -> 0.48f
+                                    isKakashi -> 0.50f
                                     else -> 0.24f
                                 }
                             )
@@ -407,10 +470,16 @@ fun AppDrawerSheet(
                                     selected && isKurama -> Color(0xFFC92820).copy(alpha = 0.34f)
                                     selected && isItachi -> Color(0xFFA8172D).copy(alpha = 0.30f)
                                     selected && isMinato -> Color(0xFFF5C542).copy(alpha = 0.26f)
+                                    selected && isSasuke -> Color(0xFF6D28D9).copy(alpha = 0.34f)
+                                    selected && isJiraiya -> Color(0xFF991B1B).copy(alpha = 0.40f)
+                                    selected && isKakashi -> Color(0xFF0EA5E9).copy(alpha = 0.28f)
                                     selected -> palette.primaryAccent.copy(alpha = 0.28f)
                                     isKurama -> Color(0xFF1A0A0B).copy(alpha = 0.80f)
                                     isItachi -> Color(0xFF17171D).copy(alpha = 0.84f)
                                     isMinato -> Color(0xFF121622).copy(alpha = 0.86f)
+                                    isSasuke -> Color(0xFF0E0D17).copy(alpha = 0.86f)
+                                    isJiraiya -> Color(0xFF1B1210).copy(alpha = 0.86f)
+                                    isKakashi -> Color(0xFF0E1320).copy(alpha = 0.86f)
                                     else -> Color(0xFF171A23).copy(alpha = 0.72f)
                                 }
                             )
@@ -421,12 +490,18 @@ fun AppDrawerSheet(
                                         isKurama -> 0.72f
                                         isItachi -> 0.68f
                                         isMinato -> 0.72f
+                                        isSasuke -> 0.74f
+                                        isJiraiya -> 0.78f
+                                        isKakashi -> 0.78f
                                         else -> 0.58f
                                     }
                                 ) else when {
                                     isKurama -> Color(0xFFC92820).copy(alpha = 0.28f)
                                     isItachi -> Color(0xFFA8172D).copy(alpha = 0.24f)
                                     isMinato -> Color(0xFFF5C542).copy(alpha = 0.26f)
+                                    isSasuke -> Color(0xFF6D28D9).copy(alpha = 0.34f)
+                                    isJiraiya -> Color(0xFFEA580C).copy(alpha = 0.34f)
+                                    isKakashi -> Color(0xFF38BDF8).copy(alpha = 0.34f)
                                     else -> palette.borderHairline.copy(alpha = 0.24f)
                                 },
                                 shape = chipShape

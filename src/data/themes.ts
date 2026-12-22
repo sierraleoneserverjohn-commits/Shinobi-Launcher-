@@ -1,16 +1,59 @@
 /**
- * Centralized Design Tokens, Theme Registry, Settings Schema, and Demo Android Data
- * for the Shinobi Launcher Google AI Studio Live Preview.
+ * Centralized Design Tokens, Single-Source Theme Registry, Settings Schema,
+ * and Demo Android Data for the Shinobi Launcher Google AI Studio Live Preview.
  *
- * 1:1 Mirror of Native Android Kotlin Source:
- * - theme/ShinobiDesignTokens.kt   -> SHINOBI_TOKENS
- * - theme/packs/NarutoSageModePack.kt -> ACTIVE_THEME_PACKS[0]
- * - theme/packs/NarutoKuramaPack.kt   -> ACTIVE_THEME_PACKS[1]
- * - theme/ThemePackRegistry.kt     -> ANIME_COLLECTIONS, ACTIVE_THEME_PACKS
- * - core/model/KuramaOrbitModels.kt -> OrbitSlotConfig, ThemeSnapshot
- * - core/model/LauncherSettings.kt -> LauncherSettings, HomePageData, HomeCardSlot, DemoAppEntry
- * - data/AppRepository.kt          -> DEMO_INSTALLED_APPS (includes "Shinobi Hub" + frozen demo app)
+ * IMPORTANT:
+ * `ACTIVE_THEME_PACKS`, `ANIME_COLLECTIONS`, and `DEFAULT_PACK_ID` are
+ * AUTO-GENERATED directly from the native Android Kotlin source of truth:
+ *   - android/app/src/main/java/com/shinobi/launcher/theme/ThemePackRegistry.kt
+ *   - android/app/src/main/java/com/shinobi/launcher/theme/packs/*.kt
+ *   - android/app/src/main/assets/themes/**
+ *
+ * Never add or duplicate theme entries manually in this file.
  */
+
+import {
+  GENERATED_ANIME_COLLECTIONS,
+  GENERATED_DEFAULT_PACK_ID,
+  GENERATED_REGISTRY_META,
+  GENERATED_SYNC_DIAGNOSTICS,
+  GENERATED_THEME_PACKS,
+} from './generatedThemes';
+import {
+  getPacksInCollection,
+  resolvePackGreeting,
+  resolvePackQuote,
+  resolveThemePackStrict,
+  type AccentRole,
+  type AnimeCollection,
+  type EmblemKey,
+  type HomeLayoutVariant,
+  type ThemeArtworkMap,
+  type ThemeAssetStatus,
+  type ThemeExpectedFiles,
+  type ThemeGreetingWindow,
+  type ThemePackItem,
+  type ThemePaletteTokens,
+  type ThemeResolutionResult,
+  type ThemeSyncDiagnostic,
+} from './themeTypes';
+
+export type {
+  AccentRole,
+  AnimeCollection,
+  EmblemKey,
+  HomeLayoutVariant,
+  ThemeArtworkMap,
+  ThemeAssetStatus,
+  ThemeExpectedFiles,
+  ThemeGreetingWindow,
+  ThemePackItem,
+  ThemePaletteTokens,
+  ThemeResolutionResult,
+  ThemeSyncDiagnostic,
+};
+
+export { getPacksInCollection, resolvePackGreeting, resolvePackQuote, resolveThemePackStrict };
 
 export const SHINOBI_TOKENS = {
   bgObsidian: '#090A0D',
@@ -32,201 +75,21 @@ export const SHINOBI_TOKENS = {
   borderStrong: 'rgba(217,166,72,0.22)',
 } as const;
 
+export const REGISTRY_META = GENERATED_REGISTRY_META;
+export const DEFAULT_PACK_ID = GENERATED_DEFAULT_PACK_ID;
+export const SYNC_DIAGNOSTICS: ThemeSyncDiagnostic[] = GENERATED_SYNC_DIAGNOSTICS;
+export const ANIME_COLLECTIONS: AnimeCollection[] = GENERATED_ANIME_COLLECTIONS;
+export const ACTIVE_THEME_PACKS: ThemePackItem[] = GENERATED_THEME_PACKS;
+
+const availableEditionSummary = ACTIVE_THEME_PACKS.map((p) => p.transformation).join(' · ');
+
 export const APP_IDENTITY = {
   name: 'SHINOBI LAUNCHER',
   tagline: 'Your Home. Your Shinobi World.',
   heroSubtitle: 'Transform your Android experience with immersive anime launcher themes.',
   version: '1.0.0',
-  edition: 'Multi-Anime Platform · Sage Mode & Kurama Edition',
+  edition: `Multi-Anime Platform · ${availableEditionSummary}`,
 } as const;
-
-export interface ThemeArtworkMap {
-  discoverHero: string;
-  coverPortrait: string;
-  detailHero: string;
-  homeWallpaper: string;
-  characterCutout: string;
-  previewWallpaper: string;
-  iconsShowcase: string;
-}
-
-export interface ThemeExpectedFiles {
-  discoverHero: string;
-  coverPortrait: string;
-  detailHero: string;
-  homeWallpaper: string;
-  characterCutout: string;
-  previewWallpaper: string;
-  iconsShowcase: string;
-}
-
-export type HomeLayoutVariant = 'sage_mode' | 'kurama_orbit';
-
-export interface ThemePackItem {
-  id: string;
-  collectionId: string;
-  collectionName: string;
-  character: string;
-  transformation: string;
-  editionTitle: string;
-  tagline: string;
-  description: string;
-  layoutVariant: HomeLayoutVariant;
-  primaryAccent: string;
-  secondaryAccent: string;
-  tertiaryAccent: string;
-  artworkUrls: ThemeArtworkMap;
-  expectedAssets: ThemeExpectedFiles;
-  palette: Array<{ name: string; hex: string }>;
-  emblems: Array<{
-    label: string;
-    key: 'spiral' | 'scroll' | 'sage' | 'flame' | 'pulse' | 'shuriken' | 'seal';
-    color: string;
-  }>;
-}
-
-/**
- * Mirrors `ThemePackRegistry.kt` — `AnimeCollection` entries.
- * Only Naruto has an active built-in pack; future anime franchises are
- * honestly marked Coming Soon and non-clickable.
- */
-export interface AnimeCollection {
-  id: string;
-  name: string;
-  subtitle: string;
-  isAvailable: boolean;
-  packCount: number;
-  accent: string;
-}
-
-export const ANIME_COLLECTIONS: AnimeCollection[] = [
-  {
-    id: 'naruto',
-    name: 'Naruto',
-    subtitle: 'Sage Mode & Kurama Edition',
-    isAvailable: true,
-    packCount: 2,
-    accent: '#E05226',
-  },
-  {
-    id: 'other_anime',
-    name: 'Other Anime',
-    subtitle: 'Expanding launcher universes',
-    isAvailable: false,
-    packCount: 0,
-    accent: '#D9A648',
-  },
-  {
-    id: 'new_collections',
-    name: 'New Collections',
-    subtitle: 'Curated seasonal drops',
-    isAvailable: false,
-    packCount: 0,
-    accent: '#6B8E6E',
-  },
-];
-
-/** Mirrors `NarutoSageModePack.kt` — the active launch theme collection. */
-export const ACTIVE_THEME_PACKS: ThemePackItem[] = [
-  {
-    id: 'naruto_sage_mode',
-    collectionId: 'naruto',
-    collectionName: 'Naruto Collection',
-    character: 'Naruto Uzumaki',
-    transformation: 'Sage Mode',
-    editionTitle: 'Naruto Uzumaki — Sage Mode Edition',
-    tagline: 'Natural energy. Unshakeable focus.',
-    description:
-      'Dark obsidian surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku moss tones.',
-    layoutVariant: 'sage_mode',
-    primaryAccent: '#E05226',
-    secondaryAccent: '#F0B342',
-    tertiaryAccent: '#6B8E6E',
-    artworkUrls: {
-      discoverHero: '/src/assets/images/naruto_sage_hero_1797729110830.jpg',
-      coverPortrait: '/src/assets/images/naruto_sage_portrait_1797729114133.jpg',
-      detailHero: '/src/assets/images/naruto_sage_banner_1797729113643.jpg',
-      homeWallpaper: '/src/assets/images/naruto_sage_home_1797729113666.jpg',
-      characterCutout: '/src/assets/images/naruto_sage_portrait_1797729114133.jpg',
-      previewWallpaper: '/src/assets/images/naruto_sage_hero_1797729110830.jpg',
-      iconsShowcase: '/src/assets/images/naruto_sage_banner_1797729113643.jpg',
-    },
-    expectedAssets: {
-      discoverHero: 'naruto_sage_hero.webp',
-      coverPortrait: 'naruto_sage_portrait.webp',
-      detailHero: 'naruto_sage_banner.webp',
-      homeWallpaper: 'naruto_sage_home.webp',
-      characterCutout: 'naruto_sage_portrait.webp',
-      previewWallpaper: 'naruto_sage_hero.webp',
-      iconsShowcase: 'naruto_sage_banner.webp',
-    },
-    palette: [
-      { name: 'Obsidian', hex: '#090A0D' },
-      { name: 'Chakra Orange', hex: '#E05226' },
-      { name: 'Senjutsu Gold', hex: '#F0B342' },
-      { name: 'Myoboku Moss', hex: '#6B8E6E' },
-      { name: 'Warm Ivory', hex: '#F5EFE3' },
-    ],
-    emblems: [
-      { label: 'Phone', key: 'spiral', color: '#E85A24' },
-      { label: 'Messages', key: 'scroll', color: '#D9A648' },
-      { label: 'Camera', key: 'sage', color: '#D9A648' },
-      { label: 'Gallery', key: 'flame', color: '#E85A24' },
-      { label: 'Music', key: 'pulse', color: '#6B8E6E' },
-      { label: 'Browser', key: 'shuriken', color: '#6B8E6E' },
-      { label: 'Settings', key: 'seal', color: '#F5EFE3' },
-    ],
-  },
-  {
-    id: 'naruto_kurama',
-    collectionId: 'naruto',
-    collectionName: 'Naruto Collection',
-    character: 'Naruto & Kurama',
-    transformation: 'The Nine-Tails Awakened',
-    editionTitle: 'Kurama Edition — The Nine-Tails Awakened',
-    tagline: 'Nine tails unleashed. Molten chakra focus.',
-    description:
-      'Independent volcanic-black launcher featuring the colossal Nine-Tails towering behind Kurama Chakra Mode Naruto, Nine-Tails slit-eye clock, curved Chakra Orbit arc navigation, fiery charging reserve gauge, and a sleek crimson-gold dock.',
-    layoutVariant: 'kurama_orbit',
-    primaryAccent: '#C92820',
-    secondaryAccent: '#FFB627',
-    tertiaryAccent: '#F26419',
-    artworkUrls: {
-      discoverHero: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
-      coverPortrait: '/src/assets/images/naruto_kurama_portrait_1797795710517.jpg',
-      detailHero: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
-      homeWallpaper: '/src/assets/images/naruto_kurama_home_1797795710211.jpg',
-      characterCutout: '/src/assets/images/naruto_kurama_portrait_1797795710517.jpg',
-      previewWallpaper: '/src/assets/images/naruto_kurama_home_1797795710211.jpg',
-      iconsShowcase: '/src/assets/images/naruto_kurama_banner_1797795711026.jpg',
-    },
-    expectedAssets: {
-      discoverHero: 'themes/naruto_kurama/kurama_banner.jpg',
-      coverPortrait: 'themes/naruto_kurama/kurama_portrait.jpg',
-      detailHero: 'themes/naruto_kurama/kurama_banner.jpg',
-      homeWallpaper: 'themes/naruto_kurama/kurama_home.jpg',
-      characterCutout: 'themes/naruto_kurama/kurama_portrait.jpg',
-      previewWallpaper: 'themes/naruto_kurama/kurama_home.jpg',
-      iconsShowcase: 'themes/naruto_kurama/kurama_banner.jpg',
-    },
-    palette: [
-      { name: 'Volcanic Black', hex: '#070506' },
-      { name: 'Dark Crimson', hex: '#5E1110' },
-      { name: 'Fiery Crimson', hex: '#C92820' },
-      { name: 'Chakra Orange', hex: '#F26419' },
-      { name: 'Molten Gold', hex: '#FFB627' },
-    ],
-    emblems: [
-      { label: 'Phone', key: 'flame', color: '#C92820' },
-      { label: 'Messages', key: 'scroll', color: '#FFB627' },
-      { label: 'Camera', key: 'seal', color: '#F26419' },
-      { label: 'Gallery', key: 'flame', color: '#FFB627' },
-      { label: 'Music', key: 'pulse', color: '#C92820' },
-      { label: 'Browser', key: 'shuriken', color: '#FFE184' },
-      { label: 'Settings', key: 'seal', color: '#FFB627' },
-    ],
-  },
-];
 
 // ---------------------------------------------------------------------------
 // Settings Schema — mirrors `LauncherSettings` in native Android Kotlin
@@ -360,11 +223,11 @@ export interface LauncherSettings {
   drawerAppearance: DrawerAppearance;
   showDrawerLabels: boolean;
   showSystemAppsInDrawer: boolean;
-  showBatteryWidget: boolean; // Chakra Reserve widget
+  showBatteryWidget: boolean;
   showDateWidget: boolean;
   showMusicWidget: boolean;
   showGreeting: boolean;
-  showWeatherWidget: boolean; // Reserved slot (off/honest by default)
+  showWeatherWidget: boolean;
   animationIntensity: AnimationIntensity;
   batterySaver: boolean;
   reducedMotion: boolean;

@@ -79,6 +79,15 @@ object ItachiUchihaPack : ShinobiThemePack {
         )
     )
 
+    override val motivationalQuotes: List<String> = listOf(
+        "MEASURE EVERY ILLUSION.",
+        "SOMETIMES SILENCE SPEAKS LOUDER.",
+        "TRUE STRENGTH LIVES BEHIND SACRIFICE.",
+        "SEE BEYOND WHAT YOUR EYES REVEAL.",
+        "NOT EVERY BATTLE IS WON BY FIGHTING.",
+        "THE HARDEST PATHS HIDE THE DEEPEST PURPOSE."
+    )
+
     override val palette: ShinobiPalette = ShinobiPalette(
         backgroundDeep = Color(0xFF08090D),       // Obsidian black
         backgroundMid = Color(0xFF17171D),        // Subtle charcoal

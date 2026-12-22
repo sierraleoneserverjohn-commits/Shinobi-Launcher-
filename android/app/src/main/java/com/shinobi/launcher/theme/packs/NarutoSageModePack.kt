@@ -72,6 +72,14 @@ object NarutoSageModePack : ShinobiThemePack {
         )
     )
 
+    override val motivationalQuotes: List<String> = listOf(
+        "NEVER ABANDON YOUR WAY.",
+        "BELIEVE IN THE PATH AHEAD.",
+        "YOUR PAIN CAN BECOME YOUR STRENGTH.",
+        "NEVER GIVE UP ON YOUR DREAM.",
+        "EVEN THE LONELY CAN FIND THEIR WAY."
+    )
+
     override val palette: ShinobiPalette = ShinobiPalette(
         backgroundDeep = Color(0xFF0A0B0E),       // Obsidian dusk base
         backgroundMid = Color(0xFF15171C),        // Deep charcoal slate

@@ -16,7 +16,7 @@ import {
   DEMO_INSTALLED_APPS,
   DEFAULT_ORBIT_SLOTS,
   getDemoApp,
-  getKuramaGreeting,
+  resolvePackQuote,
   type AppCategory,
   type DemoAppEntry,
   type LauncherSettings,
@@ -99,6 +99,17 @@ export default function KuramaHomeContent({
     !settings.batterySaver &&
     !settings.reducedMotion &&
     settings.animationIntensity !== 'off';
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  useEffect(() => {
+    setQuoteIndex(0);
+  }, [pack.id]);
+  useEffect(() => {
+    if (!animateEnabled || pack.motivationalQuotes.length <= 1) return;
+    const t = window.setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % pack.motivationalQuotes.length);
+    }, 8_000);
+    return () => window.clearInterval(t);
+  }, [animateEnabled, pack.id, pack.motivationalQuotes.length]);
 
   const emberCount = !animateEnabled
     ? 0
@@ -201,7 +212,7 @@ export default function KuramaHomeContent({
     });
   }, [orbitSlots]);
 
-  const wallpaperSrc = customWallpaperUrl || pack.artworkUrls.homeWallpaper;
+  const wallpaperSrc = customWallpaperUrl || pack.artworkUrls.homeWallpaper || undefined;
 
   const content = (
     <div
@@ -376,7 +387,7 @@ export default function KuramaHomeContent({
               <div className="flex items-center gap-2">
                 <span className="w-4 h-px bg-gradient-to-r from-transparent to-[#C92820]" />
                 <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#E8CBB8]">
-                  {getKuramaGreeting(hours24)}
+                  {resolvePackQuote(pack, quoteIndex, hours24)}
                 </span>
                 <span className="w-4 h-px bg-gradient-to-l from-transparent to-[#C92820]" />
               </div>

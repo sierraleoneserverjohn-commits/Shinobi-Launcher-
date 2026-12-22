@@ -4,10 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "sync:themes": "tsx scripts/sync-themes.ts",
+    "predev": "tsx scripts/sync-themes.ts",
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "prebuild": "tsx scripts/sync-themes.ts",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "pretest": "tsx scripts/sync-themes.ts",
+    "test": "tsx --test tests/themeSync.test.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

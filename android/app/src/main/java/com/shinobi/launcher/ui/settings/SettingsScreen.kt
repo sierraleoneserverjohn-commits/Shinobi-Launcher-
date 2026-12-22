@@ -640,6 +640,300 @@ fun ShinobiSettingsContent(
                 }
             }
 
+            if (pack.layoutVariant == HomeLayoutVariant.SASUKE_SHADOW) {
+                item(key = "sec_sasuke") {
+                    SettingsSectionBlock(
+                        iconRes = R.drawable.ic_emblem_eternal_mangekyo,
+                        title = "Sasuke Uchiha Edition",
+                        subtitle = "Dedicated wallpaper, Eternal Mangekyō, 6-Tomoe Rinnegan, Susanoo armor, Chidori lightning & Shadow particles (isolated from other themes)"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFF9333EA).copy(alpha = 0.65f))
+                            ) {
+                                Text("Sasuke Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
+                            }
+                            if (!settings.customWallpaperUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                                ) {
+                                    Text("Use Default Art", color = Color(0xFF38BDF8), maxLines = 1)
+                                }
+                            }
+                        }
+                        SegmentRow(
+                            label = "Shadow clock appearance",
+                            options = ClockStyle.entries.map {
+                                it to when (it) {
+                                    ClockStyle.EDITORIAL_STACK -> "Shadow Bold"
+                                    ClockStyle.CLASSIC_INLINE -> "Inline"
+                                    ClockStyle.MINIMAL_COMPACT -> "Compact"
+                                }
+                            },
+                            selected = settings.clockStyle,
+                            onSelect = { style -> onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
+                        SwitchRow(
+                            title = "24-hour Shadow clock",
+                            subtitle = "Display hours 00–23 on the Ultimate Shadow timepiece",
+                            checked = settings.use24HourClock,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                        )
+                        SettingsDivider()
+                        SegmentRow(
+                            label = "Ultimate Shadow animation intensity",
+                            options = AnimationIntensity.entries.map { it to it.displayName },
+                            selected = settings.sasukeEffectIntensity,
+                            onSelect = { level -> onUpdateSettings { it.copy(sasukeEffectIntensity = level) } }
+                        )
+                        SwitchRow(
+                            title = "Eternal Mangekyō Sharingan",
+                            subtitle = "Rotating crimson 6-point star crest with tap-to-activate glow pulse",
+                            checked = settings.sasukeMangekyoEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeMangekyoEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "6-Tomoe Rinnegan toggle",
+                            subtitle = "Concentric violet eye with 6 black tomoe and dimensional ripple pulse",
+                            checked = settings.sasukeRinneganEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeRinneganEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Spectral Susanoo armor",
+                            subtitle = "Translucent purple armored samurai apparition breathing behind Sasuke",
+                            checked = settings.sasukeSusanooEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeSusanooEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Chidori lightning arcs",
+                            subtitle = "Branching electric-blue lightning bolts and screen-blended plasma aura",
+                            checked = settings.sasukeChidoriEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeChidoriEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Shadow chakra particles",
+                            subtitle = "Drifting violet, electric-blue, crimson, and silver chakra motes",
+                            checked = settings.sasukeParticlesEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeParticlesEnabled = c) } }
+                        )
+                        SettingsDivider()
+                        SwitchRow(
+                            title = "Haptic feedback",
+                            subtitle = "Tactile impulse when toggling eye powers or Shadow navigation",
+                            checked = settings.sasukeHapticFeedbackEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeHapticFeedbackEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Reduced motion (Sasuke Edition)",
+                            subtitle = "Pauses eye rotation, Susanoo pulse, Chidori arcs, particles & breathing zoom",
+                            checked = settings.sasukeReducedMotion,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(sasukeReducedMotion = c) } }
+                        )
+                    }
+                }
+            }
+
+            if (pack.layoutVariant == HomeLayoutVariant.JIRAIYA_SAGE) {
+                item(key = "sec_jiraiya") {
+                    SettingsSectionBlock(
+                        iconRes = R.drawable.ic_emblem_toad_sage_eye,
+                        title = "Jiraiya Edition — Toad Sage",
+                        subtitle = "Dedicated wallpaper, Sage Mode eye activation, Fukasaku & Shima, Gamabunta mist, Giant Rasengan & scroll motes (isolated from other themes)"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFFEA580C).copy(alpha = 0.72f))
+                            ) {
+                                Text("Jiraiya Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
+                            }
+                            if (!settings.customWallpaperUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                                ) {
+                                    Text("Use Default Art", color = Color(0xFFF59E0B), maxLines = 1)
+                                }
+                            }
+                        }
+                        SegmentRow(
+                            label = "Toad Sage clock appearance",
+                            options = ClockStyle.entries.map {
+                                it to when (it) {
+                                    ClockStyle.EDITORIAL_STACK -> "Sage Bold"
+                                    ClockStyle.CLASSIC_INLINE -> "Inline"
+                                    ClockStyle.MINIMAL_COMPACT -> "Compact"
+                                }
+                            },
+                            selected = settings.clockStyle,
+                            onSelect = { style -> onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
+                        SwitchRow(
+                            title = "24-hour Toad Sage clock",
+                            subtitle = "Display hours 00–23 on the Mount Myoboku timepiece",
+                            checked = settings.use24HourClock,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                        )
+                        SettingsDivider()
+                        SegmentRow(
+                            label = "Toad Sage animation intensity",
+                            options = AnimationIntensity.entries.map { it to it.displayName },
+                            selected = settings.jiraiyaEffectIntensity,
+                            onSelect = { level -> onUpdateSettings { it.copy(jiraiyaEffectIntensity = level) } }
+                        )
+                        SwitchRow(
+                            title = "Sage Mode eye & portrait",
+                            subtitle = "Orange eye pigmentation toggle and glowing Sage Mode portrait crossfade",
+                            checked = settings.jiraiyaSageModeEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaSageModeEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Fukasaku & Shima guardians",
+                            subtitle = "Display the two elder sage toads floating beside Jiraiya",
+                            checked = settings.jiraiyaToadSagesEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaToadSagesEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Giant Rasengan vortex",
+                            subtitle = "Multi-layer rotating chakra sphere with golden-cyan energy arcs",
+                            checked = settings.jiraiyaRasenganEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaRasenganEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Gamabunta summoning atmosphere",
+                            subtitle = "Screen-blended colossal toad summon with drifting ivory-orange smoke",
+                            checked = settings.jiraiyaSummoningEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaSummoningEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Natural energy particles",
+                            subtitle = "Warm golden, orange, ivory, and crimson sage chakra motes",
+                            checked = settings.jiraiyaParticlesEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaParticlesEnabled = c) } }
+                        )
+                        SettingsDivider()
+                        SwitchRow(
+                            title = "Haptic feedback",
+                            subtitle = "Tactile impulse when toggling Sage Mode or tapping scroll navigation",
+                            checked = settings.jiraiyaHapticFeedbackEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaHapticFeedbackEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Reduced motion (Jiraiya Edition)",
+                            subtitle = "Pauses Rasengan rotation, Gamabunta breathing, smoke drift & particles",
+                            checked = settings.jiraiyaReducedMotion,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(jiraiyaReducedMotion = c) } }
+                        )
+                    }
+                }
+            }
+
+            if (pack.layoutVariant == HomeLayoutVariant.KAKASHI_COPY_NINJA) {
+                item(key = "sec_kakashi") {
+                    SettingsSectionBlock(
+                        iconRes = R.drawable.ic_emblem_kakashi_sharingan,
+                        title = "Kakashi Hatake Edition — Copy Ninja",
+                        subtitle = "Dedicated wallpaper, 3-tomoe Sharingan, Raikiri lightning, Kamui vortex, Double Mangekyō Susanoo & ANBU particles (isolated from other themes)"
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(
+                                onClick = { wallpaperPicker.launch(arrayOf("image/*")) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFF0EA5E9).copy(alpha = 0.72f))
+                            ) {
+                                Text("Kakashi Wallpaper", color = ShinobiTokens.TextPrimary, maxLines = 1)
+                            }
+                            if (!settings.customWallpaperUri.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { onUpdateSettings { it.copy(customWallpaperUri = null) } },
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                                ) {
+                                    Text("Use Default Art", color = Color(0xFF38BDF8), maxLines = 1)
+                                }
+                            }
+                        }
+                        SegmentRow(
+                            label = "Copy Ninja clock appearance",
+                            options = ClockStyle.entries.map {
+                                it to when (it) {
+                                    ClockStyle.EDITORIAL_STACK -> "Tactical"
+                                    ClockStyle.CLASSIC_INLINE -> "Inline"
+                                    ClockStyle.MINIMAL_COMPACT -> "Compact"
+                                }
+                            },
+                            selected = settings.clockStyle,
+                            onSelect = { style -> onUpdateSettings { it.copy(clockStyle = style) } }
+                        )
+                        SwitchRow(
+                            title = "24-hour Copy Ninja clock",
+                            subtitle = "Display hours 00–23 on the tactical ANBU timepiece",
+                            checked = settings.use24HourClock,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(use24HourClock = c) } }
+                        )
+                        SettingsDivider()
+                        SegmentRow(
+                            label = "Copy Ninja animation intensity",
+                            options = AnimationIntensity.entries.map { it to it.displayName },
+                            selected = settings.kakashiEffectIntensity,
+                            onSelect = { level -> onUpdateSettings { it.copy(kakashiEffectIntensity = level) } }
+                        )
+                        SwitchRow(
+                            title = "Sharingan & awakening depth",
+                            subtitle = "Canonical 3-tomoe Sharingan crest and foreground cutout illumination",
+                            checked = settings.kakashiSharinganEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiSharinganEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Raikiri lightning effects",
+                            subtitle = "Branching electric-blue lightning arcs and glowing plasma orb",
+                            checked = settings.kakashiRaikiriEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiRaikiriEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Kamui spatial vortex",
+                            subtitle = "Localized rotating blue-violet dimensional distortion portal",
+                            checked = settings.kakashiKamuiEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiKamuiEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Double Mangekyō Susanoo",
+                            subtitle = "Gradual cerulean-violet samurai Susanoo materialization in twin-eye mode",
+                            checked = settings.kakashiSusanooEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiSusanooEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "ANBU atmospheric particles",
+                            subtitle = "Electric-blue, violet, silver, and restrained crimson spark motes",
+                            checked = settings.kakashiParticlesEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiParticlesEnabled = c) } }
+                        )
+                        SettingsDivider()
+                        SwitchRow(
+                            title = "Haptic feedback",
+                            subtitle = "Tactile impulse when cycling eye modes or tapping tactical navigation",
+                            checked = settings.kakashiHapticFeedbackEnabled,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiHapticFeedbackEnabled = c) } }
+                        )
+                        SwitchRow(
+                            title = "Reduced motion (Kakashi Edition)",
+                            subtitle = "Pauses lightning flicker, vortex rotation, Susanoo breath & particles",
+                            checked = settings.kakashiReducedMotion,
+                            onCheckedChange = { c -> onUpdateSettings { it.copy(kakashiReducedMotion = c) } }
+                        )
+                    }
+                }
+            }
+
             // C. HOME SCREEN
             item(key = "sec_home") {
                 SettingsSectionBlock(

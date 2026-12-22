@@ -2,14 +2,17 @@ import { CheckCircle2, ChevronRight, Sparkles } from 'lucide-react';
 import {
   ANIME_COLLECTIONS,
   APP_IDENTITY,
+  type AnimeCollection,
   type ThemePackItem,
 } from '../data/themes';
 import { ShinobiEmblem } from '../components/ShinobiBrand';
 import { PosterThemeCard } from '../components/ThemeCards';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 
 /** Mirrors `ui/hub/DiscoverScreen.kt` (Phase 2 multi-anime platform hub). */
 export default function DiscoverScreen({
   packs,
+  collections = ANIME_COLLECTIONS,
   activePackId,
   savedIds,
   recentIds,
@@ -22,6 +25,7 @@ export default function DiscoverScreen({
   onOpenCollection,
 }: {
   packs: ThemePackItem[];
+  collections?: AnimeCollection[];
   activePackId: string;
   savedIds: string[];
   recentIds: string[];
@@ -33,7 +37,7 @@ export default function DiscoverScreen({
   onToggleSave: (id: string) => void;
   onOpenCollection: (collectionId: string) => void;
 }) {
-  const activePack = packs.find((p) => p.id === activePackId) ?? packs[0];
+  const activePack = packs.find((p) => p.id === activePackId) ?? null;
   const savedOrRecentIds = Array.from(new Set([...savedIds, ...recentIds])).filter((id) =>
     packs.some((p) => p.id === id)
   );
@@ -90,34 +94,41 @@ export default function DiscoverScreen({
 
       <div className="px-4 space-y-6">
         {/* Active Launcher Card */}
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
-              Active Launcher
-            </h2>
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#5FA36E]">
-              <CheckCircle2 className="w-3 h-3" />
-              {isDefaultHome ? 'Default Home' : 'Preview Mode'}
-            </span>
-          </div>
+        {activePack ? (
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold text-[#F5EFE3]">
+                Active Launcher
+              </h2>
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#5FA36E]">
+                <CheckCircle2 className="w-3 h-3" />
+                {isDefaultHome ? 'Default Home' : 'Preview Mode'}
+              </span>
+            </div>
 
-          <div
-            className="relative overflow-hidden rounded-[20px] border bg-[#151820] h-[146px]"
-            style={{ borderColor: `${activePack.secondaryAccent}52` }}
-          >
-            <img
-              src={activePack.artworkUrls.detailHero}
-              alt={activePack.editionTitle}
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-top"
-            />
             <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(95deg, rgba(9,10,13,0.94) 0%, rgba(9,10,13,0.72) 55%, rgba(9,10,13,0.22) 100%)',
-              }}
-            />
+              className="relative overflow-hidden rounded-[20px] border bg-[#151820] h-[146px]"
+              style={{ borderColor: `${activePack.secondaryAccent}52` }}
+            >
+              <CharacterArtworkSlot
+                src={activePack.artworkUrls.detailHero}
+                alt={activePack.editionTitle}
+                character={activePack.character}
+                transformation={activePack.transformation}
+                expectedFilename={activePack.expectedAssets.detailHero}
+                accent={activePack.primaryAccent}
+                secondaryAccent={activePack.secondaryAccent}
+                variant="banner"
+                showLabel={false}
+                className="absolute inset-0"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(95deg, rgba(9,10,13,0.94) 0%, rgba(9,10,13,0.72) 55%, rgba(9,10,13,0.22) 100%)',
+                }}
+              />
             <div className="relative z-10 h-full p-4 flex flex-col justify-between">
               <div className="space-y-0.5 max-w-[74%]">
                 <div
@@ -149,8 +160,13 @@ export default function DiscoverScreen({
                 </button>
               </div>
             </div>
-          </div>
-        </section>
+            </div>
+          </section>
+        ) : (
+          <section className="rounded-[18px] border border-[#E05252]/40 bg-[#E05252]/10 p-4 text-xs text-[#F5EFE3]">
+            Active theme <span className="font-mono">{activePackId}</span> is not registered. Open Themes to select an available edition.
+          </section>
+        )}
 
         {/* Explore Anime Collections */}
         <section className="space-y-2.5">
@@ -158,7 +174,7 @@ export default function DiscoverScreen({
             Explore Anime Collections
           </h2>
           <div className="space-y-2">
-            {ANIME_COLLECTIONS.map((col) => {
+            {collections.map((col) => {
               const interactive = col.isAvailable;
               return (
                 <button

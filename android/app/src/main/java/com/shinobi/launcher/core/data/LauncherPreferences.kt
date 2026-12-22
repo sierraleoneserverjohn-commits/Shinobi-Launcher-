@@ -76,6 +76,30 @@ class LauncherPreferences(private val context: Context) {
         val MINATO_PARTICLES_ENABLED = booleanPreferencesKey("minato_particles_enabled")
         val MINATO_HAPTIC_ENABLED = booleanPreferencesKey("minato_haptic_enabled")
         val MINATO_REDUCED_MOTION = booleanPreferencesKey("minato_reduced_motion")
+        val SASUKE_EFFECT_INTENSITY = stringPreferencesKey("sasuke_effect_intensity")
+        val SASUKE_MANGEKYO_ENABLED = booleanPreferencesKey("sasuke_mangekyo_enabled")
+        val SASUKE_RINNEGAN_ENABLED = booleanPreferencesKey("sasuke_rinnegan_enabled")
+        val SASUKE_SUSANOO_ENABLED = booleanPreferencesKey("sasuke_susanoo_enabled")
+        val SASUKE_CHIDORI_ENABLED = booleanPreferencesKey("sasuke_chidori_enabled")
+        val SASUKE_PARTICLES_ENABLED = booleanPreferencesKey("sasuke_particles_enabled")
+        val SASUKE_HAPTIC_ENABLED = booleanPreferencesKey("sasuke_haptic_enabled")
+        val SASUKE_REDUCED_MOTION = booleanPreferencesKey("sasuke_reduced_motion")
+        val JIRAIYA_EFFECT_INTENSITY = stringPreferencesKey("jiraiya_effect_intensity")
+        val JIRAIYA_SAGE_MODE_ENABLED = booleanPreferencesKey("jiraiya_sage_mode_enabled")
+        val JIRAIYA_TOAD_SAGES_ENABLED = booleanPreferencesKey("jiraiya_toad_sages_enabled")
+        val JIRAIYA_RASENGAN_ENABLED = booleanPreferencesKey("jiraiya_rasengan_enabled")
+        val JIRAIYA_SUMMONING_ENABLED = booleanPreferencesKey("jiraiya_summoning_enabled")
+        val JIRAIYA_PARTICLES_ENABLED = booleanPreferencesKey("jiraiya_particles_enabled")
+        val JIRAIYA_HAPTIC_ENABLED = booleanPreferencesKey("jiraiya_haptic_enabled")
+        val JIRAIYA_REDUCED_MOTION = booleanPreferencesKey("jiraiya_reduced_motion")
+        val KAKASHI_EFFECT_INTENSITY = stringPreferencesKey("kakashi_effect_intensity")
+        val KAKASHI_SHARINGAN_ENABLED = booleanPreferencesKey("kakashi_sharingan_enabled")
+        val KAKASHI_RAIKIRI_ENABLED = booleanPreferencesKey("kakashi_raikiri_enabled")
+        val KAKASHI_KAMUI_ENABLED = booleanPreferencesKey("kakashi_kamui_enabled")
+        val KAKASHI_SUSANOO_ENABLED = booleanPreferencesKey("kakashi_susanoo_enabled")
+        val KAKASHI_PARTICLES_ENABLED = booleanPreferencesKey("kakashi_particles_enabled")
+        val KAKASHI_HAPTIC_ENABLED = booleanPreferencesKey("kakashi_haptic_enabled")
+        val KAKASHI_REDUCED_MOTION = booleanPreferencesKey("kakashi_reduced_motion")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
@@ -135,6 +159,27 @@ class LauncherPreferences(private val context: Context) {
                     clockStyle = ClockStyle.EDITORIAL_STACK,
                     dockStyle = DockStyle.OBSIDIAN_MINIMAL,
                     drawerAppearance = DrawerAppearance.DARK_GLASS,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+                "sasuke_ultimate_shadow" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.EDITORIAL_STACK,
+                    dockStyle = DockStyle.OBSIDIAN_MINIMAL,
+                    drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+                "jiraiya_legendary_toad_sage" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.EDITORIAL_STACK,
+                    dockStyle = DockStyle.GLASS_GOLD,
+                    drawerAppearance = DrawerAppearance.DARK_GLASS,
+                    animationIntensity = AnimationIntensity.BALANCED
+                )
+                "kakashi_copy_ninja" -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot(
+                    customWallpaperUri = null,
+                    clockStyle = ClockStyle.EDITORIAL_STACK,
+                    dockStyle = DockStyle.OBSIDIAN_MINIMAL,
+                    drawerAppearance = DrawerAppearance.HIGH_CONTRAST,
                     animationIntensity = AnimationIntensity.BALANCED
                 )
                 else -> com.shinobi.launcher.core.model.ThemePreferencesSnapshot()
@@ -225,6 +270,30 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.MINATO_PARTICLES_ENABLED] = next.minatoParticlesEnabled
             prefs[Keys.MINATO_HAPTIC_ENABLED] = next.minatoHapticFeedbackEnabled
             prefs[Keys.MINATO_REDUCED_MOTION] = next.minatoReducedMotion
+            prefs[Keys.SASUKE_EFFECT_INTENSITY] = next.sasukeEffectIntensity.name
+            prefs[Keys.SASUKE_MANGEKYO_ENABLED] = next.sasukeMangekyoEnabled
+            prefs[Keys.SASUKE_RINNEGAN_ENABLED] = next.sasukeRinneganEnabled
+            prefs[Keys.SASUKE_SUSANOO_ENABLED] = next.sasukeSusanooEnabled
+            prefs[Keys.SASUKE_CHIDORI_ENABLED] = next.sasukeChidoriEnabled
+            prefs[Keys.SASUKE_PARTICLES_ENABLED] = next.sasukeParticlesEnabled
+            prefs[Keys.SASUKE_HAPTIC_ENABLED] = next.sasukeHapticFeedbackEnabled
+            prefs[Keys.SASUKE_REDUCED_MOTION] = next.sasukeReducedMotion
+            prefs[Keys.JIRAIYA_EFFECT_INTENSITY] = next.jiraiyaEffectIntensity.name
+            prefs[Keys.JIRAIYA_SAGE_MODE_ENABLED] = next.jiraiyaSageModeEnabled
+            prefs[Keys.JIRAIYA_TOAD_SAGES_ENABLED] = next.jiraiyaToadSagesEnabled
+            prefs[Keys.JIRAIYA_RASENGAN_ENABLED] = next.jiraiyaRasenganEnabled
+            prefs[Keys.JIRAIYA_SUMMONING_ENABLED] = next.jiraiyaSummoningEnabled
+            prefs[Keys.JIRAIYA_PARTICLES_ENABLED] = next.jiraiyaParticlesEnabled
+            prefs[Keys.JIRAIYA_HAPTIC_ENABLED] = next.jiraiyaHapticFeedbackEnabled
+            prefs[Keys.JIRAIYA_REDUCED_MOTION] = next.jiraiyaReducedMotion
+            prefs[Keys.KAKASHI_EFFECT_INTENSITY] = next.kakashiEffectIntensity.name
+            prefs[Keys.KAKASHI_SHARINGAN_ENABLED] = next.kakashiSharinganEnabled
+            prefs[Keys.KAKASHI_RAIKIRI_ENABLED] = next.kakashiRaikiriEnabled
+            prefs[Keys.KAKASHI_KAMUI_ENABLED] = next.kakashiKamuiEnabled
+            prefs[Keys.KAKASHI_SUSANOO_ENABLED] = next.kakashiSusanooEnabled
+            prefs[Keys.KAKASHI_PARTICLES_ENABLED] = next.kakashiParticlesEnabled
+            prefs[Keys.KAKASHI_HAPTIC_ENABLED] = next.kakashiHapticFeedbackEnabled
+            prefs[Keys.KAKASHI_REDUCED_MOTION] = next.kakashiReducedMotion
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
@@ -289,6 +358,30 @@ class LauncherPreferences(private val context: Context) {
             minatoParticlesEnabled = this[Keys.MINATO_PARTICLES_ENABLED] ?: true,
             minatoHapticFeedbackEnabled = this[Keys.MINATO_HAPTIC_ENABLED] ?: true,
             minatoReducedMotion = this[Keys.MINATO_REDUCED_MOTION] ?: false,
+            sasukeEffectIntensity = enumOrDefault(this[Keys.SASUKE_EFFECT_INTENSITY], AnimationIntensity.BALANCED),
+            sasukeMangekyoEnabled = this[Keys.SASUKE_MANGEKYO_ENABLED] ?: true,
+            sasukeRinneganEnabled = this[Keys.SASUKE_RINNEGAN_ENABLED] ?: true,
+            sasukeSusanooEnabled = this[Keys.SASUKE_SUSANOO_ENABLED] ?: true,
+            sasukeChidoriEnabled = this[Keys.SASUKE_CHIDORI_ENABLED] ?: true,
+            sasukeParticlesEnabled = this[Keys.SASUKE_PARTICLES_ENABLED] ?: true,
+            sasukeHapticFeedbackEnabled = this[Keys.SASUKE_HAPTIC_ENABLED] ?: true,
+            sasukeReducedMotion = this[Keys.SASUKE_REDUCED_MOTION] ?: false,
+            jiraiyaEffectIntensity = enumOrDefault(this[Keys.JIRAIYA_EFFECT_INTENSITY], AnimationIntensity.BALANCED),
+            jiraiyaSageModeEnabled = this[Keys.JIRAIYA_SAGE_MODE_ENABLED] ?: true,
+            jiraiyaToadSagesEnabled = this[Keys.JIRAIYA_TOAD_SAGES_ENABLED] ?: true,
+            jiraiyaRasenganEnabled = this[Keys.JIRAIYA_RASENGAN_ENABLED] ?: true,
+            jiraiyaSummoningEnabled = this[Keys.JIRAIYA_SUMMONING_ENABLED] ?: true,
+            jiraiyaParticlesEnabled = this[Keys.JIRAIYA_PARTICLES_ENABLED] ?: true,
+            jiraiyaHapticFeedbackEnabled = this[Keys.JIRAIYA_HAPTIC_ENABLED] ?: true,
+            jiraiyaReducedMotion = this[Keys.JIRAIYA_REDUCED_MOTION] ?: false,
+            kakashiEffectIntensity = enumOrDefault(this[Keys.KAKASHI_EFFECT_INTENSITY], AnimationIntensity.BALANCED),
+            kakashiSharinganEnabled = this[Keys.KAKASHI_SHARINGAN_ENABLED] ?: true,
+            kakashiRaikiriEnabled = this[Keys.KAKASHI_RAIKIRI_ENABLED] ?: true,
+            kakashiKamuiEnabled = this[Keys.KAKASHI_KAMUI_ENABLED] ?: true,
+            kakashiSusanooEnabled = this[Keys.KAKASHI_SUSANOO_ENABLED] ?: true,
+            kakashiParticlesEnabled = this[Keys.KAKASHI_PARTICLES_ENABLED] ?: true,
+            kakashiHapticFeedbackEnabled = this[Keys.KAKASHI_HAPTIC_ENABLED] ?: true,
+            kakashiReducedMotion = this[Keys.KAKASHI_REDUCED_MOTION] ?: false,
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,

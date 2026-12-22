@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Concentric Rinnegan ripple rings -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2.5a9.5,9.5 0,1 0,0 19a9.5,9.5 0,1 0,0 -19z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,5.6a6.4,6.4 0,1 0,0 12.8a6.4,6.4 0,1 0,0 -12.8z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.1" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,8.4a3.6,3.6 0,1 0,0 7.2a3.6,3.6 0,1 0,0 -7.2z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.0" />
+    <!-- Pupil -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,10.8a1.2,1.2 0,1 0,0 2.4a1.2,1.2 0,1 0,0 -2.4z" />
+    <!-- 6 symmetrical tomoe dots on inner and mid rings -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,7.3a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z
+                          M15.1,12.75a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z
+                          M8.9,12.75a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z
+                          M12,17.3a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z
+                          M6.45,7.7a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z
+                          M17.55,7.7a1.05,1.05 0,1 0,0 2.1a1.05,1.05 0,1 0,0 -2.1z" />
+</vector>

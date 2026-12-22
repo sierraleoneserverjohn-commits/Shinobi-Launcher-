@@ -39,8 +39,11 @@ import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.compose.ShinobiComposeTheme
 import com.shinobi.launcher.ui.home.ShinobiHomeContent
 import com.shinobi.launcher.ui.itachi.ItachiHomeContent
+import com.shinobi.launcher.ui.jiraiya.JiraiyaHomeContent
+import com.shinobi.launcher.ui.kakashi.KakashiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import com.shinobi.launcher.ui.minato.MinatoHomeContent
+import com.shinobi.launcher.ui.sasuke.SasukeHomeContent
 import kotlinx.coroutines.launch
 
 /**
@@ -115,6 +118,60 @@ fun ThemePreviewScreen(
                 )
             } else if (pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH) {
                 MinatoHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            } else if (pack.layoutVariant == HomeLayoutVariant.SASUKE_SHADOW) {
+                SasukeHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            } else if (pack.layoutVariant == HomeLayoutVariant.JIRAIYA_SAGE) {
+                JiraiyaHomeContent(
+                    settings = previewSettings,
+                    deviceStatus = deviceStatus,
+                    shortcuts = emptyList(),
+                    installedApps = emptyList(),
+                    isPreview = true,
+                    isMiniPreview = false,
+                    onPreviewInteraction = { message ->
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar(message)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 66.dp)
+                )
+            } else if (pack.layoutVariant == HomeLayoutVariant.KAKASHI_COPY_NINJA) {
+                KakashiHomeContent(
                     settings = previewSettings,
                     deviceStatus = deviceStatus,
                     shortcuts = emptyList(),

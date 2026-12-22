@@ -26,6 +26,9 @@ export function PosterThemeCard({
       className={`group relative aspect-[3/4] rounded-[20px] overflow-hidden bg-[#151820] border transition-colors duration-200 ${
         isActive ? 'border-[#D9A648]/48' : 'border-white/10 hover:border-white/25'
       } ${className}`}
+      style={{
+        backgroundImage: `radial-gradient(circle at 50% 35%, ${pack.primaryAccent}33 0%, ${pack.secondaryAccent}16 40%, ${pack.paletteTokens.backgroundDeep} 82%)`,
+      }}
     >
       <button
         type="button"
@@ -38,6 +41,8 @@ export function PosterThemeCard({
           character={pack.character}
           transformation={pack.transformation}
           expectedFilename={pack.expectedAssets.coverPortrait}
+          accent={pack.primaryAccent}
+          secondaryAccent={pack.secondaryAccent}
           variant="portrait"
           className="absolute inset-0"
         />

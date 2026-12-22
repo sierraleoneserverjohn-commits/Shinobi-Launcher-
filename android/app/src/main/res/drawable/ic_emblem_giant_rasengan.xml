@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer chakra aura ring -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.4"
+        android:fillColor="#38BDF8"
+        android:fillAlpha="0.18"
+        android:pathData="M12,3A9,9 0,1 1,11.99 3Z" />
+    <!-- Swirling golden sage energy arcs -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M5.2,9.2C7.4,5.4 13.8,4.6 17.6,7.4" />
+    <path
+        android:strokeColor="#EA580C"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M18.8,14.8C16.6,18.6 10.2,19.4 6.4,16.6" />
+    <!-- Inner cyan vortex spiral trails -->
+    <path
+        android:strokeColor="#7DD3FC"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M7.0,12.0C7.0,8.8 10.5,6.8 13.8,7.6M17.0,12.0C17.0,15.2 13.5,17.2 10.2,16.4" />
+    <path
+        android:strokeColor="#E0F2FE"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M9.0,10.2C10.8,8.5 14.0,9.0 15.2,11.2M15.0,13.8C13.2,15.5 10.0,15.0 8.8,12.8" />
+    <!-- Blazing ivory-white spinning core -->
+    <path
+        android:fillColor="#FAF3E0"
+        android:pathData="M12,9.4A2.6,2.6 0,1 1,11.99 9.4Z" />
+</vector>

@@ -61,8 +61,11 @@ import com.shinobi.launcher.theme.compose.LocalShinobiThemePack
 import com.shinobi.launcher.ui.components.SageModeAppIcon
 import com.shinobi.launcher.ui.drawer.AppDrawerSheet
 import com.shinobi.launcher.ui.itachi.ItachiHomeContent
+import com.shinobi.launcher.ui.jiraiya.JiraiyaHomeContent
+import com.shinobi.launcher.ui.kakashi.KakashiHomeContent
 import com.shinobi.launcher.ui.kurama.KuramaHomeContent
 import com.shinobi.launcher.ui.minato.MinatoHomeContent
+import com.shinobi.launcher.ui.sasuke.SasukeHomeContent
 import com.shinobi.launcher.ui.state.LauncherUiState
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -370,6 +373,141 @@ fun HomeScreen(
             )
         } else if (pack.layoutVariant == HomeLayoutVariant.MINATO_FLASH) {
             MinatoHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                musicAppCandidates = uiState.musicAppCandidates,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                workspaceState = workspaceState,
+                externalDragSession = drawerDragSession,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onOpenDrawer = {
+                    drawerAutoFocusSearch = false
+                    drawerOpen = true
+                },
+                onOpenSettings = onOpenSettings,
+                onOpenMusicApp = {
+                    val music = byType[HomeShortcutType.MUSIC]
+                    if (music != null && music.isAvailable) {
+                        onLaunchShortcut(music)
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("No music app detected on this device")
+                        }
+                    }
+                },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
+                }
+            )
+        } else if (pack.layoutVariant == HomeLayoutVariant.SASUKE_SHADOW) {
+            SasukeHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                musicAppCandidates = uiState.musicAppCandidates,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                workspaceState = workspaceState,
+                externalDragSession = drawerDragSession,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onOpenDrawer = {
+                    drawerAutoFocusSearch = false
+                    drawerOpen = true
+                },
+                onOpenSettings = onOpenSettings,
+                onOpenMusicApp = {
+                    val music = byType[HomeShortcutType.MUSIC]
+                    if (music != null && music.isAvailable) {
+                        onLaunchShortcut(music)
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("No music app detected on this device")
+                        }
+                    }
+                },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
+                }
+            )
+        } else if (pack.layoutVariant == HomeLayoutVariant.JIRAIYA_SAGE) {
+            JiraiyaHomeContent(
+                settings = settings,
+                deviceStatus = uiState.deviceStatus,
+                shortcuts = uiState.shortcuts,
+                installedApps = uiState.installedApps,
+                musicAppCandidates = uiState.musicAppCandidates,
+                isPreview = false,
+                isMiniPreview = false,
+                contentVisible = !drawerVisuallyActive,
+                workspaceState = workspaceState,
+                externalDragSession = drawerDragSession,
+                onLaunchShortcut = onLaunchShortcut,
+                onLaunchApp = onLaunchApp,
+                onOpenDrawer = {
+                    drawerAutoFocusSearch = false
+                    drawerOpen = true
+                },
+                onOpenSettings = onOpenSettings,
+                onOpenMusicApp = {
+                    val music = byType[HomeShortcutType.MUSIC]
+                    if (music != null && music.isAvailable) {
+                        onLaunchShortcut(music)
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("No music app detected on this device")
+                        }
+                    }
+                },
+                onReorderShortcutOnPage = onReorderShortcutOnPage,
+                onMoveShortcutBetweenPagesAt = onMoveShortcutBetweenPagesAt,
+                onCreatePageAndMoveShortcut = onCreatePageAndMoveShortcut,
+                onPlaceAppAt = onPlaceAppOnPageAt,
+                onCreatePageAndPlaceApp = onCreatePageAndPlaceApp,
+                onRemoveShortcut = { pageIdx, key ->
+                    onRemoveShortcutFromPage(pageIdx, key, null)
+                },
+                onMissingShortcutClick = { pageIdx, shortcut ->
+                    onRemoveShortcutFromPage(
+                        pageIdx,
+                        shortcut.uniqueKey,
+                        "${shortcut.label} is no longer installed — removed shortcut"
+                    )
+                }
+            )
+        } else if (pack.layoutVariant == HomeLayoutVariant.KAKASHI_COPY_NINJA) {
+            KakashiHomeContent(
                 settings = settings,
                 deviceStatus = uiState.deviceStatus,
                 shortcuts = uiState.shortcuts,

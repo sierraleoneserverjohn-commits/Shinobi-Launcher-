@@ -21,6 +21,8 @@ interface ShinobiThemePack {
     val tagline: String
     val description: String
     val greetingsByHour: List<GreetingWindow>
+    val motivationalQuotes: List<String>
+        get() = greetingsByHour.map { it.line }.distinct()
     val palette: ShinobiPalette
     val assets: ShinobiAssetSpec
     val clockSpec: ShinobiClockSpec
@@ -35,7 +37,10 @@ enum class HomeLayoutVariant {
     SAGE_MODE,
     KURAMA_ORBIT,
     ITACHI_MANGEKYO,
-    MINATO_FLASH
+    MINATO_FLASH,
+    SASUKE_SHADOW,
+    JIRAIYA_SAGE,
+    KAKASHI_COPY_NINJA
 }
 
 data class GreetingWindow(
@@ -130,4 +135,22 @@ fun ShinobiPalette.resolve(role: AccentRole): Color = when (role) {
     AccentRole.SECONDARY -> secondaryAccent
     AccentRole.SAGE -> sageAccent
     AccentRole.TEXT_PRIMARY -> textPrimary
+}
+
+/**
+ * Resolves a single character-scoped motivational quote for the given rotation index.
+ * Wraps safely around the pack's own quote list and never borrows quotes from another character.
+ */
+fun ShinobiThemePack.resolveMotivationalQuote(
+    rotationIndex: Int,
+    fallbackHour: Int = 12
+): String {
+    val quotes = motivationalQuotes.filter { it.isNotBlank() }
+    if (quotes.isNotEmpty()) {
+        val safeIndex = ((rotationIndex % quotes.size) + quotes.size) % quotes.size
+        return quotes[safeIndex]
+    }
+    return greetingsByHour.firstOrNull {
+        fallbackHour in it.startHourInclusive until it.endHourExclusive
+    }?.line ?: tagline
 }

@@ -86,6 +86,14 @@ object MinatoYellowFlashPack : ShinobiThemePack {
         )
     )
 
+    override val motivationalQuotes: List<String> = listOf(
+        "PROTECT WHAT MATTERS MOST.",
+        "SPEED MEANS NOTHING WITHOUT PURPOSE.",
+        "BE THE LIGHT IN SOMEONE'S DARKNESS.",
+        "GREATNESS BEGINS WITH RESPONSIBILITY.",
+        "LEAVE A LEGACY WORTH REMEMBERING."
+    )
+
     override val palette: ShinobiPalette = ShinobiPalette(
         backgroundDeep = Color(0xFF080A10),       // Midnight obsidian black
         backgroundMid = Color(0xFF121622),        // Deep night slate-indigo

@@ -1,0 +1,1586 @@
+/* eslint-disable */
+/**
+ * AUTO-GENERATED FILE — DO NOT EDIT MANUALLY.
+ *
+ * Single source of truth generated directly from:
+ *   - android/app/src/main/java/com/shinobi/launcher/theme/ThemePackRegistry.kt
+ *   - android/app/src/main/java/com/shinobi/launcher/theme/packs/*.kt
+ *   - android/app/src/main/assets/themes/**
+ *
+ * Regenerated automatically by Vite (dev & build) and `npm run sync:themes`.
+ */
+
+import type {
+  AnimeCollection,
+  ThemePackItem,
+  ThemeSyncDiagnostic,
+} from './themeTypes';
+
+export const GENERATED_REGISTRY_META = {
+  "schemaVersion": 1,
+  "sourceRoot": "android/app/src/main/java/com/shinobi/launcher/theme",
+  "registryHash": "3796b05feb2a",
+  "packCount": 7,
+  "collectionCount": 4
+} as const;
+
+export const GENERATED_DEFAULT_PACK_ID: string = "naruto_sage_mode";
+
+export const GENERATED_SYNC_DIAGNOSTICS: ThemeSyncDiagnostic[] = [];
+
+export const GENERATED_ANIME_COLLECTIONS: AnimeCollection[] = [
+  {
+    "id": "naruto",
+    "name": "Naruto",
+    "subtitle": "Sage Mode, Kurama, Yellow Flash, Shadow, Toad Sage & Copy Ninja",
+    "isAvailable": true,
+    "packCount": 6,
+    "accent": "#E85A24",
+    "previewAssetPath": "themes/naruto_kurama/kurama_banner.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v"
+  },
+  {
+    "id": "itachi",
+    "name": "Itachi Uchiha",
+    "subtitle": "Mangekyō Awakening",
+    "isAvailable": true,
+    "packCount": 1,
+    "accent": "#D92738",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i"
+  },
+  {
+    "id": "other_anime",
+    "name": "Other Anime",
+    "subtitle": "Coming soon",
+    "isAvailable": false,
+    "packCount": 0,
+    "accent": "#D9A648",
+    "previewAssetPath": null,
+    "previewAssetUrl": null
+  },
+  {
+    "id": "new_collections",
+    "name": "New Collections",
+    "subtitle": "Planned future editions",
+    "isAvailable": false,
+    "packCount": 0,
+    "accent": "#6B8E6E",
+    "previewAssetPath": null,
+    "previewAssetUrl": null
+  }
+];
+
+export const GENERATED_THEME_PACKS: ThemePackItem[] = [
+  {
+    "objectName": "NarutoSageModePack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/NarutoSageModePack.kt",
+    "id": "naruto_sage_mode",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Naruto",
+    "transformation": "Sage Mode",
+    "editionTitle": "NARUTO — SAGE MODE EDITION",
+    "tagline": "Natural energy. Unshakeable focus.",
+    "description": "Dark glass surfaces accented with Sage cloak vermilion, warm senjutsu gold, and Mount Myoboku stone tones. Designed for portrait clarity and low battery overhead.",
+    "layoutVariant": "sage_mode",
+    "layoutVariantRaw": "SAGE_MODE",
+    "primaryAccent": "#E05226",
+    "secondaryAccent": "#F0B342",
+    "tertiaryAccent": "#6B8E6E",
+    "paletteTokens": {
+      "backgroundDeep": "#0A0B0E",
+      "backgroundMid": "#15171C",
+      "surfaceGlass": "#18191E",
+      "surfaceGlassElevated": "#222126",
+      "borderHairline": "rgba(246,231,207,0.16)",
+      "primaryAccent": "#E05226",
+      "secondaryAccent": "#F0B342",
+      "sageAccent": "#6B8E6E",
+      "textPrimary": "#F5EFE3",
+      "textSecondary": "#CBBFA9",
+      "textMuted": "#8B8477",
+      "particlePrimary": "#F0B342",
+      "particleSecondary": "#8AB58D"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#0A0B0E"
+      },
+      {
+        "name": "Primary",
+        "hex": "#E05226"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#F0B342"
+      },
+      {
+        "name": "Accent",
+        "hex": "#6B8E6E"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#F5EFE3"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Dawn training begins.",
+        "subline": "Natural energy is sharpest at sunrise."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Hold your stance.",
+        "subline": "Calm mind, clear perception."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Dusk over the valley.",
+        "subline": "Quiet focus before nightfall."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Stillness in the dark.",
+        "subline": "Rest restores the reserve."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Night watch active.",
+        "subline": "Conserve energy until morning."
+      }
+    ],
+    "motivationalQuotes": [
+      "NEVER ABANDON YOUR WAY.",
+      "BELIEVE IN THE PATH AHEAD.",
+      "YOUR PAIN CAN BECOME YOUR STRENGTH.",
+      "NEVER GIVE UP ON YOUR DREAM.",
+      "EVEN THE LONELY CAN FIND THEIR WAY."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SECONDARY",
+      "letterSpacingSp": -2.5,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 20,
+      "glassAlpha": 0.56,
+      "borderAlpha": 0.14,
+      "useWarmTopScrim": true
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 28,
+      "backdropScrimAlpha": 0.82,
+      "searchPlaceholder": "Search installed apps..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.3,
+      "particleSizeMinDp": 1.6,
+      "particleSizeMaxDp": 4,
+      "drawerSpringDamping": 0.84,
+      "onboardingFadeMillis": 520
+    },
+    "brandEmblemDrawable": "ic_emblem_sage_eye",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c",
+      "coverPortrait": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=mxyt428a",
+      "detailHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c",
+      "homeWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=mxyt4260",
+      "characterCutout": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=mxyt428a",
+      "previewWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_hero.webp?v=mxyt429b",
+      "iconsShowcase": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/naruto_sage_mode/naruto_sage_banner.webp",
+      "coverPortrait": "themes/naruto_sage_mode/naruto_sage_portrait.webp",
+      "detailHero": "themes/naruto_sage_mode/naruto_sage_banner.webp",
+      "homeWallpaper": "themes/naruto_sage_mode/naruto_sage_home.webp",
+      "characterCutout": "themes/naruto_sage_mode/naruto_sage_portrait.webp",
+      "previewWallpaper": "themes/naruto_sage_mode/naruto_sage_hero.webp",
+      "iconsShowcase": "themes/naruto_sage_mode/naruto_sage_banner.webp"
+    },
+    "extraAssets": {},
+    "expectedExtraAssets": {},
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/naruto_sage_mode/naruto_sage_banner.webp",
+        "themes/naruto_sage_mode/naruto_sage_hero.webp",
+        "themes/naruto_sage_mode/naruto_sage_home.webp",
+        "themes/naruto_sage_mode/naruto_sage_portrait.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Signal",
+        "key": "spiral",
+        "color": "#E05226",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_phone_sage.png"
+      },
+      {
+        "slot": "messages",
+        "label": "Scroll",
+        "key": "scroll",
+        "color": "#F0B342",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_messages_scroll.png"
+      },
+      {
+        "slot": "camera",
+        "label": "Lens",
+        "key": "sage",
+        "color": "#F0B342",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_camera_eye.png"
+      },
+      {
+        "slot": "gallery",
+        "label": "Archive",
+        "key": "flame",
+        "color": "#E05226",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_gallery_cloak.png"
+      },
+      {
+        "slot": "music",
+        "label": "Pulse",
+        "key": "thunder",
+        "color": "#6B8E6E",
+        "colorRole": "SAGE",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_music_myoboku.png"
+      },
+      {
+        "slot": "browser",
+        "label": "Scout",
+        "key": "shuriken",
+        "color": "#6B8E6E",
+        "colorRole": "SAGE",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_browser_horizon.png"
+      },
+      {
+        "slot": "settings",
+        "label": "Forge",
+        "key": "seal",
+        "color": "#F5EFE3",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/naruto_sage_mode/shortcuts/art_settings_seal.png"
+      }
+    ],
+    "contentHash": "f1a67d76c4d1"
+  },
+  {
+    "objectName": "NarutoKuramaPack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/NarutoKuramaPack.kt",
+    "id": "naruto_kurama",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Naruto",
+    "transformation": "Kurama Edition",
+    "editionTitle": "KURAMA EDITION — THE NINE-TAILS AWAKENED",
+    "tagline": "The Nine-Tails Awakened.",
+    "description": "Volcanic obsidian surfaces forged in fiery crimson, chakra orange, and molten gold. Features a completely redesigned Nine-Tails Clock, Chakra Orbit shortcut arc, fiery charging gauge, crimson-gold dock, and dedicated Kurama app drawer.",
+    "layoutVariant": "kurama_orbit",
+    "layoutVariantRaw": "KURAMA_ORBIT",
+    "primaryAccent": "#C92820",
+    "secondaryAccent": "#FFB627",
+    "tertiaryAccent": "#F26419",
+    "paletteTokens": {
+      "backgroundDeep": "#070506",
+      "backgroundMid": "#140A0B",
+      "surfaceGlass": "#180C0E",
+      "surfaceGlassElevated": "#231013",
+      "borderHairline": "rgba(255,155,66,0.19)",
+      "primaryAccent": "#C92820",
+      "secondaryAccent": "#FFB627",
+      "sageAccent": "#F26419",
+      "textPrimary": "#FFF5EB",
+      "textSecondary": "#E0C8B8",
+      "textMuted": "#9C7B72",
+      "particlePrimary": "#FFB627",
+      "particleSecondary": "#E83A28"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#070506"
+      },
+      {
+        "name": "Primary",
+        "hex": "#C92820"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#FFB627"
+      },
+      {
+        "name": "Accent",
+        "hex": "#F26419"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#FFF5EB"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "The seal awakens.",
+        "subline": "Dawn ignites the nine-tails reserve."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Steady the flame.",
+        "subline": "Channel raw chakra with precision."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Crimson over the horizon.",
+        "subline": "Kurama's aura intensifies at dusk."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Quiet ember watch.",
+        "subline": "Deep volcanic stillness before dawn."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Night chakra active.",
+        "subline": "The Nine-Tails keeps watch."
+      }
+    ],
+    "motivationalQuotes": [
+      "TURN YOUR PAIN INTO POWER.",
+      "TRUE STRENGTH COMES FROM WITHIN.",
+      "RISE BEYOND YOUR LIMITS.",
+      "EVEN DARKNESS CAN BECOME LIGHT.",
+      "YOUR PAST DOES NOT DEFINE YOU."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SECONDARY",
+      "letterSpacingSp": -1.2,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 14,
+      "glassAlpha": 0.72,
+      "borderAlpha": 0.28,
+      "useWarmTopScrim": false
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 24,
+      "backdropScrimAlpha": 0.88,
+      "searchPlaceholder": "Search apps in Kurama..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.45,
+      "particleSizeMinDp": 1.6,
+      "particleSizeMaxDp": 4.6,
+      "drawerSpringDamping": 0.78,
+      "onboardingFadeMillis": 480
+    },
+    "brandEmblemDrawable": "ic_emblem_flame",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v",
+      "coverPortrait": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=mxyt428c",
+      "detailHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v",
+      "homeWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=mxyt422y",
+      "characterCutout": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=mxyt428c",
+      "previewWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=mxyt422y",
+      "iconsShowcase": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/naruto_kurama/kurama_banner.jpg",
+      "coverPortrait": "themes/naruto_kurama/kurama_portrait.jpg",
+      "detailHero": "themes/naruto_kurama/kurama_banner.jpg",
+      "homeWallpaper": "themes/naruto_kurama/kurama_home.jpg",
+      "characterCutout": "themes/naruto_kurama/kurama_portrait.jpg",
+      "previewWallpaper": "themes/naruto_kurama/kurama_home.jpg",
+      "iconsShowcase": "themes/naruto_kurama/kurama_banner.jpg"
+    },
+    "extraAssets": {},
+    "expectedExtraAssets": {},
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/naruto_kurama/kurama_banner.jpg",
+        "themes/naruto_kurama/kurama_home.jpg",
+        "themes/naruto_kurama/kurama_portrait.jpg"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Call",
+        "key": "flame",
+        "color": "#FFB627",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "messages",
+        "label": "Scroll",
+        "key": "scroll",
+        "color": "#F26419",
+        "colorRole": "SAGE",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "camera",
+        "label": "Focus",
+        "key": "sage",
+        "color": "#C92820",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "gallery",
+        "label": "Vault",
+        "key": "flame",
+        "color": "#FFB627",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "music",
+        "label": "Roar",
+        "key": "thunder",
+        "color": "#C92820",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "browser",
+        "label": "Hunt",
+        "key": "shuriken",
+        "color": "#F26419",
+        "colorRole": "SAGE",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      },
+      {
+        "slot": "settings",
+        "label": "Seal",
+        "key": "seal",
+        "color": "#FFF5EB",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
+      }
+    ],
+    "contentHash": "2f13253e24d3"
+  },
+  {
+    "objectName": "MinatoYellowFlashPack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/MinatoYellowFlashPack.kt",
+    "id": "minato_yellow_flash",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Minato Namikaze",
+    "transformation": "The Yellow Flash",
+    "editionTitle": "MINATO NAMIKAZE EDITION — THE YELLOW FLASH",
+    "tagline": "The Yellow Flash of the Leaf.",
+    "description": "Midnight Hokage sanctuary charged with brilliant Yellow Flash gold, crisp white coat contrast, and electric-blue Rasengan energy. Features real Yellow Flash teleportation bursts, rotating Flying Raijin kunai & Hiraishin seals, swirling Rasengan depth core, and Flying Raijin navigation.",
+    "layoutVariant": "minato_flash",
+    "layoutVariantRaw": "MINATO_FLASH",
+    "primaryAccent": "#F5C542",
+    "secondaryAccent": "#FFD84D",
+    "tertiaryAccent": "#38BDF8",
+    "paletteTokens": {
+      "backgroundDeep": "#080A10",
+      "backgroundMid": "#121622",
+      "surfaceGlass": "#121620",
+      "surfaceGlassElevated": "#1A1F2D",
+      "borderHairline": "rgba(245,197,66,0.3)",
+      "primaryAccent": "#F5C542",
+      "secondaryAccent": "#FFD84D",
+      "sageAccent": "#38BDF8",
+      "textPrimary": "#F8FAFC",
+      "textSecondary": "#E2E8F0",
+      "textMuted": "#94A3B8",
+      "particlePrimary": "#FFD84D",
+      "particleSecondary": "#38BDF8"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#080A10"
+      },
+      {
+        "name": "Primary",
+        "hex": "#F5C542"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#FFD84D"
+      },
+      {
+        "name": "Accent",
+        "hex": "#38BDF8"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#F8FAFC"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Faster than first light.",
+        "subline": "Yellow Flash watch above the Hokage Monument."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Marked by Flying Raijin.",
+        "subline": "Instantaneous precision across every formula seal."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Fourth Hokage's resolve.",
+        "subline": "Golden chakra illuminates the village dusk."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Flash in the midnight sky.",
+        "subline": "Rasengan hums beneath silent Konoha cliffs."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Konoha's Yellow Flash.",
+        "subline": "Hiraishin markers stand ready at every corner."
+      }
+    ],
+    "motivationalQuotes": [
+      "PROTECT WHAT MATTERS MOST.",
+      "SPEED MEANS NOTHING WITHOUT PURPOSE.",
+      "BE THE LIGHT IN SOMEONE'S DARKNESS.",
+      "GREATNESS BEGINS WITH RESPONSIBILITY.",
+      "LEAVE A LEGACY WORTH REMEMBERING."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SECONDARY",
+      "letterSpacingSp": -1.6,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 16,
+      "glassAlpha": 0.8,
+      "borderAlpha": 0.34,
+      "useWarmTopScrim": false
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 24,
+      "backdropScrimAlpha": 0.88,
+      "searchPlaceholder": "Search via Flying Raijin..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.42,
+      "particleSizeMinDp": 1.4,
+      "particleSizeMaxDp": 4,
+      "drawerSpringDamping": 0.8,
+      "onboardingFadeMillis": 480
+    },
+    "brandEmblemDrawable": "ic_emblem_flying_raijin",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277",
+      "coverPortrait": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x",
+      "detailHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277",
+      "homeWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=mxyt425h",
+      "characterCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x",
+      "previewWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=mxyt425h",
+      "iconsShowcase": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/minato_yellow_flash/minato_banner.webp",
+      "coverPortrait": "themes/minato_yellow_flash/minato_cutout.webp",
+      "detailHero": "themes/minato_yellow_flash/minato_banner.webp",
+      "homeWallpaper": "themes/minato_yellow_flash/minato_home.webp",
+      "characterCutout": "themes/minato_yellow_flash/minato_cutout.webp",
+      "previewWallpaper": "themes/minato_yellow_flash/minato_home.webp",
+      "iconsShowcase": "themes/minato_yellow_flash/minato_banner.webp"
+    },
+    "extraAssets": {
+      "bgSkyLayer": "/android-theme-assets/themes/minato_yellow_flash/minato_bg_sky.webp?v=mxyt4250",
+      "foregroundCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x"
+    },
+    "expectedExtraAssets": {
+      "bgSkyLayer": "themes/minato_yellow_flash/minato_bg_sky.webp",
+      "foregroundCutout": "themes/minato_yellow_flash/minato_cutout.webp"
+    },
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/minato_yellow_flash/minato_banner.webp",
+        "themes/minato_yellow_flash/minato_bg_sky.webp",
+        "themes/minato_yellow_flash/minato_cutout.webp",
+        "themes/minato_yellow_flash/minato_home.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Flash",
+        "key": "raijin",
+        "color": "#FFD84D",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "messages",
+        "label": "Scroll",
+        "key": "scroll",
+        "color": "#F5C542",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "camera",
+        "label": "Sight",
+        "key": "sage",
+        "color": "#38BDF8",
+        "colorRole": "SAGE",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "gallery",
+        "label": "Legacy",
+        "key": "flame",
+        "color": "#F5C542",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "music",
+        "label": "Pulse",
+        "key": "thunder",
+        "color": "#38BDF8",
+        "colorRole": "SAGE",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "browser",
+        "label": "Spiral",
+        "key": "spiral",
+        "color": "#FFD84D",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      },
+      {
+        "slot": "settings",
+        "label": "Seal",
+        "key": "seal",
+        "color": "#F8FAFC",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
+      }
+    ],
+    "contentHash": "345111758d24"
+  },
+  {
+    "objectName": "SasukeUltimateShadowPack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/SasukeUltimateShadowPack.kt",
+    "id": "sasuke_ultimate_shadow",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Sasuke Uchiha",
+    "transformation": "Ultimate Shadow",
+    "editionTitle": "SASUKE UCHIHA EDITION — ULTIMATE SHADOW",
+    "tagline": "Shadow Hokage. Eternal Eyes.",
+    "description": "Obsidian sanctuary forged from deep Susanoo violet, razor-sharp Eternal Mangekyō crimson, and crackling electric-blue Chidori. Features interactive Eternal Mangekyō & 6-Tomoe Rinnegan eye activation, breathing spectral Susanoo armor, branching Chidori lightning, and custom Shadow ring navigation.",
+    "layoutVariant": "sasuke_shadow",
+    "layoutVariantRaw": "SASUKE_SHADOW",
+    "primaryAccent": "#6D28D9",
+    "secondaryAccent": "#38BDF8",
+    "tertiaryAccent": "#DC2626",
+    "paletteTokens": {
+      "backgroundDeep": "#06070B",
+      "backgroundMid": "#120C20",
+      "surfaceGlass": "#0E0D17",
+      "surfaceGlassElevated": "#171326",
+      "borderHairline": "rgba(147,51,234,0.32)",
+      "primaryAccent": "#6D28D9",
+      "secondaryAccent": "#38BDF8",
+      "sageAccent": "#DC2626",
+      "textPrimary": "#E2E8F0",
+      "textSecondary": "#CBD5E1",
+      "textMuted": "#94A3B8",
+      "particlePrimary": "#9333EA",
+      "particleSecondary": "#38BDF8"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#06070B"
+      },
+      {
+        "name": "Primary",
+        "hex": "#6D28D9"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#38BDF8"
+      },
+      {
+        "name": "Accent",
+        "hex": "#DC2626"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#E2E8F0"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Dawn cuts through shadow.",
+        "subline": "Silent vigil beyond the walls of Konoha."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Lightning holds no mercy.",
+        "subline": "Chidori hums softly along the blade edge."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Dusk awakens the Rinnegan.",
+        "subline": "Violet chakra ripples across the horizon."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Ultimate Shadow walks alone.",
+        "subline": "Eternal Mangekyō watching through the midnight storm."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Susanoo guards the night.",
+        "subline": "Crimson steel, violet armor, electric silence."
+      }
+    ],
+    "motivationalQuotes": [
+      "FORGE YOUR OWN DESTINY.",
+      "STRENGTH IS BORN THROUGH STRUGGLE.",
+      "NEVER LET YOUR PAST CONTROL YOU.",
+      "FIND YOUR OWN REASON TO FIGHT.",
+      "POWER WITHOUT PURPOSE IS EMPTY."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SECONDARY",
+      "letterSpacingSp": -1.6,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 18,
+      "glassAlpha": 0.8,
+      "borderAlpha": 0.36,
+      "useWarmTopScrim": false
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 24,
+      "backdropScrimAlpha": 0.9,
+      "searchPlaceholder": "Search the Shadow drawer..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.38,
+      "particleSizeMinDp": 1.4,
+      "particleSizeMaxDp": 4,
+      "drawerSpringDamping": 0.82,
+      "onboardingFadeMillis": 500
+    },
+    "brandEmblemDrawable": "ic_emblem_eternal_mangekyo",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=mxytsgaf",
+      "coverPortrait": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=mxytsg51",
+      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=mxytsgaf",
+      "homeWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=mxytsfzs",
+      "characterCutout": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=mxytsg51",
+      "previewWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=mxytsgff",
+      "iconsShowcase": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=mxytt4v2"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
+      "coverPortrait": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp",
+      "detailHero": "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
+      "homeWallpaper": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+      "characterCutout": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp",
+      "previewWallpaper": "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
+      "iconsShowcase": "themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp"
+    },
+    "extraAssets": {
+      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=mxytsgff",
+      "susanooLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_susanoo.webp?v=mxytsgk2",
+      "chidoriLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_chidori.webp?v=mxytsgo6",
+      "mangekyoEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=mxytt4v2",
+      "rinneganEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp?v=mxytvf0u"
+    },
+    "expectedExtraAssets": {
+      "detailHero": "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
+      "susanooLayer": "themes/sasuke_ultimate_shadow/sasuke_susanoo.webp",
+      "chidoriLayer": "themes/sasuke_ultimate_shadow/sasuke_chidori.webp",
+      "mangekyoEye": "themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp",
+      "rinneganEye": "themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp"
+    },
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_chidori.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_cutout.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp",
+        "themes/sasuke_ultimate_shadow/sasuke_susanoo.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Chidori",
+        "key": "chidori",
+        "color": "#38BDF8",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp"
+      },
+      {
+        "slot": "messages",
+        "label": "Scroll",
+        "key": "scroll",
+        "color": "#6D28D9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp"
+      },
+      {
+        "slot": "camera",
+        "label": "Mangekyō",
+        "key": "eternal_mangekyo",
+        "color": "#DC2626",
+        "colorRole": "SAGE",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp"
+      },
+      {
+        "slot": "gallery",
+        "label": "Rinnegan",
+        "key": "rinnegan",
+        "color": "#6D28D9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp"
+      },
+      {
+        "slot": "music",
+        "label": "Voltage",
+        "key": "chidori",
+        "color": "#38BDF8",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_chidori.webp"
+      },
+      {
+        "slot": "browser",
+        "label": "Portal",
+        "key": "rinnegan",
+        "color": "#6D28D9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp"
+      },
+      {
+        "slot": "settings",
+        "label": "Crest",
+        "key": "seal",
+        "color": "#E2E8F0",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp"
+      }
+    ],
+    "contentHash": "7f6081b6cac2"
+  },
+  {
+    "objectName": "JiraiyaLegendaryToadSagePack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/JiraiyaLegendaryToadSagePack.kt",
+    "id": "jiraiya_legendary_toad_sage",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Jiraiya",
+    "transformation": "The Legendary Toad Sage",
+    "editionTitle": "JIRAIYA EDITION — THE LEGENDARY TOAD SAGE",
+    "tagline": "Gallant Sage. Unyielding Will.",
+    "description": "Warm Mount Myoboku sanctuary crafted in crimson haori, ivory scroll parchment, dark charcoal stone, and golden natural energy. Features interactive Sage Mode eye activation, Fukasaku & Shima floating guardians, screen-blended Gamabunta summoning mist, a multi-layer rotating Giant Rasengan, and unique ninja-scroll navigation.",
+    "layoutVariant": "jiraiya_sage",
+    "layoutVariantRaw": "JIRAIYA_SAGE",
+    "primaryAccent": "#991B1B",
+    "secondaryAccent": "#EA580C",
+    "tertiaryAccent": "#F59E0B",
+    "paletteTokens": {
+      "backgroundDeep": "#120C0B",
+      "backgroundMid": "#231311",
+      "surfaceGlass": "#1B1210",
+      "surfaceGlassElevated": "#2A1815",
+      "borderHairline": "rgba(234,88,12,0.4)",
+      "primaryAccent": "#991B1B",
+      "secondaryAccent": "#EA580C",
+      "sageAccent": "#F59E0B",
+      "textPrimary": "#FAF3E0",
+      "textSecondary": "#E7D8C0",
+      "textMuted": "#B5A18B",
+      "particlePrimary": "#F59E0B",
+      "particleSecondary": "#EA580C"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#120C0B"
+      },
+      {
+        "name": "Primary",
+        "hex": "#991B1B"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#EA580C"
+      },
+      {
+        "name": "Accent",
+        "hex": "#F59E0B"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#FAF3E0"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Morning mist over Mount Myoboku.",
+        "subline": "Gather natural energy and write a gallant chapter."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "The Tale of the Gutsy Ninja continues.",
+        "subline": "Summoning scroll ready — keep your spirit burning."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Sunset gilds the Toad Sage peaks.",
+        "subline": "Fukasaku and Shima stand guard beside your chakra."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Quiet ink beneath the lantern.",
+        "subline": "Gamabunta watches calmly through the midnight smoke."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Lantern light and sage stillness.",
+        "subline": "Warm embers guard the path of true peace."
+      }
+    ],
+    "motivationalQuotes": [
+      "RISE AGAIN, NO MATTER WHAT.",
+      "NEVER STOP BELIEVING IN TOMORROW.",
+      "A TRUE LEGEND NEVER GIVES UP.",
+      "YOUR JOURNEY IS YOUR GREATEST STORY.",
+      "PASS YOUR HOPE TO THE NEXT GENERATION."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SAGE",
+      "letterSpacingSp": -1.4,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 16,
+      "glassAlpha": 0.8,
+      "borderAlpha": 0.4,
+      "useWarmTopScrim": true
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 24,
+      "backdropScrimAlpha": 0.9,
+      "searchPlaceholder": "Search the Toad Sage scroll..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.34,
+      "particleSizeMinDp": 1.6,
+      "particleSizeMaxDp": 4.2,
+      "drawerSpringDamping": 0.82,
+      "onboardingFadeMillis": 520
+    },
+    "brandEmblemDrawable": "ic_emblem_toad_sage_eye",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=mxyu5lli",
+      "coverPortrait": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=mxyu5ldc",
+      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=mxyu5lli",
+      "homeWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=mxyu7vo0",
+      "characterCutout": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=mxyu5ldc",
+      "previewWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=mxyu5lvd",
+      "iconsShowcase": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=mxyu6dwj"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
+      "coverPortrait": "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp",
+      "detailHero": "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
+      "homeWallpaper": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+      "characterCutout": "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp",
+      "previewWallpaper": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
+      "iconsShowcase": "themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp"
+    },
+    "extraAssets": {
+      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=mxyu5lvd",
+      "fukasakuShima": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp?v=mxyu5njs",
+      "gamabuntaLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp?v=mxyu5nsg",
+      "rasenganLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp?v=mxyu654q",
+      "sageEye": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=mxyu6dwj"
+    },
+    "expectedExtraAssets": {
+      "detailHero": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
+      "fukasakuShima": "themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp",
+      "gamabuntaLayer": "themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp",
+      "rasenganLayer": "themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp",
+      "sageEye": "themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp"
+    },
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp",
+        "themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Scroll",
+        "key": "oil_mark",
+        "color": "#EA580C",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp"
+      },
+      {
+        "slot": "messages",
+        "label": "Tales",
+        "key": "scroll",
+        "color": "#F59E0B",
+        "colorRole": "SAGE",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp"
+      },
+      {
+        "slot": "camera",
+        "label": "Sage Eye",
+        "key": "toad_sage_eye",
+        "color": "#EA580C",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp"
+      },
+      {
+        "slot": "gallery",
+        "label": "Summon",
+        "key": "oil_mark",
+        "color": "#991B1B",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp"
+      },
+      {
+        "slot": "music",
+        "label": "Rasengan",
+        "key": "giant_rasengan",
+        "color": "#F59E0B",
+        "colorRole": "SAGE",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp"
+      },
+      {
+        "slot": "browser",
+        "label": "Myoboku",
+        "key": "oil_mark",
+        "color": "#EA580C",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp"
+      },
+      {
+        "slot": "settings",
+        "label": "Seal",
+        "key": "seal",
+        "color": "#FAF3E0",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp"
+      }
+    ],
+    "contentHash": "b41aad157e74"
+  },
+  {
+    "objectName": "KakashiCopyNinjaPack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/KakashiCopyNinjaPack.kt",
+    "id": "kakashi_copy_ninja",
+    "collectionId": "naruto",
+    "collectionName": "Naruto",
+    "character": "Kakashi Hatake",
+    "transformation": "The Copy Ninja",
+    "editionTitle": "KAKASHI HATAKE EDITION — THE COPY NINJA",
+    "tagline": "Thousand Jutsu. One Unbreakable Bond.",
+    "description": "Stealth ANBU obsidian edition charged with electric-blue Raikiri lightning, deep Kamui violet distortion, and cool silver steel accents. Features canonical 3-tomoe Sharingan awakening, a distinct Double Mangekyō & Susanoo materialization state, localized spatial vortex warping, branching Raikiri plasma, and tactical ANBU navigation.",
+    "layoutVariant": "kakashi_copy_ninja",
+    "layoutVariantRaw": "KAKASHI_COPY_NINJA",
+    "primaryAccent": "#0EA5E9",
+    "secondaryAccent": "#7C3AED",
+    "tertiaryAccent": "#CBD5E1",
+    "paletteTokens": {
+      "backgroundDeep": "#07090F",
+      "backgroundMid": "#101524",
+      "surfaceGlass": "#0E1320",
+      "surfaceGlassElevated": "#161D30",
+      "borderHairline": "rgba(56,189,248,0.32)",
+      "primaryAccent": "#0EA5E9",
+      "secondaryAccent": "#7C3AED",
+      "sageAccent": "#CBD5E1",
+      "textPrimary": "#F1F5F9",
+      "textSecondary": "#CBD5E1",
+      "textMuted": "#94A3B8",
+      "particlePrimary": "#38BDF8",
+      "particleSecondary": "#A78BFA"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#07090F"
+      },
+      {
+        "name": "Primary",
+        "hex": "#0EA5E9"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#7C3AED"
+      },
+      {
+        "name": "Accent",
+        "hex": "#CBD5E1"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#F1F5F9"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Morning mist clears over the training ground.",
+        "subline": "Focus your Sharingan and keep your team close."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Sharp instincts cut through every storm.",
+        "subline": "Raikiri poised — read the battlefield calmly."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Dusk falls across the Konoha rooftops.",
+        "subline": "Kamui hums quietly in the violet twilight."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Silent watch beneath the ANBU moon.",
+        "subline": "Silver steel and electric blue guard the night."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Night rain softens the distant thunder.",
+        "subline": "Reflect on the battles passed and rest steady."
+      }
+    ],
+    "motivationalQuotes": [
+      "THOSE WHO PROTECT THEIR FRIENDS ARE STRONG.",
+      "NEVER ABANDON THE PEOPLE WHO TRUST YOU.",
+      "LEARN FROM EVERY BATTLE.",
+      "EVEN THE STRONG NEED THEIR TEAM.",
+      "YOUR PAST DOES NOT DECIDE YOUR FUTURE.",
+      "TRUE STRENGTH BEGINS WITH PROTECTING OTHERS."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "PRIMARY",
+      "letterSpacingSp": -1.6,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 12,
+      "glassAlpha": 0.82,
+      "borderAlpha": 0.36,
+      "useWarmTopScrim": false
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 22,
+      "backdropScrimAlpha": 0.92,
+      "searchPlaceholder": "Search the Copy Ninja arsenal..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.44,
+      "particleSizeMinDp": 1.4,
+      "particleSizeMaxDp": 3.8,
+      "drawerSpringDamping": 0.84,
+      "onboardingFadeMillis": 460
+    },
+    "brandEmblemDrawable": "ic_emblem_kakashi_sharingan",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=mxyuq12x",
+      "coverPortrait": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=mxyuq0rs",
+      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=mxyuq12x",
+      "homeWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=mxyupxp4",
+      "characterCutout": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=mxyuq0rs",
+      "previewWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=mxyuq1g9",
+      "iconsShowcase": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=mxyuqar4"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/kakashi_copy_ninja/kakashi_banner.webp",
+      "coverPortrait": "themes/kakashi_copy_ninja/kakashi_cutout.webp",
+      "detailHero": "themes/kakashi_copy_ninja/kakashi_banner.webp",
+      "homeWallpaper": "themes/kakashi_copy_ninja/kakashi_home.webp",
+      "characterCutout": "themes/kakashi_copy_ninja/kakashi_cutout.webp",
+      "previewWallpaper": "themes/kakashi_copy_ninja/kakashi_detail.webp",
+      "iconsShowcase": "themes/kakashi_copy_ninja/kakashi_sharingan.webp"
+    },
+    "extraAssets": {
+      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=mxyuq1g9",
+      "susanooLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_susanoo.webp?v=mxyuq1q2",
+      "raikiriLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_raikiri.webp?v=mxyuq1x5",
+      "sharinganEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=mxyuqar4",
+      "mangekyoEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp?v=mxyuqblc",
+      "kamuiVortex": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp?v=mxyuqdvm"
+    },
+    "expectedExtraAssets": {
+      "detailHero": "themes/kakashi_copy_ninja/kakashi_detail.webp",
+      "susanooLayer": "themes/kakashi_copy_ninja/kakashi_susanoo.webp",
+      "raikiriLayer": "themes/kakashi_copy_ninja/kakashi_raikiri.webp",
+      "sharinganEye": "themes/kakashi_copy_ninja/kakashi_sharingan.webp",
+      "mangekyoEye": "themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp",
+      "kamuiVortex": "themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp"
+    },
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/kakashi_copy_ninja/kakashi_banner.webp",
+        "themes/kakashi_copy_ninja/kakashi_cutout.webp",
+        "themes/kakashi_copy_ninja/kakashi_detail.webp",
+        "themes/kakashi_copy_ninja/kakashi_home.webp",
+        "themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp",
+        "themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp",
+        "themes/kakashi_copy_ninja/kakashi_raikiri.webp",
+        "themes/kakashi_copy_ninja/kakashi_sharingan.webp",
+        "themes/kakashi_copy_ninja/kakashi_susanoo.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "ANBU",
+        "key": "raikiri",
+        "color": "#0EA5E9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_cutout.webp"
+      },
+      {
+        "slot": "messages",
+        "label": "Intel",
+        "key": "scroll",
+        "color": "#CBD5E1",
+        "colorRole": "SAGE",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_detail.webp"
+      },
+      {
+        "slot": "camera",
+        "label": "Sharingan",
+        "key": "kakashi_sharingan",
+        "color": "#0EA5E9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_sharingan.webp"
+      },
+      {
+        "slot": "gallery",
+        "label": "Susanoo",
+        "key": "kamui",
+        "color": "#7C3AED",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_susanoo.webp"
+      },
+      {
+        "slot": "music",
+        "label": "Raikiri",
+        "key": "raikiri",
+        "color": "#0EA5E9",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_raikiri.webp"
+      },
+      {
+        "slot": "browser",
+        "label": "Kamui",
+        "key": "kamui",
+        "color": "#7C3AED",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp"
+      },
+      {
+        "slot": "settings",
+        "label": "Config",
+        "key": "seal",
+        "color": "#F1F5F9",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp"
+      }
+    ],
+    "contentHash": "ee0fe71ca022"
+  },
+  {
+    "objectName": "ItachiUchihaPack",
+    "sourceFile": "android/app/src/main/java/com/shinobi/launcher/theme/packs/ItachiUchihaPack.kt",
+    "id": "itachi_akatsuki",
+    "collectionId": "itachi",
+    "collectionName": "Itachi Uchiha",
+    "character": "Itachi Uchiha",
+    "transformation": "Mangekyō Awakening",
+    "editionTitle": "ITACHI UCHIHA EDITION — THE SHINOBI OF SACRIFICE",
+    "tagline": "The Shinobi of Sacrifice.",
+    "description": "Dark obsidian-charcoal sanctuary illuminated by controlled Mangekyō Sharingan crimson and silver ash. Features a rotating Mangekyō clock centerpiece, circular Sharingan ability navigation, animated crows, and optional spectral Susanoo atmosphere.",
+    "layoutVariant": "itachi_mangekyo",
+    "layoutVariantRaw": "ITACHI_MANGEKYO",
+    "primaryAccent": "#A8172D",
+    "secondaryAccent": "#D92738",
+    "tertiaryAccent": "#480C18",
+    "paletteTokens": {
+      "backgroundDeep": "#08090D",
+      "backgroundMid": "#17171D",
+      "surfaceGlass": "#17171D",
+      "surfaceGlassElevated": "#1F1217",
+      "borderHairline": "rgba(168,23,45,0.25)",
+      "primaryAccent": "#A8172D",
+      "secondaryAccent": "#D92738",
+      "sageAccent": "#480C18",
+      "textPrimary": "#F3EEEC",
+      "textSecondary": "#B7A9A0",
+      "textMuted": "#837874",
+      "particlePrimary": "#D92738",
+      "particleSecondary": "#A8172D"
+    },
+    "palette": [
+      {
+        "name": "Background",
+        "hex": "#08090D"
+      },
+      {
+        "name": "Primary",
+        "hex": "#A8172D"
+      },
+      {
+        "name": "Secondary",
+        "hex": "#D92738"
+      },
+      {
+        "name": "Accent",
+        "hex": "#480C18"
+      },
+      {
+        "name": "Foreground",
+        "hex": "#F3EEEC"
+      }
+    ],
+    "greetingsByHour": [
+      {
+        "startHourInclusive": 5,
+        "endHourExclusive": 12,
+        "line": "Forgive me, another dawn.",
+        "subline": "Silent resolve before the village stirs."
+      },
+      {
+        "startHourInclusive": 12,
+        "endHourExclusive": 17,
+        "line": "Measure every illusion.",
+        "subline": "Sharp stillness beneath quiet shadows."
+      },
+      {
+        "startHourInclusive": 17,
+        "endHourExclusive": 21,
+        "line": "Crimson moon ascending.",
+        "subline": "Crows gather as twilight deepens."
+      },
+      {
+        "startHourInclusive": 0,
+        "endHourExclusive": 5,
+        "line": "Under the shadow of the leaf.",
+        "subline": "Tsukuyomi watch in unbroken silence."
+      },
+      {
+        "startHourInclusive": 21,
+        "endHourExclusive": 24,
+        "line": "Mangekyō watch.",
+        "subline": "Dark skies guard what remains unseen."
+      }
+    ],
+    "motivationalQuotes": [
+      "MEASURE EVERY ILLUSION.",
+      "SOMETIMES SILENCE SPEAKS LOUDER.",
+      "TRUE STRENGTH LIVES BEHIND SACRIFICE.",
+      "SEE BEYOND WHAT YOUR EYES REVEAL.",
+      "NOT EVERY BATTLE IS WON BY FIGHTING.",
+      "THE HARDEST PATHS HIDE THE DEEPEST PURPOSE."
+    ],
+    "clockSpec": {
+      "hourColorRole": "TEXT_PRIMARY",
+      "minuteColorRole": "SECONDARY",
+      "letterSpacingSp": -1.6,
+      "dividerEmblem": true
+    },
+    "widgetSpec": {
+      "cornerRadiusDp": 16,
+      "glassAlpha": 0.78,
+      "borderAlpha": 0.28,
+      "useWarmTopScrim": false
+    },
+    "drawerSpec": {
+      "sheetCornerRadiusDp": 24,
+      "backdropScrimAlpha": 0.9,
+      "searchPlaceholder": "Search in Tsukuyomi archive..."
+    },
+    "motionSpec": {
+      "particleDriftSpeed": 0.28,
+      "particleSizeMinDp": 1.4,
+      "particleSizeMaxDp": 3.8,
+      "drawerSpringDamping": 0.86,
+      "onboardingFadeMillis": 560
+    },
+    "brandEmblemDrawable": "ic_emblem_sharingan",
+    "artworkUrls": {
+      "discoverHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i",
+      "coverPortrait": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=mxyt424y",
+      "detailHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i",
+      "homeWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=mxyt4233",
+      "characterCutout": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=mxyt424y",
+      "previewWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=mxyt4233",
+      "iconsShowcase": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i"
+    },
+    "expectedAssets": {
+      "discoverHero": "themes/itachi_akatsuki/itachi_banner.webp",
+      "coverPortrait": "themes/itachi_akatsuki/itachi_portrait.webp",
+      "detailHero": "themes/itachi_akatsuki/itachi_banner.webp",
+      "homeWallpaper": "themes/itachi_akatsuki/itachi_home.webp",
+      "characterCutout": "themes/itachi_akatsuki/itachi_portrait.webp",
+      "previewWallpaper": "themes/itachi_akatsuki/itachi_home.webp",
+      "iconsShowcase": "themes/itachi_akatsuki/itachi_banner.webp"
+    },
+    "extraAssets": {
+      "susanooLayer": "/android-theme-assets/themes/itachi_akatsuki/itachi_susanoo.webp?v=mxyt429i"
+    },
+    "expectedExtraAssets": {
+      "susanooLayer": "themes/itachi_akatsuki/itachi_susanoo.webp"
+    },
+    "assetStatus": {
+      "missing": [],
+      "verified": [
+        "themes/itachi_akatsuki/itachi_banner.webp",
+        "themes/itachi_akatsuki/itachi_home.webp",
+        "themes/itachi_akatsuki/itachi_portrait.webp",
+        "themes/itachi_akatsuki/itachi_susanoo.webp"
+      ],
+      "isComplete": true
+    },
+    "emblems": [
+      {
+        "slot": "phone",
+        "label": "Call",
+        "key": "spiral",
+        "color": "#D92738",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "messages",
+        "label": "Cipher",
+        "key": "scroll",
+        "color": "#A8172D",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "camera",
+        "label": "Sharingan",
+        "key": "sharingan",
+        "color": "#D92738",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "gallery",
+        "label": "Memory",
+        "key": "sage",
+        "color": "#A8172D",
+        "colorRole": "PRIMARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "music",
+        "label": "Echo",
+        "key": "thunder",
+        "color": "#D92738",
+        "colorRole": "SECONDARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "browser",
+        "label": "Crow",
+        "key": "shuriken",
+        "color": "#F3EEEC",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      },
+      {
+        "slot": "settings",
+        "label": "Seal",
+        "key": "seal",
+        "color": "#F3EEEC",
+        "colorRole": "TEXT_PRIMARY",
+        "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
+      }
+    ],
+    "contentHash": "8631c5883dad"
+  }
+];

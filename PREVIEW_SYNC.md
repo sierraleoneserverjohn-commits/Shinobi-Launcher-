@@ -2,40 +2,47 @@
 
 Google AI Studio Preview serves the **React + Vite web preview** (`index.html` → `/src/main.tsx` → `/src/App.tsx`), while GitHub Actions builds the **native Android APK** from `/android/app/`.
 
-To prevent the preview from falling behind native Android updates, every change to a native Kotlin screen or token below should be mirrored in its paired `/src/` file.
+## Single Source of Truth (Automatic Sync)
 
-## 1:1 Native ↔ Preview Mapping
+Theme packs and anime collections are defined **once** inside the native Android project:
 
-| Native Android Kotlin (`/android/app/src/main/java/com/shinobi/launcher/...`) | AI Studio Web Preview (`/src/...`) |
-| --- | --- |
-| `theme/ShinobiDesignTokens.kt`, `theme/packs/NarutoSageModePack.kt`, `theme/packs/NarutoKuramaPack.kt`, `theme/ThemePackRegistry.kt` | `src/data/themes.ts` (`SHINOBI_TOKENS`, `ACTIVE_THEME_PACKS`, `ANIME_COLLECTIONS`) |
-| `core/model/LauncherSettings.kt`, `core/model/KuramaOrbitModels.kt`, `data/AppRepository.kt` | `src/data/themes.ts` (`LauncherSettings`, `DEFAULT_HOME_PAGES`, `DEFAULT_CARD_SLOTS`, `DEFAULT_ORBIT_SLOTS`, `DEMO_INSTALLED_APPS`) |
-| `ui/home/ShinobiHomeContent.kt` | `src/components/ShinobiHomeContent.tsx` (Sage Mode layout shared across Home, Preview, and ThemeDetail miniature tile) |
-| `ui/kurama/KuramaHomeContent.kt` | `src/components/KuramaHomeContent.tsx` (Kurama Edition layout shared across Home, Preview, and ThemeDetail miniature tile) |
-| `ui/kurama/KuramaBackdropLayer.kt` | Volcanic breathing, crimson-gold sky pulse & ember canvas inside `src/components/KuramaHomeContent.tsx` |
-| `ui/kurama/KuramaStatusAndClock.kt` | Compact date badge, fiery Chakra Reserve gauge & Nine-Tails vertical-slit eye clock inside `src/components/KuramaHomeContent.tsx` |
-| `ui/kurama/ChakraOrbitNav.kt` | Curved Chakra Orbit crescent arc + rotating central seal emblem inside `src/components/KuramaHomeContent.tsx` |
-| `ui/kurama/KuramaMediaWidget.kt` | Compact dark crimson media bar inside `src/components/KuramaHomeContent.tsx` |
-| `ui/kurama/KuramaDockBar.kt` | Flat volcanic-black crimson-gold dock inside `src/components/KuramaHomeContent.tsx` |
-| `ui/home/ChakraReserveWidget.kt` | `ChakraReserveWidget` inside `src/components/ShinobiHomeContent.tsx` |
-| `ui/home/SageClockWidget.kt` | `SageClockWidget` inside `src/components/ShinobiHomeContent.tsx` |
-| `ui/home/HomeShortcutCard.kt` | `PermanentShortcutCard` inside `src/components/ShinobiHomeContent.tsx` |
-| `ui/home/SageMusicWidget.kt` | `SageMusicWidget` section inside `src/components/ShinobiHomeContent.tsx` |
-| `ui/home/SageDockBar.kt` | Dock section inside `src/components/ShinobiHomeContent.tsx` |
-| `ui/home/SageModeAppIcon.kt` | `src/components/SageModeAppIcon.tsx` |
-| `ui/hub/ShinobiComponents.kt` (4-tab nav) | `src/components/BottomNav.tsx` |
-| `ui/hub/DiscoverScreen.kt` | `src/screens/DiscoverScreen.tsx` |
-| `ui/hub/ThemesScreen.kt` | `src/screens/ThemesScreen.tsx` |
-| `ui/hub/SavedScreen.kt` | `src/screens/SavedScreen.tsx` |
-| `ui/hub/ThemeDetailScreen.kt` | `src/screens/ThemeDetailScreen.tsx` (embeds miniature `ShinobiHomeContent` or `KuramaHomeContent`) |
-| `ui/settings/SettingsScreen.kt` (8 sections) | `src/screens/SettingsScreen.tsx` |
-| `ui/hub/SplashScreen.kt` | `src/components/SplashScreen.tsx` |
+- `android/app/src/main/java/com/shinobi/launcher/theme/ThemePackRegistry.kt`
+- `android/app/src/main/java/com/shinobi/launcher/theme/packs/*.kt`
+- `android/app/src/main/assets/themes/<themeId>/**`
+
+The web preview automatically syncs from those sources via `scripts/themeSyncCore.ts`:
+
+- **Generated registry**: `src/data/generatedThemes.ts` (re-exported by `src/data/themes.ts`). Never edit manually.
+- **Live Vite integration** (`vite.config.ts`):
+  - Regenerates `src/data/generatedThemes.ts` automatically on every `dev` and `build` start.
+  - Serves `android/app/src/main/assets/*` directly at `/android-theme-assets/*` with `Cache-Control: no-store` during dev/preview.
+  - Copies `android/app/src/main/assets/themes/` to `dist/android-theme-assets/themes/` during production builds.
+  - Watches `theme/` and `assets/themes/` when HMR is enabled.
+- **NPM hooks** (`package.json`): `predev`, `prebuild`, `pretest`, and `npm run sync:themes`.
+- **Renderer dispatch** (`src/components/ThemeRendererRegistry.tsx`):
+  - `sage_mode` → `ShinobiHomeContent.tsx`
+  - `kurama_orbit` → `KuramaHomeContent.tsx`
+  - `itachi_mangekyo` → `ItachiHomeContent.tsx`
+  - `minato_flash` → `MinatoHomeContent.tsx`
+  - `sasuke_shadow` → `SasukeHomeContent.tsx`
+  - `jiraiya_sage` → `JiraiyaHomeContent.tsx`
+  - Any future `layoutVariant` → `DynamicThemeHomeContent.tsx` (automatically renders that pack's real palette, wallpaper, greetings, emblems, and specs).
+- **Strict resolution & honest missing-asset handling**:
+  - Unknown theme IDs show `ThemeMissingState.tsx` with the exact missing ID rather than silently substituting Naruto Sage Mode.
+  - Missing artwork files report explicit diagnostics and render `CharacterArtworkSlot.tsx` instead of another character's image.
+
+## Adding a Future Theme Pack
+
+1. Create `android/app/src/main/java/com/shinobi/launcher/theme/packs/<NewPack>.kt`.
+2. Add artwork under `android/app/src/main/assets/themes/<themeId>/`.
+3. Register `<NewPack>` in `ThemePackRegistry.kt`.
+4. The AI Studio preview automatically discovers it in **Discover**, **Collections**, **Themes**, **Theme Detail**, **Preview**, and the **Active Edition** switcher.
 
 ## What Is Simulated in the Browser Preview
 
 Because browsers cannot access Android system APIs:
-- **Battery % & Charging**: Driven by the external Preview Controls slider/toggle (renders live Chakra Reserve sheen & border pulse).
+- **Battery % & Charging**: Driven by the external Preview Controls slider/toggle.
 - **Default Home Role (`ROLE_HOME`)**: Simulated toggle in Preview Controls and Settings.
-- **Installed Apps & Frozen Apps**: Curated demo entries in `DEMO_INSTALLED_APPS`, including `"Shinobi Hub"` and a frozen `"Vault (Frozen)"` entry.
-- **Media Playback**: Interactive Play/Pause/Prev/Next states and active pulse without fabricated song titles.
-- **Real APK Builds**: Remain completely untouched inside `/android/app/`, `/android/installtest/`, and `.github/workflows/android-apk.yml`.
+- **Installed Apps & Frozen Apps**: Curated demo entries in `DEMO_INSTALLED_APPS`.
+- **Media Playback**: Interactive Play/Pause/Prev/Next states without fabricated song titles.
+- **Real APK Builds**: Remain inside `/android/app/`, `/android/installtest/`, and `.github/workflows/android-apk.yml`.

@@ -74,6 +74,14 @@ object NarutoKuramaPack : ShinobiThemePack {
         )
     )
 
+    override val motivationalQuotes: List<String> = listOf(
+        "TURN YOUR PAIN INTO POWER.",
+        "TRUE STRENGTH COMES FROM WITHIN.",
+        "RISE BEYOND YOUR LIMITS.",
+        "EVEN DARKNESS CAN BECOME LIGHT.",
+        "YOUR PAST DOES NOT DEFINE YOU."
+    )
+
     override val palette: ShinobiPalette = ShinobiPalette(
         backgroundDeep = Color(0xFF070506),       // Deep volcanic black
         backgroundMid = Color(0xFF140A0B),        // Charred crimson basalt

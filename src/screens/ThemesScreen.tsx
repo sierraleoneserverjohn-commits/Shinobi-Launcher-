@@ -1,12 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, CheckCircle2, Eye, Search, Sparkles, X } from 'lucide-react';
-import type { ThemePackItem } from '../data/themes';
+import {
+  ANIME_COLLECTIONS,
+  type AnimeCollection,
+  type ThemePackItem,
+} from '../data/themes';
+import CharacterArtworkSlot from '../components/CharacterArtworkSlot';
 
-type FilterChip = 'all' | 'naruto' | 'active' | 'saved';
-
-/** Mirrors `ui/hub/ThemesScreen.kt` — Multi-anime collection browser without fake transformation cards. */
+/**
+ * Mirrors `ui/hub/ThemesScreen.kt` — Dynamically derives anime collections,
+ * filter chips, and cards strictly from the single-source ThemePackRegistry.
+ */
 export default function ThemesScreen({
   packs,
+  collections = ANIME_COLLECTIONS,
+  initialFilter = 'all',
   activePackId,
   savedIds,
   onOpenPack,
@@ -14,6 +22,8 @@ export default function ThemesScreen({
   onToggleSave,
 }: {
   packs: ThemePackItem[];
+  collections?: AnimeCollection[];
+  initialFilter?: string;
   activePackId: string;
   savedIds: string[];
   onOpenPack: (id: string) => void;
@@ -21,19 +31,43 @@ export default function ThemesScreen({
   onToggleSave: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<FilterChip>('all');
+  const [filter, setFilter] = useState<string>(initialFilter);
+
+  useEffect(() => {
+    setFilter(initialFilter);
+  }, [initialFilter]);
+
+  const filterChips = useMemo(() => {
+    const availableCollections = collections.filter((c) => c.isAvailable);
+    const chips: Array<{ id: string; label: string }> = [{ id: 'all', label: 'All' }];
+    for (const col of availableCollections) {
+      chips.push({ id: `col:${col.id}`, label: col.name });
+    }
+    chips.push({ id: 'active', label: 'Active' });
+    chips.push({ id: 'saved', label: 'Saved' });
+    return chips;
+  }, [collections]);
 
   const filteredPacks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return packs.filter((p) => {
-      if (filter === 'naruto' && p.collectionId !== 'naruto') return false;
-      if (filter === 'active' && p.id !== activePackId) return false;
-      if (filter === 'saved' && !savedIds.includes(p.id)) return false;
+      if (filter.startsWith('col:')) {
+        const colId = filter.slice(4);
+        if (p.collectionId.toLowerCase() !== colId.toLowerCase()) return false;
+      } else if (filter === 'active' && p.id !== activePackId) {
+        return false;
+      } else if (filter === 'saved' && !savedIds.includes(p.id)) {
+        return false;
+      }
+
       if (
         q &&
         !p.character.toLowerCase().includes(q) &&
         !p.transformation.toLowerCase().includes(q) &&
-        !p.collectionName.toLowerCase().includes(q)
+        !p.collectionName.toLowerCase().includes(q) &&
+        !p.editionTitle.toLowerCase().includes(q) &&
+        !p.tagline.toLowerCase().includes(q) &&
+        !p.id.toLowerCase().includes(q)
       ) {
         return false;
       }
@@ -74,16 +108,9 @@ export default function ThemesScreen({
         )}
       </div>
 
-      {/* Filter Chips */}
+      {/* Dynamic Collection Filter Chips */}
       <div className="flex items-center gap-1.5 overflow-x-auto phone-scroll pb-0.5">
-        {(
-          [
-            ['all', 'All'],
-            ['naruto', 'Naruto'],
-            ['active', 'Active'],
-            ['saved', 'Saved'],
-          ] as Array<[FilterChip, string]>
-        ).map(([id, label]) => (
+        {filterChips.map(({ id, label }) => (
           <button
             key={id}
             type="button"
@@ -117,14 +144,19 @@ export default function ThemesScreen({
                 style={{ borderColor: `${pack.secondaryAccent}4D` }}
               >
                 <div className="relative h-[196px]">
-                  <img
+                  <CharacterArtworkSlot
                     src={pack.artworkUrls.discoverHero}
                     alt={pack.editionTitle}
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 w-full h-full object-cover object-top"
+                    character={pack.character}
+                    transformation={pack.transformation}
+                    expectedFilename={pack.expectedAssets.discoverHero}
+                    accent={pack.primaryAccent}
+                    secondaryAccent={pack.secondaryAccent}
+                    variant="banner"
+                    className="absolute inset-0"
                   />
                   <div
-                    className="absolute inset-0"
+                    className="absolute inset-0 pointer-events-none"
                     style={{
                       background:
                         'linear-gradient(180deg, rgba(9,10,13,0.4) 0%, rgba(9,10,13,0.12) 38%, rgba(9,10,13,0.94) 100%)',
@@ -170,7 +202,10 @@ export default function ThemesScreen({
                     type="button"
                     onClick={() => onPreviewPack(pack.id)}
                     className="flex-1 h-9 rounded-[11px] text-xs font-semibold text-[#F5EFE3] inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                    style={{ backgroundColor: pack.primaryAccent }}
+                    style={{
+                      backgroundColor: pack.primaryAccent,
+                      color: pack.id === 'minato_yellow_flash' ? '#080A10' : '#F5EFE3',
+                    }}
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Preview
@@ -199,8 +234,7 @@ export default function ThemesScreen({
             More Anime Collections Coming Soon
           </div>
           <p className="text-[11px] text-[#888277] leading-relaxed">
-            Additional anime theme packs will be added as dedicated launcher collections
-            using the same live theme-pack architecture.
+            Additional anime theme packs registered in ThemePackRegistry.kt appear here automatically.
           </p>
         </div>
       </div>

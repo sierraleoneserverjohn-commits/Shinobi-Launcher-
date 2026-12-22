@@ -269,6 +269,401 @@ body {
   animation: rasenganSpinReverse 5.8s linear infinite;
 }
 
+/* Itachi Uchiha Edition keyframes — mirrors ui/itachi/* */
+@keyframes itachiCrowGlide {
+  0% {
+    transform: translate(-18%, 22%) scale(0.75);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(118%, -32%) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes itachiSusanooPulse {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.36;
+    transform: scale(1.04);
+  }
+}
+
+/* Minato Namikaze Edition keyframes — mirrors ui/minato/* */
+@keyframes minatoTeleportCutout {
+  0%,
+  64%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  67% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.015);
+  }
+  70% {
+    opacity: 0.92;
+    transform: translate3d(18px, -10px, 0) scale(0.99);
+  }
+  76% {
+    opacity: 0.95;
+    transform: translate3d(-14px, 6px, 0) scale(1.005);
+  }
+  80% {
+    opacity: 0;
+    transform: translate3d(-14px, 6px, 0) scale(1.01);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes minatoFlashBurst {
+  0%,
+  63%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  67%,
+  81% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+  74% {
+    opacity: 0.35;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes minatoStreakSweep {
+  0%,
+  62%,
+  88%,
+  100% {
+    opacity: 0;
+    transform: translateX(-65%) rotate(-24deg);
+  }
+  69% {
+    opacity: 0.92;
+    transform: translateX(0%) rotate(-24deg);
+  }
+  80% {
+    opacity: 0.65;
+    transform: translateX(48%) rotate(-24deg);
+  }
+}
+
+@keyframes minatoKunaiOrbit {
+  0% {
+    transform: translate(-15%, 18%) rotate(-28deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  86% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(118%, -40%) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+.animate-itachi-crow {
+  animation: itachiCrowGlide linear infinite;
+}
+
+.animate-itachi-susanoo {
+  animation: itachiSusanooPulse 5.4s ease-in-out infinite;
+}
+
+.animate-minato-teleport {
+  animation: minatoTeleportCutout 8.5s ease-in-out infinite;
+}
+
+.animate-minato-flash {
+  animation: minatoFlashBurst 8.5s ease-in-out infinite;
+}
+
+.animate-minato-streak {
+  animation: minatoStreakSweep 8.5s ease-in-out infinite;
+}
+
+.animate-minato-kunai {
+  animation: minatoKunaiOrbit linear infinite;
+}
+
+/* Sasuke Uchiha Edition — Ultimate Shadow keyframes */
+@keyframes sasukeSusanooLoom {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(0, -6px, 0) scale(1.04);
+  }
+}
+
+@keyframes sasukeChidoriFlicker {
+  0%,
+  14%,
+  26%,
+  52%,
+  68%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.99);
+  }
+  18%,
+  56% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+  21%,
+  60% {
+    opacity: 0.34;
+    transform: scale(1.0);
+  }
+  72% {
+    opacity: 0.88;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes sasukeRinneganRipple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+@keyframes sasukeBoltFlash {
+  0%,
+  44%,
+  100% {
+    opacity: 0;
+  }
+  47% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  53% {
+    opacity: 0.86;
+  }
+  60% {
+    opacity: 0;
+  }
+}
+
+.animate-sasuke-susanoo {
+  animation: sasukeSusanooLoom 6.2s ease-in-out infinite;
+}
+
+.animate-sasuke-chidori {
+  animation: sasukeChidoriFlicker 2.8s ease-in-out infinite;
+}
+
+.animate-sasuke-ripple {
+  animation: sasukeRinneganRipple 2.4s ease-out infinite;
+}
+
+.animate-sasuke-bolt {
+  animation: sasukeBoltFlash 3.6s ease-in-out infinite;
+}
+
+/* Jiraiya Edition — The Legendary Toad Sage keyframes */
+@keyframes jiraiyaGamabuntaLoom {
+  0%,
+  100% {
+    opacity: 0.20;
+    transform: scale(1.02) translateY(0px);
+  }
+  50% {
+    opacity: 0.36;
+    transform: scale(1.07) translateY(-10px);
+  }
+}
+
+@keyframes jiraiyaToadFloat {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes jiraiyaSmokeDrift {
+  0% {
+    transform: translate(0px, 16px) scale(0.92);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.16;
+  }
+  75% {
+    opacity: 0.11;
+  }
+  100% {
+    transform: translate(18px, -74px) scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes jiraiyaSagePulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-jiraiya-gamabunta {
+  animation: jiraiyaGamabuntaLoom 7.2s ease-in-out infinite;
+}
+
+.animate-jiraiya-toad-float {
+  animation: jiraiyaToadFloat 4.8s ease-in-out infinite;
+}
+
+.animate-jiraiya-smoke {
+  animation: jiraiyaSmokeDrift 10s linear infinite;
+}
+
+.animate-jiraiya-sage-pulse {
+  animation: jiraiyaSagePulse 2.4s ease-in-out infinite;
+}
+
+/* Kakashi Hatake Edition — The Copy Ninja keyframes */
+@keyframes kakashiRaikiriFlicker {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  18% {
+    opacity: 0.96;
+    transform: scale(1.06);
+  }
+  32% {
+    opacity: 0.34;
+    transform: scale(0.98);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  74% {
+    opacity: 0.58;
+    transform: scale(1.0);
+  }
+}
+
+@keyframes kakashiBoltArc {
+  0%,
+  100% {
+    opacity: 0.16;
+    stroke-dashoffset: 0;
+  }
+  20% {
+    opacity: 0.96;
+  }
+  36% {
+    opacity: 0.28;
+  }
+  58% {
+    opacity: 0.92;
+    stroke-dashoffset: -18;
+  }
+  80% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes kakashiKamuiSpin {
+  0% {
+    transform: rotate(0deg) scale(0.96);
+  }
+  50% {
+    transform: rotate(-180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(-360deg) scale(0.96);
+  }
+}
+
+@keyframes kakashiSusanooBreath {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(0, -6px, 0) scale(1.06);
+  }
+}
+
+@keyframes kakashiEyePulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.animate-kakashi-raikiri {
+  animation: kakashiRaikiriFlicker 2.1s ease-in-out infinite;
+}
+
+.animate-kakashi-bolt {
+  stroke-dasharray: 28 12;
+  animation: kakashiBoltArc 2.4s linear infinite;
+}
+
+.animate-kakashi-kamui {
+  animation: kakashiKamuiSpin 7.4s linear infinite;
+}
+
+.animate-kakashi-susanoo {
+  animation: kakashiSusanooBreath 6.4s ease-in-out infinite;
+}
+
+.animate-kakashi-eye {
+  animation: kakashiEyePulse 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shinobi-float,
   .animate-shinobi-glow,
@@ -286,7 +681,26 @@ body {
   .animate-kurama-ember,
   .animate-kurama-eye,
   .animate-kurama-seal,
-  .animate-kurama-seal-reverse {
+  .animate-kurama-seal-reverse,
+  .animate-itachi-crow,
+  .animate-itachi-susanoo,
+  .animate-minato-teleport,
+  .animate-minato-flash,
+  .animate-minato-streak,
+  .animate-minato-kunai,
+  .animate-sasuke-susanoo,
+  .animate-sasuke-chidori,
+  .animate-sasuke-ripple,
+  .animate-sasuke-bolt,
+  .animate-jiraiya-gamabunta,
+  .animate-jiraiya-toad-float,
+  .animate-jiraiya-smoke,
+  .animate-jiraiya-sage-pulse,
+  .animate-kakashi-raikiri,
+  .animate-kakashi-bolt,
+  .animate-kakashi-kamui,
+  .animate-kakashi-susanoo,
+  .animate-kakashi-eye {
     animation: none;
   }
 }

@@ -412,5 +412,56 @@ class HomeLayoutLogicTest {
         assertFalse(minatoSettings.minatoTeleportEnabled)
         assertFalse(minatoSettings.minatoRasenganEnabled)
         assertTrue(minatoSettings.minatoRaijinSealsEnabled)
+
+        val sasukeSettings = minatoSettings.copy(
+            activeThemeId = "sasuke_ultimate_shadow",
+            sasukeSusanooEnabled = false,
+            sasukeChidoriEnabled = false,
+            sasukeReducedMotion = true
+        )
+        assertEquals(sageSettings.homePages, sasukeSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, sasukeSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, sasukeSettings.defaultMusicAppPackage)
+        assertEquals(sageSettings.homeCardSlots, sasukeSettings.homeCardSlots)
+        assertEquals(sageSettings.kuramaOrbitSlots, sasukeSettings.kuramaOrbitSlots)
+        assertTrue(sasukeSettings.sasukeReducedMotion)
+        assertFalse(sasukeSettings.sasukeSusanooEnabled)
+        assertFalse(sasukeSettings.sasukeChidoriEnabled)
+        assertTrue(sasukeSettings.sasukeMangekyoEnabled)
+        assertTrue(sasukeSettings.sasukeRinneganEnabled)
+
+        val jiraiyaSettings = sasukeSettings.copy(
+            activeThemeId = "jiraiya_legendary_toad_sage",
+            jiraiyaSummoningEnabled = false,
+            jiraiyaRasenganEnabled = false,
+            jiraiyaReducedMotion = true
+        )
+        assertEquals(sageSettings.homePages, jiraiyaSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, jiraiyaSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, jiraiyaSettings.defaultMusicAppPackage)
+        assertEquals(sageSettings.homeCardSlots, jiraiyaSettings.homeCardSlots)
+        assertEquals(sageSettings.kuramaOrbitSlots, jiraiyaSettings.kuramaOrbitSlots)
+        assertTrue(jiraiyaSettings.jiraiyaReducedMotion)
+        assertFalse(jiraiyaSettings.jiraiyaSummoningEnabled)
+        assertFalse(jiraiyaSettings.jiraiyaRasenganEnabled)
+        assertTrue(jiraiyaSettings.jiraiyaSageModeEnabled)
+        assertTrue(jiraiyaSettings.jiraiyaToadSagesEnabled)
+
+        val kakashiSettings = jiraiyaSettings.copy(
+            activeThemeId = "kakashi_copy_ninja",
+            kakashiRaikiriEnabled = false,
+            kakashiSusanooEnabled = false,
+            kakashiReducedMotion = true
+        )
+        assertEquals(sageSettings.homePages, kakashiSettings.homePages)
+        assertEquals(sageSettings.defaultHomePageIndex, kakashiSettings.defaultHomePageIndex)
+        assertEquals(sageSettings.defaultMusicAppPackage, kakashiSettings.defaultMusicAppPackage)
+        assertEquals(sageSettings.homeCardSlots, kakashiSettings.homeCardSlots)
+        assertEquals(sageSettings.kuramaOrbitSlots, kakashiSettings.kuramaOrbitSlots)
+        assertTrue(kakashiSettings.kakashiReducedMotion)
+        assertFalse(kakashiSettings.kakashiRaikiriEnabled)
+        assertFalse(kakashiSettings.kakashiSusanooEnabled)
+        assertTrue(kakashiSettings.kakashiSharinganEnabled)
+        assertTrue(kakashiSettings.kakashiKamuiEnabled)
     }
 }

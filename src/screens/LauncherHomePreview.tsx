@@ -8,14 +8,13 @@ import {
   type OrbitSlotConfig,
   type ThemePackItem,
 } from '../data/themes';
-import ShinobiHomeContent from '../components/ShinobiHomeContent';
-import KuramaHomeContent from '../components/KuramaHomeContent';
+import { ThemeHomeRenderer } from '../components/ThemeRendererRegistry';
 import SageModeAppIcon from '../components/SageModeAppIcon';
 
 /**
  * Full-screen Launcher Home & Live Theme Preview wrapper inside PhoneFrame.
- * Dispatches cleanly between Sage Mode (`ShinobiHomeContent`) and Kurama Edition
- * (`KuramaHomeContent`) based on `pack.layoutVariant`.
+ * Dispatches cleanly across all registered themes through `ThemeHomeRenderer`
+ * (`sage_mode`, `kurama_orbit`, `itachi_mangekyo`, `minato_flash`, and dynamic fallback).
  */
 export default function LauncherHomePreview({
   pack,
@@ -103,39 +102,24 @@ export default function LauncherHomePreview({
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col">
-      {pack.layoutVariant === 'kurama_orbit' ? (
-        <KuramaHomeContent
-          pack={pack}
-          settings={settings}
-          batteryPercent={batteryPercent}
-          isCharging={isCharging}
-          customWallpaperUrl={customWallpaperUrl}
-          onOpenSettings={onOpenSettings}
-          onLaunchApp={onLaunchApp}
-          onAssignOrbitSlot={onOpenAssignOrbitSlot}
-          onShowToast={onShowToast}
-          drawerOpenExternal={drawerOpen}
-          onDrawerOpenChange={onDrawerOpenChange}
-        />
-      ) : (
-        <ShinobiHomeContent
-          pack={pack}
-          settings={settings}
-          batteryPercent={batteryPercent}
-          isCharging={isCharging}
-          customWallpaperUrl={customWallpaperUrl}
-          activePageIndex={activePageIndex}
-          onPageChange={onPageChange}
-          onOpenHub={onBackToHub}
-          onOpenSettings={onOpenSettings}
-          onUpdateSettings={onUpdateSettings}
-          onLaunchApp={onLaunchApp}
-          onAssignCardSlot={onOpenAssignSlot}
-          onShowToast={onShowToast}
-          drawerOpenExternal={drawerOpen}
-          onDrawerOpenChange={onDrawerOpenChange}
-        />
-      )}
+      <ThemeHomeRenderer
+        pack={pack}
+        settings={settings}
+        batteryPercent={batteryPercent}
+        isCharging={isCharging}
+        customWallpaperUrl={customWallpaperUrl}
+        activePageIndex={activePageIndex}
+        onPageChange={onPageChange}
+        onOpenHub={onBackToHub}
+        onOpenSettings={onOpenSettings}
+        onUpdateSettings={onUpdateSettings}
+        onLaunchApp={onLaunchApp}
+        onAssignCardSlot={onOpenAssignSlot}
+        onAssignOrbitSlot={onOpenAssignOrbitSlot}
+        onShowToast={onShowToast}
+        drawerOpenExternal={drawerOpen}
+        onDrawerOpenChange={onDrawerOpenChange}
+      />
 
       {/* Minimal return bar when viewing in Live Preview mode */}
       {isPreviewOverlay && !drawerOpen && (

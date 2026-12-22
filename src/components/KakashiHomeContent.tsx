@@ -230,7 +230,7 @@ export default function KakashiHomeContent({
     if (!animate || count <= 1) return;
     const timer = window.setInterval(() => {
       setQuoteIndex((prev) => (prev + 1) % count);
-    }, 8_000);
+    }, 120_000);
     return () => window.clearInterval(timer);
   }, [animate, pack.id, pack.motivationalQuotes]);
 

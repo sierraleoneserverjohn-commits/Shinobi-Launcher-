@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -143,7 +142,7 @@ fun KakashiEyeEmblem(
         ) {
             val subSize = (size * 0.64f).coerceAtLeast(18.dp)
             Image(
-                bitmap = mangekyoBmp.asImageBitmap(),
+                bitmap = mangekyoBmp,
                 contentDescription = "Left Kamui Mangekyō",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -151,7 +150,7 @@ fun KakashiEyeEmblem(
                     .graphicsLayer { rotationZ = spinDeg }
             )
             Image(
-                bitmap = mangekyoBmp.asImageBitmap(),
+                bitmap = mangekyoBmp,
                 contentDescription = "Right Kamui Mangekyō",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -176,7 +175,7 @@ fun KakashiEyeEmblem(
         ) {
             if (activeBmp != null) {
                 Image(
-                    bitmap = activeBmp.asImageBitmap(),
+                    bitmap = activeBmp,
                     contentDescription = eyeMode.label,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
@@ -270,7 +269,7 @@ fun KamuiVortexOrb(
 
         if (vortexBmp != null) {
             Image(
-                bitmap = vortexBmp.asImageBitmap(),
+                bitmap = vortexBmp,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

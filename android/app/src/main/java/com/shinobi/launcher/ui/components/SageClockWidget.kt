@@ -136,7 +136,7 @@ fun SageClockWidget(
             return@LaunchedEffect
         }
         while (true) {
-            delay(8_000L)
+            delay(120_000L)
             quoteIndex = (quoteIndex + 1) % pack.motivationalQuotes.size
         }
     }

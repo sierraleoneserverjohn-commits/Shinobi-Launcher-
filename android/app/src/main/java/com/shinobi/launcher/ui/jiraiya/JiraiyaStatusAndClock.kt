@@ -180,7 +180,7 @@ fun JiraiyaSageClock(
     LaunchedEffect(pack.themeId, pack.motivationalQuotes.size, animateEnabled) {
         if (!animateEnabled || pack.motivationalQuotes.size <= 1) return@LaunchedEffect
         while (true) {
-            delay(8_000L)
+            delay(120_000L)
             quoteIndex = (quoteIndex + 1) % pack.motivationalQuotes.size
         }
     }

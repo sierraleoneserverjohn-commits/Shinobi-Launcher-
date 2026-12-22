@@ -552,7 +552,7 @@ export default function ShinobiHomeContent({
     if (miniature || !allowAnimation || pack.motivationalQuotes.length <= 1) return;
     const t = window.setInterval(() => {
       setQuoteIndex((prev) => (prev + 1) % pack.motivationalQuotes.length);
-    }, 8_000);
+    }, 120_000);
     return () => window.clearInterval(t);
   }, [miniature, allowAnimation, pack.id, pack.motivationalQuotes.length]);
   const activeQuote = resolvePackQuote(pack, quoteIndex, now.getHours());

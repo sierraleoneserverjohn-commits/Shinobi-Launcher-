@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,24 +21,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.theme.packs.KakashiCopyNinjaPack
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private data class KakashiParticle(
@@ -208,109 +213,148 @@ fun KakashiBackdropLayer(
             .fillMaxSize()
             .background(Color(0xFF07090F))
     ) {
-        // 1. Base obsidian Kakashi wallpaper
-        if (baseBitmap != null) {
-            Image(
-                bitmap = baseBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val s = if (effectsActive) 1.0f + 0.022f * breathPhase else 1.0f
-                        scaleX = s
-                        scaleY = s
-                    }
-            )
-        } else {
-            Image(
-                painter = painterResource(id = fallbackDrawableRes),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        // 1–5. Offscreen compositing layer so Susanoo and Raikiri screen-blend cleanly onto the dark backdrop
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF07090F))
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                }
+        ) {
+            // 1. Base obsidian Kakashi wallpaper
+            if (baseBitmap != null) {
+                Image(
+                    bitmap = baseBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val s = if (effectsActive) 1.0f + 0.022f * breathPhase else 1.0f
+                            scaleX = s
+                            scaleY = s
+                        }
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = fallbackDrawableRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-        // 2. Translucent cerulean-blue & violet samurai Susanoo materializing behind Kakashi
-        if (susanooBlend > 0.01f && susanooBitmap != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            0.0f to Color(0xFF0EA5E9).copy(alpha = 0.24f * susanooBlend),
-                            0.46f to Color(0xFF7C3AED).copy(alpha = 0.18f * susanooBlend),
-                            1.0f to Color(0xFF07090F).copy(alpha = 0.34f * susanooBlend)
+            // 2. Translucent cerulean-blue & violet samurai Susanoo materializing behind Kakashi
+            if (susanooBlend > 0.01f && susanooBitmap != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.radialGradient(
+                                0.0f to Color(0xFF0EA5E9).copy(alpha = 0.24f * susanooBlend),
+                                0.46f to Color(0xFF7C3AED).copy(alpha = 0.18f * susanooBlend),
+                                1.0f to Color(0xFF07090F).copy(alpha = 0.34f * susanooBlend)
+                            )
                         )
+                )
+                val susanooAlpha = (0.48f + 0.22f * breathPhase) * susanooBlend
+                val susanooScale = 1.03f + 0.04f * breathPhase
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .graphicsLayer {
+                            scaleX = susanooScale
+                            scaleY = susanooScale
+                            translationY = -12f * breathPhase
+                        }
+                ) {
+                    val dstW = size.width.roundToInt().coerceAtLeast(1)
+                    val dstH = size.height.roundToInt().coerceAtLeast(1)
+                    val srcW = susanooBitmap.width.toFloat().coerceAtLeast(1f)
+                    val srcH = susanooBitmap.height.toFloat().coerceAtLeast(1f)
+                    val cropScale = maxOf(size.width / srcW, size.height / srcH)
+                    val drawW = (srcW * cropScale).roundToInt().coerceAtLeast(1)
+                    val drawH = (srcH * cropScale).roundToInt().coerceAtLeast(1)
+                    val dx = ((dstW - drawW) / 2f).roundToInt()
+                    val dy = ((dstH - drawH) / 2f).roundToInt()
+                    drawImage(
+                        image = susanooBitmap,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(drawW, drawH),
+                        alpha = susanooAlpha.coerceIn(0f, 1f),
+                        blendMode = BlendMode.Screen
                     )
-            )
-            Image(
-                bitmap = susanooBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
+                }
+            }
+
+            // 3. Localized Kamui rotating dimensional spatial vortex (right upper-mid flank)
+            if (kamuiBlend > 0.04f && customWallpaperUri.isNullOrBlank()) {
+                KamuiVortexOrb(
+                    size = if (isKamuiActive) 136.dp else 94.dp,
+                    intensity = kamuiBlend,
+                    motionAllowed = effectsActive,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 10.dp, bottom = 92.dp)
+                )
+            }
+
+            // 4. Clean foreground Kakashi depth cutout during awakened eye modes
+            if (cutoutBitmap != null && customWallpaperUri.isNullOrBlank() && eyeMode != KakashiEyeMode.NORMAL_SHARINGAN && sharinganEnabled) {
+                val cutoutAlpha = if (isSusanooActive) 0.72f else 0.32f
+                Image(
+                    bitmap = cutoutBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth(0.84f)
+                        .padding(top = 56.dp, bottom = 96.dp)
+                        .graphicsLayer {
+                            alpha = cutoutAlpha * (0.85f + 0.15f * breathPhase)
+                            val s = 1.0f + 0.015f * breathPhase
+                            scaleX = s
+                            scaleY = s
+                        }
+                )
+            }
+
+            // 5. Screen-blended Raikiri plasma orb near left lower-mid flank
+            if (raikiriEnabled && raikiriBitmap != null && customWallpaperUri.isNullOrBlank()) {
+                val raikiriAlpha = (0.48f + 0.42f * flicker) * if (isSusanooActive) 1.0f else 0.84f
+                val raikiriScale = 0.94f + 0.10f * flicker
+                val raikiriAspect = (raikiriBitmap.width.toFloat() / raikiriBitmap.height.toFloat().coerceAtLeast(1f)).coerceAtLeast(0.1f)
+                Canvas(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 6.dp, top = 84.dp)
+                        .fillMaxWidth(0.42f)
+                        .aspectRatio(raikiriAspect)
+                        .graphicsLayer {
+                            scaleX = raikiriScale
+                            scaleY = raikiriScale
+                        }
+                ) {
+                    val dstW = size.width.roundToInt().coerceAtLeast(1)
+                    val dstH = size.height.roundToInt().coerceAtLeast(1)
+                    val srcW = raikiriBitmap.width.toFloat().coerceAtLeast(1f)
+                    val srcH = raikiriBitmap.height.toFloat().coerceAtLeast(1f)
+                    val fitScale = minOf(size.width / srcW, size.height / srcH)
+                    val drawW = (srcW * fitScale).roundToInt().coerceAtLeast(1)
+                    val drawH = (srcH * fitScale).roundToInt().coerceAtLeast(1)
+                    val dx = ((dstW - drawW) / 2f).roundToInt()
+                    val dy = ((dstH - drawH) / 2f).roundToInt()
+                    drawImage(
+                        image = raikiriBitmap,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(drawW, drawH),
+                        alpha = raikiriAlpha.coerceIn(0f, 1f),
                         blendMode = BlendMode.Screen
-                        alpha = (0.48f + 0.22f * breathPhase) * susanooBlend
-                        val s = 1.03f + 0.04f * breathPhase
-                        scaleX = s
-                        scaleY = s
-                        translationY = -12f * breathPhase
-                    }
-            )
-        }
-
-        // 3. Localized Kamui rotating dimensional spatial vortex (right upper-mid flank)
-        if (kamuiBlend > 0.04f && customWallpaperUri.isNullOrBlank()) {
-            KamuiVortexOrb(
-                size = if (isKamuiActive) 136.dp else 94.dp,
-                intensity = kamuiBlend,
-                motionAllowed = effectsActive,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 10.dp, bottom = 92.dp)
-            )
-        }
-
-        // 4. Clean foreground Kakashi depth cutout during awakened eye modes
-        if (cutoutBitmap != null && customWallpaperUri.isNullOrBlank() && eyeMode != KakashiEyeMode.NORMAL_SHARINGAN && sharinganEnabled) {
-            val cutoutAlpha = if (isSusanooActive) 0.72f else 0.32f
-            Image(
-                bitmap = cutoutBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth(0.84f)
-                    .padding(top = 56.dp, bottom = 96.dp)
-                    .graphicsLayer {
-                        alpha = cutoutAlpha * (0.85f + 0.15f * breathPhase)
-                        val s = 1.0f + 0.015f * breathPhase
-                        scaleX = s
-                        scaleY = s
-                    }
-            )
-        }
-
-        // 5. Screen-blended Raikiri plasma orb near left lower-mid flank
-        if (raikiriEnabled && raikiriBitmap != null && customWallpaperUri.isNullOrBlank()) {
-            Image(
-                bitmap = raikiriBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 6.dp, top = 84.dp)
-                    .fillMaxWidth(0.42f)
-                    .graphicsLayer {
-                        blendMode = BlendMode.Screen
-                        alpha = (0.48f + 0.42f * flicker) * if (isSusanooActive) 1.0f else 0.84f
-                        val s = 0.94f + 0.10f * flicker
-                        scaleX = s
-                        scaleY = s
-                    }
-            )
+                    )
+                }
+            }
         }
 
         // 6. Signature branching electric-blue Raikiri lightning bolts & ANBU atmospheric particles

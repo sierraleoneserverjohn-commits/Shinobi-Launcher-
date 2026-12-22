@@ -21,20 +21,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.theme.packs.JiraiyaLegendaryToadSagePack
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private data class SageMoteParticle(
@@ -186,46 +190,68 @@ fun JiraiyaBackdropLayer(
             .fillMaxSize()
             .background(Color(0xFF120C0B))
     ) {
-        // 1. Base seamless Mount Myoboku twilight wallpaper
-        if (baseBitmap != null) {
-            Image(
-                bitmap = baseBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val s = if (effectsActive) 1.0f + 0.025f * gamabuntaBreath else 1.0f
-                        scaleX = s
-                        scaleY = s
-                    }
-            )
-        } else {
-            Image(
-                painter = painterResource(id = fallbackDrawableRes),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        // 1 & 2. Base wallpaper + Screen-blended Gamabunta summoning boss inside an offscreen compositing layer
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF120C0B))
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                }
+        ) {
+            if (baseBitmap != null) {
+                Image(
+                    bitmap = baseBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val s = if (effectsActive) 1.0f + 0.025f * gamabuntaBreath else 1.0f
+                            scaleX = s
+                            scaleY = s
+                        }
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = fallbackDrawableRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
-        // 2. Colossal screen-blended Gamabunta summoning boss atmosphere behind Jiraiya
-        if (showGamabunta && gamabuntaBitmap != null) {
-            Image(
-                bitmap = gamabuntaBitmap.asImageBitmap(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
+            if (showGamabunta && gamabuntaBitmap != null) {
+                val gamabuntaAlpha = (0.20f + 0.14f * gamabuntaBreath) * if (sageModeActive) 1.25f else 1.0f
+                val gamabuntaScale = 1.04f + 0.045f * gamabuntaBreath
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .graphicsLayer {
+                            scaleX = gamabuntaScale
+                            scaleY = gamabuntaScale
+                            translationY = (-14f * gamabuntaBreath)
+                        }
+                ) {
+                    val dstW = size.width.roundToInt().coerceAtLeast(1)
+                    val dstH = size.height.roundToInt().coerceAtLeast(1)
+                    val srcW = gamabuntaBitmap.width.toFloat().coerceAtLeast(1f)
+                    val srcH = gamabuntaBitmap.height.toFloat().coerceAtLeast(1f)
+                    val cropScale = maxOf(size.width / srcW, size.height / srcH)
+                    val drawW = (srcW * cropScale).roundToInt().coerceAtLeast(1)
+                    val drawH = (srcH * cropScale).roundToInt().coerceAtLeast(1)
+                    val dx = ((dstW - drawW) / 2f).roundToInt()
+                    val dy = ((dstH - drawH) / 2f).roundToInt()
+                    drawImage(
+                        image = gamabuntaBitmap,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(drawW, drawH),
+                        alpha = gamabuntaAlpha.coerceIn(0f, 1f),
                         blendMode = BlendMode.Screen
-                        alpha = (0.20f + 0.14f * gamabuntaBreath) * if (sageModeActive) 1.25f else 1.0f
-                        val s = 1.04f + 0.045f * gamabuntaBreath
-                        scaleX = s
-                        scaleY = s
-                        translationY = (-14f * gamabuntaBreath)
-                    }
-            )
+                    )
+                }
+            }
         }
 
         // 3. Sage Mode golden-orange atmospheric pulse + foreground portrait crossfade
@@ -242,7 +268,7 @@ fun JiraiyaBackdropLayer(
                     )
             )
             Image(
-                bitmap = sageCutoutBitmap.asImageBitmap(),
+                bitmap = sageCutoutBitmap,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -261,7 +287,7 @@ fun JiraiyaBackdropLayer(
         // 4. Separate elder sage toads — Fukasaku (left) & Shima (right) floating cleanly
         if (showToadSages && toadSagesBitmap != null) {
             Image(
-                bitmap = toadSagesBitmap.asImageBitmap(),
+                bitmap = toadSagesBitmap,
                 contentDescription = "Fukasaku and Shima",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -146,7 +145,7 @@ fun ToadSageEyeCrest(
 
         if (eyeBitmap != null) {
             Image(
-                bitmap = eyeBitmap.asImageBitmap(),
+                bitmap = eyeBitmap,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -252,7 +251,7 @@ fun GiantRasenganOrb(
 
         if (rasenganBitmap != null) {
             Image(
-                bitmap = rasenganBitmap.asImageBitmap(),
+                bitmap = rasenganBitmap,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

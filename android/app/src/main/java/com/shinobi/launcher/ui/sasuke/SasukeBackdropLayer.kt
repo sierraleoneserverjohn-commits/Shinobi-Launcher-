@@ -16,10 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -29,11 +31,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.core.model.AnimationIntensity
 import com.shinobi.launcher.theme.packs.SasukeUltimateShadowPack
 import kotlin.math.PI
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private data class ShadowChakraParticle(
@@ -225,94 +230,133 @@ fun SasukeBackdropLayer(
             .fillMaxSize()
             .background(Color(0xFF06070B))
     ) {
-        // 1. Base obsidian Sasuke home wallpaper
-        if (baseBitmap != null) {
-            Image(
-                bitmap = baseBitmap,
-                contentDescription = "Sasuke Uchiha Ultimate Shadow wallpaper",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = bgScale
-                        scaleY = bgScale
-                    }
-            )
-        } else {
-            Image(
-                painter = painterResource(id = fallbackDrawableRes),
-                contentDescription = "Sasuke Uchiha backdrop",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
-        // 2. Spectral armored purple Susanoo overlay (screen-blended onto dark sky)
-        if (susanooEnabled && susanooBitmap != null && customWallpaperUri.isNullOrBlank()) {
-            Image(
-                bitmap = susanooBitmap,
-                contentDescription = "Purple Susanoo armored chakra aura",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = if (animateSusanoo) susanooAlpha else 0.18f
-                        scaleX = susanooScale
-                        scaleY = susanooScale
-                        translationY = (-8f + sin((lightningCycle * 2f * PI).toDouble()).toFloat() * 5f).dp.toPx()
-                        blendMode = BlendMode.Screen
-                    }
-            )
-        }
-
-        // 3. Atmospheric violet & crimson radial chakra aura behind hero
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            drawCircle(
-                brush = Brush.radialGradient(
-                    0.0f to Color(0xFF7C3AED).copy(alpha = 0.10f + auraPulse * 0.08f + if (eyeModeActivated) 0.08f else 0f),
-                    0.50f to Color(0xFF6D28D9).copy(alpha = 0.05f + auraPulse * 0.04f),
-                    1.0f to Color.Transparent,
-                    center = Offset(w * 0.50f, h * 0.36f),
-                    radius = w * 0.72f
-                ),
-                center = Offset(w * 0.50f, h * 0.36f),
-                radius = w * 0.72f
-            )
-            // Subtle crimson glint halo when Mangekyo eye activation mode is active
-            if (eyeModeActivated) {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0.0f to Color(0xFFDC2626).copy(alpha = 0.14f + auraPulse * 0.08f),
-                        0.55f to Color(0xFF7C3AED).copy(alpha = 0.06f),
-                        1.0f to Color.Transparent,
-                        center = Offset(w * 0.50f, h * 0.30f),
-                        radius = w * 0.54f
-                    ),
-                    center = Offset(w * 0.50f, h * 0.30f),
-                    radius = w * 0.54f
+        // 1–4. Offscreen compositing layer so Susanoo & Chidori screen-blend cleanly onto the dark wallpaper
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF06070B))
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                }
+        ) {
+            // 1. Base obsidian Sasuke home wallpaper
+            if (baseBitmap != null) {
+                Image(
+                    bitmap = baseBitmap,
+                    contentDescription = "Sasuke Uchiha Ultimate Shadow wallpaper",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = bgScale
+                            scaleY = bgScale
+                        }
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = fallbackDrawableRes),
+                    contentDescription = "Sasuke Uchiha backdrop",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
-        }
 
-        // 4. Screen-blended Chidori plasma artwork positioned near lower-right/left edge (clear of face)
-        if (chidoriEnabled && chidoriBitmap != null && customWallpaperUri.isNullOrBlank()) {
-            Image(
-                bitmap = chidoriBitmap,
-                contentDescription = "Chidori electric blue lightning aura",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = if (animateChidori) (0.14f + chidoriFlicker * 0.24f) else 0.12f
-                        scaleX = 1.05f + (chidoriFlicker - 0.5f) * 0.06f
-                        scaleY = 1.05f + (chidoriFlicker - 0.5f) * 0.06f
-                        translationX = (-size.width * 0.04f)
-                        translationY = (size.height * 0.18f)
+            // 2. Spectral armored purple Susanoo overlay (screen-blended onto dark sky)
+            if (susanooEnabled && susanooBitmap != null && customWallpaperUri.isNullOrBlank()) {
+                val activeSusanooAlpha = if (animateSusanoo) susanooAlpha else 0.18f
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .graphicsLayer {
+                            scaleX = susanooScale
+                            scaleY = susanooScale
+                            translationY = (-8f + sin((lightningCycle * 2f * PI).toDouble()).toFloat() * 5f).dp.toPx()
+                        }
+                ) {
+                    val dstW = size.width.roundToInt().coerceAtLeast(1)
+                    val dstH = size.height.roundToInt().coerceAtLeast(1)
+                    val srcW = susanooBitmap.width.toFloat().coerceAtLeast(1f)
+                    val srcH = susanooBitmap.height.toFloat().coerceAtLeast(1f)
+                    val cropScale = maxOf(size.width / srcW, size.height / srcH)
+                    val drawW = (srcW * cropScale).roundToInt().coerceAtLeast(1)
+                    val drawH = (srcH * cropScale).roundToInt().coerceAtLeast(1)
+                    val dx = ((dstW - drawW) / 2f).roundToInt()
+                    val dy = ((dstH - drawH) / 2f).roundToInt()
+                    drawImage(
+                        image = susanooBitmap,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(drawW, drawH),
+                        alpha = activeSusanooAlpha.coerceIn(0f, 1f),
                         blendMode = BlendMode.Screen
-                    }
-            )
+                    )
+                }
+            }
+
+            // 3. Atmospheric violet & crimson radial chakra aura behind hero
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0.0f to Color(0xFF7C3AED).copy(alpha = 0.10f + auraPulse * 0.08f + if (eyeModeActivated) 0.08f else 0f),
+                        0.50f to Color(0xFF6D28D9).copy(alpha = 0.05f + auraPulse * 0.04f),
+                        1.0f to Color.Transparent,
+                        center = Offset(w * 0.50f, h * 0.36f),
+                        radius = w * 0.72f
+                    ),
+                    center = Offset(w * 0.50f, h * 0.36f),
+                    radius = w * 0.72f
+                )
+                // Subtle crimson glint halo when Mangekyo eye activation mode is active
+                if (eyeModeActivated) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0.0f to Color(0xFFDC2626).copy(alpha = 0.14f + auraPulse * 0.08f),
+                            0.55f to Color(0xFF7C3AED).copy(alpha = 0.06f),
+                            1.0f to Color.Transparent,
+                            center = Offset(w * 0.50f, h * 0.30f),
+                            radius = w * 0.54f
+                        ),
+                        center = Offset(w * 0.50f, h * 0.30f),
+                        radius = w * 0.54f
+                    )
+                }
+            }
+
+            // 4. Screen-blended Chidori plasma artwork positioned near lower-right/left edge (clear of face)
+            if (chidoriEnabled && chidoriBitmap != null && customWallpaperUri.isNullOrBlank()) {
+                val activeChidoriAlpha = if (animateChidori) (0.14f + chidoriFlicker * 0.24f) else 0.12f
+                val activeChidoriScale = 1.05f + (chidoriFlicker - 0.5f) * 0.06f
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clipToBounds()
+                        .graphicsLayer {
+                            scaleX = activeChidoriScale
+                            scaleY = activeChidoriScale
+                            translationX = (-size.width * 0.04f)
+                            translationY = (size.height * 0.18f)
+                        }
+                ) {
+                    val dstW = size.width.roundToInt().coerceAtLeast(1)
+                    val dstH = size.height.roundToInt().coerceAtLeast(1)
+                    val srcW = chidoriBitmap.width.toFloat().coerceAtLeast(1f)
+                    val srcH = chidoriBitmap.height.toFloat().coerceAtLeast(1f)
+                    val cropScale = maxOf(size.width / srcW, size.height / srcH)
+                    val drawW = (srcW * cropScale).roundToInt().coerceAtLeast(1)
+                    val drawH = (srcH * cropScale).roundToInt().coerceAtLeast(1)
+                    val dx = ((dstW - drawW) / 2f).roundToInt()
+                    val dy = ((dstH - drawH) / 2f).roundToInt()
+                    drawImage(
+                        image = chidoriBitmap,
+                        dstOffset = IntOffset(dx, dy),
+                        dstSize = IntSize(drawW, drawH),
+                        alpha = activeChidoriAlpha.coerceIn(0f, 1f),
+                        blendMode = BlendMode.Screen
+                    )
+                }
+            }
         }
 
         // 5. Readability Vignettes — crisp face opening in center, strong obsidian top & bottom scrims

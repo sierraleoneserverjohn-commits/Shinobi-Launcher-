@@ -40,8 +40,12 @@ enum class WallpaperTarget(val label: String, val description: String) {
  */
 enum class WallpaperCategory(val id: String, val label: String) {
     ALL("all", "All Wallpapers"),
-    STATIC("static", "Static Wallpapers"),
-    LIVE("live", "Live Wallpapers"),
+    STATIC("static", "Static"),
+    LIVE("live", "Live"),
+    FEATURED("featured", "Featured"),
+    RECENTLY_ADDED("recent_added", "Recently Added"),
+    FAVOURITES("favourites", "Favourites"),
+    RECENTLY_VIEWED("recent_viewed", "Recently Viewed"),
     NARUTO("naruto", "Naruto"),
     ITACHI("itachi", "Itachi"),
     MINATO("minato", "Minato"),
@@ -52,7 +56,7 @@ enum class WallpaperCategory(val id: String, val label: String) {
 
 /**
  * Central metadata record for a verified wallpaper asset in Shinobi Launcher.
- * Only genuine wallpapers and verified in-app animated backdrops are registered here;
+ * Only genuine wallpapers and real system live wallpaper services are registered here;
  * decorative VFX overlays, transparent cutouts, and icon emblems are excluded.
  */
 data class WallpaperItem(
@@ -61,6 +65,7 @@ data class WallpaperItem(
     val subtitle: String,
     val characterKey: String,
     val characterName: String,
+    val transformation: String = "",
     val collectionId: String,
     val themeId: String,
     val type: WallpaperType,
@@ -70,11 +75,15 @@ data class WallpaperItem(
     val dimensionsLabel: String,
     val implementationStatus: WallpaperImplementationStatus,
     val supportedTargets: Set<WallpaperTarget>,
+    val isFeatured: Boolean = false,
+    val isRecentlyAdded: Boolean = false,
+    val liveServiceClassName: String? = null,
     val motionSummary: String? = null,
     val accentHex: Long = 0xFFE85A24
 ) {
     val isSystemLiveWallpaper: Boolean
-        get() = implementationStatus == WallpaperImplementationStatus.SYSTEM_LIVE_WALLPAPER
+        get() = implementationStatus == WallpaperImplementationStatus.SYSTEM_LIVE_WALLPAPER &&
+            !liveServiceClassName.isNullOrBlank()
 
     val canApplyStaticImage: Boolean
         get() = supportedTargets.isNotEmpty()

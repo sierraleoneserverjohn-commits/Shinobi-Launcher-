@@ -16,21 +16,18 @@ import org.junit.Test
 class WallpaperRegistryTest {
 
     @Test
-    fun registryContainsAllExpectedStaticAndInAppLiveWallpapers() {
-        assertEquals(30, WallpaperRegistry.allWallpapers.size)
-        assertEquals(23, WallpaperRegistry.staticWallpapers.size)
+    fun registryContainsAllExpectedStaticAndSystemLiveWallpapers() {
+        assertEquals(48, WallpaperRegistry.allWallpapers.size)
+        assertEquals(41, WallpaperRegistry.staticWallpapers.size)
         assertEquals(7, WallpaperRegistry.liveWallpapers.size)
-        assertTrue(
-            "Phase 1 does not bundle any Android system WallpaperService live wallpapers",
-            WallpaperRegistry.systemLiveWallpapers.isEmpty()
-        )
+        assertEquals(7, WallpaperRegistry.systemLiveWallpapers.size)
     }
 
     @Test
-    fun allRegisteredThemePacksHaveStaticAndInAppLiveCoverage() {
+    fun allRegisteredThemePacksHaveStaticAndSystemLiveCoverage() {
         val registeredThemeIds = ThemePackRegistry.availablePacks.map { it.themeId }.toSet()
         val staticThemeIds = WallpaperRegistry.staticWallpapers.map { it.themeId }.toSet()
-        val liveThemeIds = WallpaperRegistry.liveWallpapers.map { it.themeId }.toSet()
+        val liveThemeIds = WallpaperRegistry.systemLiveWallpapers.map { it.themeId }.toSet()
 
         assertEquals(7, registeredThemeIds.size)
         assertEquals(registeredThemeIds, staticThemeIds)
@@ -67,14 +64,16 @@ class WallpaperRegistryTest {
     }
 
     @Test
-    fun liveBackdropsAreHonestlyLabeledAsInAppAnimatedBackdrops() {
+    fun liveWallpapersMapToDedicatedSystemWallpaperServices() {
         WallpaperRegistry.liveWallpapers.forEach { item ->
             assertEquals(WallpaperType.LIVE, item.type)
             assertEquals(
-                WallpaperImplementationStatus.IN_APP_ANIMATED_BACKDROP,
+                WallpaperImplementationStatus.SYSTEM_LIVE_WALLPAPER,
                 item.implementationStatus
             )
-            assertFalse(item.isSystemLiveWallpaper)
+            assertTrue(item.isSystemLiveWallpaper)
+            assertFalse(item.liveServiceClassName.isNullOrBlank())
+            assertTrue(item.liveServiceClassName!!.startsWith("com.shinobi.launcher.wallpaper."))
             assertFalse(item.motionSummary.isNullOrBlank())
         }
     }
@@ -99,19 +98,42 @@ class WallpaperRegistryTest {
     }
 
     @Test
-    fun categoryFilteringAndSearchMatchExpectedCharacters() {
-        assertEquals(30, WallpaperRegistry.countForCategory(WallpaperCategory.ALL))
-        assertEquals(23, WallpaperRegistry.countForCategory(WallpaperCategory.STATIC))
+    fun categoryFilteringTransformationsAndSearchWorkAsExpected() {
+        assertEquals(13, WallpaperCategory.entries.size)
+        assertEquals(48, WallpaperRegistry.countForCategory(WallpaperCategory.ALL))
+        assertEquals(41, WallpaperRegistry.countForCategory(WallpaperCategory.STATIC))
         assertEquals(7, WallpaperRegistry.countForCategory(WallpaperCategory.LIVE))
-        assertEquals(9, WallpaperRegistry.countForCategory(WallpaperCategory.NARUTO))
-        assertEquals(4, WallpaperRegistry.countForCategory(WallpaperCategory.ITACHI))
-        assertEquals(5, WallpaperRegistry.countForCategory(WallpaperCategory.MINATO))
-        assertEquals(4, WallpaperRegistry.countForCategory(WallpaperCategory.SASUKE))
-        assertEquals(4, WallpaperRegistry.countForCategory(WallpaperCategory.JIRAIYA))
-        assertEquals(4, WallpaperRegistry.countForCategory(WallpaperCategory.KAKASHI))
+        assertEquals(12, WallpaperRegistry.countForCategory(WallpaperCategory.NARUTO))
+        assertEquals(7, WallpaperRegistry.countForCategory(WallpaperCategory.ITACHI))
+        assertEquals(8, WallpaperRegistry.countForCategory(WallpaperCategory.MINATO))
+        assertEquals(7, WallpaperRegistry.countForCategory(WallpaperCategory.SASUKE))
+        assertEquals(7, WallpaperRegistry.countForCategory(WallpaperCategory.JIRAIYA))
+        assertEquals(7, WallpaperRegistry.countForCategory(WallpaperCategory.KAKASHI))
+
+        assertTrue(WallpaperRegistry.countForCategory(WallpaperCategory.FEATURED) > 0)
+        assertTrue(WallpaperRegistry.countForCategory(WallpaperCategory.RECENTLY_ADDED) >= 18)
 
         val minatoSky = WallpaperRegistry.filter(WallpaperCategory.MINATO, "monument")
         assertEquals(listOf("minato_bg_sky"), minatoSky.map { it.id })
+
+        val narutoForms = WallpaperRegistry.transformationsForCharacter("naruto")
+        assertTrue(narutoForms.size > 1)
+
+        val favIds = setOf("itachi_anbu_rooftop", "kakashi_anbu_moon")
+        val favFiltered = WallpaperRegistry.filter(
+            category = WallpaperCategory.FAVOURITES,
+            query = "",
+            favoriteIds = favIds
+        )
+        assertEquals(favIds, favFiltered.map { it.id }.toSet())
+
+        val recentOrder = listOf("sasuke_rinnegan_night", "minato_hokage_dawn")
+        val recentFiltered = WallpaperRegistry.filter(
+            category = WallpaperCategory.RECENTLY_VIEWED,
+            query = "",
+            recentlyViewedIds = recentOrder
+        )
+        assertEquals(recentOrder, recentFiltered.map { it.id })
 
         val empty = WallpaperRegistry.filter(WallpaperCategory.ITACHI, "kamui")
         assertTrue(empty.isEmpty())

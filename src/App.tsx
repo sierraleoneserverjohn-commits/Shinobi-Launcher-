@@ -59,6 +59,8 @@ const STORAGE_KEYS = {
   defaultHome: 'shinobi_preview_v2_default_home',
   activeTheme: 'shinobi_preview_v2_active_theme',
   themeSnapshots: 'shinobi_preview_v2_theme_snapshots',
+  favoriteWallpapers: 'shinobi_preview_v2_favorite_wallpapers',
+  recentlyViewedWallpapers: 'shinobi_preview_v2_recent_wallpapers',
 } as const;
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -89,6 +91,12 @@ export default function App() {
   );
   const [themeSnapshots, setThemeSnapshots] = useState<Record<string, ThemePreferencesSnapshot>>(
     () => readStorage<Record<string, ThemePreferencesSnapshot>>(STORAGE_KEYS.themeSnapshots, {})
+  );
+  const [favoriteWallpaperIds, setFavoriteWallpaperIds] = useState<string[]>(() =>
+    readStorage<string[]>(STORAGE_KEYS.favoriteWallpapers, [])
+  );
+  const [recentlyViewedWallpaperIds, setRecentlyViewedWallpaperIds] = useState<string[]>(() =>
+    readStorage<string[]>(STORAGE_KEYS.recentlyViewedWallpapers, [])
   );
   const [previewPackId, setPreviewPackId] = useState<string | null>(null);
   const [themesFilter, setThemesFilter] = useState<string>('all');
@@ -165,6 +173,28 @@ export default function App() {
     }
   }, [themeSnapshots]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.favoriteWallpapers,
+        JSON.stringify(favoriteWallpaperIds)
+      );
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [favoriteWallpaperIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.recentlyViewedWallpapers,
+        JSON.stringify(recentlyViewedWallpaperIds)
+      );
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [recentlyViewedWallpaperIds]);
+
   const activeResolution = resolveThemePackStrict(ACTIVE_THEME_PACKS, activePackId);
   const displayedHomeResolution = previewPackId
     ? resolveThemePackStrict(ACTIVE_THEME_PACKS, previewPackId)
@@ -231,6 +261,21 @@ export default function App() {
     [showToast]
   );
 
+  const toggleFavoriteWallpaper = useCallback(
+    (id: string) => {
+      setFavoriteWallpaperIds((prev) => {
+        const exists = prev.includes(id);
+        showToast(exists ? 'Removed from Favourites' : 'Added to Favourites');
+        return exists ? prev.filter((item) => item !== id) : [id, ...prev];
+      });
+    },
+    [showToast]
+  );
+
+  const recordWallpaperViewed = useCallback((id: string) => {
+    setRecentlyViewedWallpaperIds((prev) => [id, ...prev.filter((item) => item !== id)].slice(0, 24));
+  }, []);
+
   const openDetail = useCallback((packId: string) => {
     setRecentIds((prev) => [packId, ...prev.filter((id) => id !== packId)].slice(0, 6));
     setDrawerOpen(false);
@@ -268,6 +313,8 @@ export default function App() {
     setPreviewPackId(null);
     setRecentIds([]);
     setSavedIds([DEFAULT_PACK_ID]);
+    setFavoriteWallpaperIds([]);
+    setRecentlyViewedWallpaperIds([]);
     setCustomWallpaperUrl(null);
     setActivePageIndex(0);
     setIsDefaultHome(true);
@@ -700,9 +747,13 @@ export default function App() {
                 <WallpaperCenterScreen
                   wallpapers={WALLPAPER_REGISTRY}
                   activeThemeId={activePackId}
-                  onOpenWallpaperPreview={(item) =>
-                    setView({ kind: 'wallpaper_preview', wallpaperId: item.id })
-                  }
+                  favoriteIds={favoriteWallpaperIds}
+                  recentlyViewedIds={recentlyViewedWallpaperIds}
+                  onToggleFavorite={toggleFavoriteWallpaper}
+                  onOpenWallpaperPreview={(item) => {
+                    recordWallpaperViewed(item.id);
+                    setView({ kind: 'wallpaper_preview', wallpaperId: item.id });
+                  }}
                 />
               )}
               {view.tab === 'saved' && (
@@ -718,6 +769,7 @@ export default function App() {
               {view.tab === 'settings' && (
                 <SettingsScreen
                   settings={settings}
+                  activePack={activePack}
                   isDefaultHome={isDefaultHome}
                   customWallpaperUrl={customWallpaperUrl}
                   onUpdate={updateSettings}
@@ -743,6 +795,8 @@ export default function App() {
                   onReplaySplash={() => setView({ kind: 'splash' })}
                   onClearHistory={handleClearHistory}
                   onOpenHome={() => openHome(false, false)}
+                  onOpenThemes={() => openHub('themes')}
+                  onOpenWallpapers={() => openHub('wallpapers')}
                   onRequestAssignSlot={(slot) => {
                     setAssigningSlot(slot);
                     openHome(false, false);
@@ -803,6 +857,8 @@ export default function App() {
                 !settings.reducedMotion &&
                 settings.animationIntensity !== 'off'
               }
+              isFavorite={favoriteWallpaperIds.includes(view.wallpaperId)}
+              onToggleFavorite={toggleFavoriteWallpaper}
               onApplyStaticTarget={(item, target) => {
                 if (item.assetUrl) {
                   setCustomWallpaperUrl(item.assetUrl);
@@ -812,17 +868,19 @@ export default function App() {
                       : target === 'lock'
                         ? 'Lock Screen'
                         : 'Both Screens';
-                  showToast(
-                    `Preview applied (${targetLabel}): ${item.title}`
-                  );
+                  showToast(`Preview applied (${targetLabel}): ${item.title}`);
                 } else {
                   showToast('Wallpaper asset unavailable in preview');
                 }
               }}
-              onActivateThemeBackdrop={(item) => {
-                setCustomWallpaperUrl(null);
-                applyThemeWithSnapshot(item.themeId);
-                openHome(false, false);
+              onSetLiveWallpaper={(item) => {
+                if (item.implementationStatus === 'system_live_wallpaper') {
+                  showToast(`Opens Android Live Wallpaper picker for ${item.title}`);
+                } else {
+                  setCustomWallpaperUrl(null);
+                  applyThemeWithSnapshot(item.themeId);
+                  openHome(false, false);
+                }
               }}
               onBack={() => openHub('wallpapers')}
             />

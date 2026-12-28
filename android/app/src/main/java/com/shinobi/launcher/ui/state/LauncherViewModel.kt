@@ -18,11 +18,18 @@ import com.shinobi.launcher.core.model.ResolvedShortcut
 import com.shinobi.launcher.core.model.WallpaperApplyResult
 import com.shinobi.launcher.core.model.WallpaperItem
 import com.shinobi.launcher.core.model.WallpaperTarget
+import com.shinobi.launcher.BuildConfig
 import com.shinobi.launcher.core.system.HomeRoleManager
 import com.shinobi.launcher.core.system.WallpaperApplier
+import com.shinobi.launcher.core.update.UpdateInstaller
+import com.shinobi.launcher.core.update.UpdateManager
+import com.shinobi.launcher.core.update.UpdateReleaseInfo
+import com.shinobi.launcher.core.update.UpdateStatus
+import com.shinobi.launcher.core.update.UpdateUiState
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.ThemePackRegistry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +39,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 data class WallpaperApplyUiState(
     val isApplying: Boolean = false,
@@ -78,6 +86,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _assetStatus = MutableStateFlow(Triple(false, false, 0))
     private val _wallpaperApplyState = MutableStateFlow(WallpaperApplyUiState())
     val wallpaperApplyState: StateFlow<WallpaperApplyUiState> = _wallpaperApplyState
+
+    private val _updateState = MutableStateFlow(
+        UpdateUiState(configuredRepo = BuildConfig.UPDATE_REPO)
+    )
+    val updateState: StateFlow<UpdateUiState> = _updateState
+    private var updateDownloadJob: Job? = null
 
     private val _settings = preferences.settingsFlow.stateIn(
         scope = viewModelScope,
@@ -683,6 +697,133 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun clearWallpaperApplyResult() {
         _wallpaperApplyState.value = _wallpaperApplyState.value.copy(result = null)
+    }
+
+    fun toggleFavoriteWallpaper(wallpaperId: String) {
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updated = current.favoriteWallpaperIds.toMutableSet()
+                val added = if (updated.contains(wallpaperId)) {
+                    updated.remove(wallpaperId)
+                    false
+                } else {
+                    updated.add(wallpaperId)
+                    true
+                }
+                _feedbackMessage.value = if (added) {
+                    "Saved wallpaper to Favourites"
+                } else {
+                    "Removed wallpaper from Favourites"
+                }
+                current.copy(favoriteWallpaperIds = updated)
+            }
+        }
+    }
+
+    fun recordWallpaperViewed(wallpaperId: String) {
+        if (wallpaperId.isBlank()) return
+        viewModelScope.launch {
+            preferences.updateSettings { current ->
+                val updated = (listOf(wallpaperId) + current.recentlyViewedWallpaperIds.filterNot { it == wallpaperId })
+                    .take(24)
+                current.copy(recentlyViewedWallpaperIds = updated)
+            }
+        }
+    }
+
+    fun checkForUpdates() {
+        if (_updateState.value.status is UpdateStatus.Checking ||
+            _updateState.value.status is UpdateStatus.Downloading
+        ) return
+
+        viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(status = UpdateStatus.Checking)
+            val result = UpdateManager.checkForUpdates(app)
+            _updateState.value = UpdateUiState(
+                status = result,
+                lastCheckedEpochMs = System.currentTimeMillis(),
+                configuredRepo = BuildConfig.UPDATE_REPO
+            )
+        }
+    }
+
+    fun downloadUpdate(release: UpdateReleaseInfo) {
+        if (updateDownloadJob?.isActive == true) return
+        val wifiOnly = _settings.value.wifiOnlyDownloads
+        updateDownloadJob = viewModelScope.launch {
+            _updateState.value = _updateState.value.copy(
+                status = UpdateStatus.Downloading(release, 0L, release.apkSizeBytes)
+            )
+            val result = UpdateManager.downloadAndVerifyUpdate(
+                context = app,
+                release = release,
+                wifiOnly = wifiOnly,
+                onProgress = { downloaded, total ->
+                    _updateState.value = _updateState.value.copy(
+                        status = UpdateStatus.Downloading(release, downloaded, total)
+                    )
+                },
+                onVerifying = {
+                    _updateState.value = _updateState.value.copy(
+                        status = UpdateStatus.Verifying(release)
+                    )
+                }
+            )
+            _updateState.value = _updateState.value.copy(status = result)
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        updateDownloadJob?.cancel()
+        updateDownloadJob = null
+        UpdateManager.cleanupDownloadedApk(app)
+        _updateState.value = _updateState.value.copy(status = UpdateStatus.Idle)
+        _feedbackMessage.value = "Update download canceled"
+    }
+
+    fun installDownloadedUpdate(release: UpdateReleaseInfo, apkPath: String) {
+        val result = UpdateInstaller.launchSystemInstaller(app, File(apkPath))
+        result.onFailure { err ->
+            if (!UpdateInstaller.canInstallPackages(app)) {
+                _updateState.value = _updateState.value.copy(
+                    status = UpdateStatus.PermissionRequired(
+                        release = release,
+                        apkPath = apkPath,
+                        message = err.message ?: "Enable \"Install unknown apps\" for Shinobi Launcher to continue."
+                    )
+                )
+            } else {
+                _updateState.value = _updateState.value.copy(
+                    status = UpdateStatus.Error(
+                        title = "Could not open installer",
+                        message = err.message ?: "Android rejected launching the package installer."
+                    )
+                )
+            }
+        }
+    }
+
+    fun refreshInstallPermissionState() {
+        val current = _updateState.value.status
+        if (current is UpdateStatus.PermissionRequired && UpdateInstaller.canInstallPackages(app)) {
+            _updateState.value = _updateState.value.copy(
+                status = UpdateStatus.ReadyToInstall(
+                    release = current.release,
+                    apkPath = current.apkPath,
+                    signatureVerified = true
+                )
+            )
+        }
+    }
+
+    fun openInstallPermissionSettings() {
+        UpdateInstaller.openInstallPermissionSettings(app)
+    }
+
+    fun resetUpdateState() {
+        updateDownloadJob?.cancel()
+        updateDownloadJob = null
+        _updateState.value = _updateState.value.copy(status = UpdateStatus.Idle)
     }
 
     fun clearFeedback() {

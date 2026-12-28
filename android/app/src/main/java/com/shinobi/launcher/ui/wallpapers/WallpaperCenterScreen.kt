@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,27 +57,65 @@ import com.shinobi.launcher.ui.designsystem.ShinobiEmptyState
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 
 /**
- * Central Wallpaper Center screen (Phase 1).
+ * Central Wallpaper Center screen (Phase 2).
  *
- * Displays all verified static wallpapers and honestly labeled in-app animated launcher
- * backdrops from [WallpaperRegistry] inside Shinobi Launcher's obsidian + chakra visual system.
+ * Displays all 41 unique static wallpapers and 7 real Android WallpaperService live wallpapers
+ * from [WallpaperRegistry] with category filters, character transformation sub-filters,
+ * favourites, recently viewed history, and search.
  */
 @Composable
 fun WallpaperCenterScreen(
     activeThemeId: String,
+    favoriteIds: Set<String> = emptySet(),
+    recentlyViewedIds: List<String> = emptyList(),
+    onToggleFavorite: (String) -> Unit = {},
     onOpenWallpaperPreview: (WallpaperItem) -> Unit
 ) {
     var selectedCategoryName by rememberSaveable { mutableStateOf(WallpaperCategory.ALL.name) }
     val selectedCategory = remember(selectedCategoryName) {
         WallpaperCategory.entries.firstOrNull { it.name == selectedCategoryName } ?: WallpaperCategory.ALL
     }
+    var selectedTransformation by rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
 
     val staticCount = remember { WallpaperRegistry.staticWallpapers.size }
-    val liveCount = remember { WallpaperRegistry.liveWallpapers.size }
+    val systemLiveCount = remember { WallpaperRegistry.systemLiveWallpapers.size }
 
-    val filteredWallpapers = remember(selectedCategory, searchQuery) {
-        WallpaperRegistry.filter(selectedCategory, searchQuery)
+    val characterKey = remember(selectedCategory) {
+        when (selectedCategory) {
+            WallpaperCategory.NARUTO -> "naruto"
+            WallpaperCategory.ITACHI -> "itachi"
+            WallpaperCategory.MINATO -> "minato"
+            WallpaperCategory.SASUKE -> "sasuke"
+            WallpaperCategory.JIRAIYA -> "jiraiya"
+            WallpaperCategory.KAKASHI -> "kakashi"
+            else -> null
+        }
+    }
+
+    val transformations = remember(characterKey) {
+        if (characterKey != null) WallpaperRegistry.transformationsForCharacter(characterKey)
+        else emptyList()
+    }
+
+    LaunchedEffect(selectedCategory) {
+        selectedTransformation = null
+    }
+
+    val filteredWallpapers = remember(
+        selectedCategory,
+        searchQuery,
+        selectedTransformation,
+        favoriteIds,
+        recentlyViewedIds
+    ) {
+        WallpaperRegistry.filter(
+            category = selectedCategory,
+            query = searchQuery,
+            transformation = selectedTransformation,
+            favoriteIds = favoriteIds,
+            recentlyViewedIds = recentlyViewedIds
+        )
     }
 
     Column(
@@ -97,7 +137,7 @@ fun WallpaperCenterScreen(
                 color = ShinobiTokens.TextPrimary
             )
             Text(
-                text = "$staticCount static · $liveCount in-app live",
+                text = "$staticCount static · $systemLiveCount live services",
                 style = MaterialTheme.typography.labelSmall,
                 color = ShinobiTokens.TextMuted
             )
@@ -128,7 +168,7 @@ fun WallpaperCenterScreen(
                 Box(modifier = Modifier.weight(1f)) {
                     if (searchQuery.isEmpty()) {
                         Text(
-                            text = "Search wallpapers or characters...",
+                            text = "Search wallpapers, characters, or forms...",
                             style = MaterialTheme.typography.bodySmall,
                             color = ShinobiTokens.TextMuted,
                             maxLines = 1,
@@ -160,11 +200,11 @@ fun WallpaperCenterScreen(
             }
         }
 
-        // Category Filter Row
+        // Primary Category Filter Row (13 categories)
         LazyRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp, bottom = 10.dp),
+                .padding(top = 12.dp, bottom = if (transformations.size > 1) 6.dp else 10.dp),
             contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -194,14 +234,85 @@ fun WallpaperCenterScreen(
             }
         }
 
+        // Secondary Transformation / Version Filter Row (visible when a character is chosen)
+        if (transformations.size > 1) {
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp),
+                contentPadding = PaddingValues(horizontal = ShinobiTokens.ScreenHorizontalPadding),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                item(key = "trans_all") {
+                    val isAll = selectedTransformation == null
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { selectedTransformation = null },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isAll) ShinobiTokens.MutedGold.copy(alpha = 0.22f) else ShinobiTokens.BgCharcoal,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isAll) ShinobiTokens.MutedGold.copy(alpha = 0.65f) else ShinobiTokens.BorderHairline
+                        )
+                    ) {
+                        Text(
+                            text = "All Forms",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (isAll) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (isAll) ShinobiTokens.MutedGold else ShinobiTokens.TextSecondary,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+                items(transformations, key = { "trans_$it" }) { form ->
+                    val isActive = selectedTransformation == form
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { selectedTransformation = if (isActive) null else form },
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isActive) ShinobiTokens.MutedGold.copy(alpha = 0.22f) else ShinobiTokens.BgCharcoal,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isActive) ShinobiTokens.MutedGold.copy(alpha = 0.65f) else ShinobiTokens.BorderHairline
+                        )
+                    ) {
+                        Text(
+                            text = form,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = if (isActive) ShinobiTokens.MutedGold else ShinobiTokens.TextSecondary,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+        }
+
         // Wallpaper Grid
         if (filteredWallpapers.isEmpty()) {
+            val emptyTitle = when (selectedCategory) {
+                WallpaperCategory.FAVOURITES -> "No favourites yet"
+                WallpaperCategory.RECENTLY_VIEWED -> "No recently viewed wallpapers"
+                else -> "No matching wallpapers"
+            }
+            val emptyMessage = when (selectedCategory) {
+                WallpaperCategory.FAVOURITES -> "Tap the bookmark icon on any wallpaper to save it here."
+                WallpaperCategory.RECENTLY_VIEWED -> "Open any wallpaper preview to build your recent history."
+                else -> "Try another character form or clear your search query."
+            }
             ShinobiEmptyState(
-                title = "No matching wallpapers",
-                message = "Try another character filter or clear your search query.",
+                title = emptyTitle,
+                message = emptyMessage,
                 actionLabel = "Show All",
                 onActionClick = {
                     searchQuery = ""
+                    selectedTransformation = null
                     selectedCategoryName = WallpaperCategory.ALL.name
                 }
             )
@@ -231,14 +342,14 @@ fun WallpaperCenterScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "In-App Animated Backdrops",
+                                    text = "Native Android Live Wallpapers",
                                     style = MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
                                     color = ShinobiTokens.MutedGold
                                 )
                                 Text(
-                                    text = "These animated backdrops run inside Shinobi Launcher. This build does not bundle Android system WallpaperService live wallpapers yet. You can activate any backdrop as your launcher theme or set its base artwork via Android.",
+                                    text = "Each live edition runs as a real Android WallpaperService registered in the system wallpaper chooser. Rendering pauses automatically when hidden and throttles FPS in Battery Saver mode.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ShinobiTokens.TextSecondary
                                 )
@@ -250,7 +361,9 @@ fun WallpaperCenterScreen(
                 items(filteredWallpapers, key = { it.id }) { item ->
                     WallpaperGridCard(
                         item = item,
+                        isFavorite = favoriteIds.contains(item.id),
                         isActiveThemeBackdrop = item.type == WallpaperType.LIVE && item.themeId == activeThemeId,
+                        onToggleFavorite = { onToggleFavorite(item.id) },
                         onClick = { onOpenWallpaperPreview(item) }
                     )
                 }
@@ -262,14 +375,16 @@ fun WallpaperCenterScreen(
 @Composable
 private fun WallpaperGridCard(
     item: WallpaperItem,
+    isFavorite: Boolean,
     isActiveThemeBackdrop: Boolean,
+    onToggleFavorite: () -> Unit,
     onClick: () -> Unit
 ) {
     val accent = Color(item.accentHex)
     val typeSummary = when (item.implementationStatus) {
         WallpaperImplementationStatus.BUNDLED_STATIC -> "${item.characterName} · Static"
         WallpaperImplementationStatus.IN_APP_ANIMATED_BACKDROP -> "${item.characterName} · In-App Live"
-        WallpaperImplementationStatus.SYSTEM_LIVE_WALLPAPER -> "${item.characterName} · System Live"
+        WallpaperImplementationStatus.SYSTEM_LIVE_WALLPAPER -> "${item.characterName} · Live Service"
     }
 
     Surface(
@@ -300,15 +415,14 @@ private fun WallpaperGridCard(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.30f),
-                            0.45f to Color.Transparent,
-                            0.72f to ShinobiTokens.BgObsidian.copy(alpha = 0.58f),
+                            0.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.34f),
+                            0.42f to Color.Transparent,
+                            0.68f to ShinobiTokens.BgObsidian.copy(alpha = 0.56f),
                             1.0f to ShinobiTokens.BgObsidian.copy(alpha = 0.94f)
                         )
                     )
             )
 
-            // Quiet unboxed top label (only when active theme backdrop or widescreen crop indicator)
             if (isActiveThemeBackdrop) {
                 Text(
                     text = "Active Theme",
@@ -318,6 +432,43 @@ private fun WallpaperGridCard(
                         .align(Alignment.TopStart)
                         .padding(10.dp)
                 )
+            } else if (item.isRecentlyAdded) {
+                Text(
+                    text = "New",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = ShinobiTokens.TextPrimary,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(10.dp)
+                )
+            }
+
+            // Favourite toggle (44dp minimum effective touch target)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggleFavorite),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = ShinobiTokens.BgObsidian.copy(alpha = 0.62f),
+                    border = BorderStroke(1.dp, ShinobiTokens.BorderHairline)
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            id = if (isFavorite) R.drawable.ic_ui_bookmark_filled
+                            else R.drawable.ic_ui_bookmark_border
+                        ),
+                        contentDescription = if (isFavorite) "Remove from favourites" else "Save to favourites",
+                        tint = if (isFavorite) ShinobiTokens.MutedGold else ShinobiTokens.TextPrimary,
+                        modifier = Modifier
+                            .padding(6.dp)
+                            .size(16.dp)
+                    )
+                }
             }
 
             Column(
@@ -340,8 +491,15 @@ private fun WallpaperGridCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val metaLine = buildString {
+                    if (item.transformation.isNotBlank()) {
+                        append(item.transformation)
+                        append(" · ")
+                    }
+                    append(item.dimensionsLabel)
+                }
                 Text(
-                    text = item.dimensionsLabel,
+                    text = metaLine,
                     style = MaterialTheme.typography.labelSmall,
                     color = ShinobiTokens.TextMuted,
                     maxLines = 1,

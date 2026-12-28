@@ -3,6 +3,7 @@ name: Android APK Build & Verify
 on:
   push:
     branches: [ main, master, development ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -19,6 +20,12 @@ jobs:
     name: Test, Lint, Build Debug & Release APKs
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      UPDATE_REPO: ${{ github.repository }}
+    outputs:
+      release_mode: ${{ steps.build_release.outputs.release_mode }}
+      release_tag: ${{ steps.release_meta.outputs.release_tag }}
+      release_version: ${{ steps.release_meta.outputs.release_version }}
 
     steps:
       - name: Checkout repository
@@ -181,7 +188,7 @@ jobs:
 
           IS_PRODUCTION_RELEASE_REF="false"
           if { [ "${GITHUB_EVENT_NAME:-}" = "push" ] || [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; } && \
-             { [ "${GITHUB_REF:-}" = "refs/heads/main" ] || [ "${GITHUB_REF:-}" = "refs/heads/master" ]; }; then
+             { [ "${GITHUB_REF:-}" = "refs/heads/main" ] || [ "${GITHUB_REF:-}" = "refs/heads/master" ] || [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; }; then
             IS_PRODUCTION_RELEASE_REF="true"
           fi
 
@@ -505,8 +512,52 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
 
+      - name: Generate update-manifest.json for production-signed release
+        id: release_meta
+        if: steps.build_release.outputs.release_mode == 'production_signed'
+        working-directory: android
+        env:
+          REPO_NAME: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          MANIFEST_PATH="app/build/outputs/apk/release/update-manifest.json"
+          VERSION_CODE="$(grep -E '^VERSION_CODE=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')"
+          VERSION_NAME="$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')"
+          TAG_NAME="v${VERSION_NAME}"
+          if [[ "${REF_NAME:-}" == v* ]]; then
+            TAG_NAME="${REF_NAME}"
+          fi
+          SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+          SIZE_BYTES="$(stat -c%s "$APK_PATH")"
+          DOWNLOAD_URL="https://github.com/${REPO_NAME}/releases/download/${TAG_NAME}/app-release.apk"
+          PUBLISHED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+          python3 - "$MANIFEST_PATH" "$VERSION_CODE" "$VERSION_NAME" "$TAG_NAME" "$SHA256" "$SIZE_BYTES" "$DOWNLOAD_URL" "$PUBLISHED_AT" <<'PY'
+          import json, sys
+          out, vc, vn, tag, sha, size_b, url, pub = sys.argv[1:9]
+          manifest = {
+              "versionCode": int(vc),
+              "versionName": vn,
+              "tagName": tag,
+              "apkFileName": "app-release.apk",
+              "apkSizeBytes": int(size_b),
+              "sha256": sha,
+              "downloadUrl": url,
+              "publishedAt": pub,
+              "releaseNotes": f"Shinobi Launcher {vn} (build {vc}) — production-signed release."
+          }
+          with open(out, "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+
+          echo "release_tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_version=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+
       - name: Upload Production-Signed Release APK artifact
-        if: steps.build_release.outputs.release_mode == 'production_signed' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        if: steps.build_release.outputs.release_mode == 'production_signed' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
         uses: actions/upload-artifact@v4
         with:
           name: shinobi-launcher-release-apk
@@ -514,6 +565,7 @@ jobs:
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/apk/release/app-release.apk.sha256
+            android/app/build/outputs/apk/release/update-manifest.json
 
       - name: Upload TEST-ONLY Debug-Signed Release APK artifact (do not publish)
         if: steps.build_release.outputs.release_mode == 'test_signed_only'
@@ -560,3 +612,30 @@ jobs:
             android/app/build/test-results/testDebugUnitTest/
             android/app/build/reports/lint-results-debug.html
             android/app/build/reports/lint-results-debug.xml
+
+  publish-release:
+    name: Publish Production GitHub Release
+    needs: verify-and-build
+    if: needs.verify-and-build.outputs.release_mode == 'production_signed' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download production-signed release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: shinobi-launcher-release-apk
+          path: release-assets
+
+      - name: Publish GitHub Release with APK, SHA-256 & update manifest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.verify-and-build.outputs.release_tag }}
+          name: Shinobi Launcher ${{ needs.verify-and-build.outputs.release_version }}
+          generate_release_notes: true
+          make_latest: "true"
+          files: |
+            release-assets/app-release.apk
+            release-assets/app-release.apk.sha256
+            release-assets/update-manifest.json
+

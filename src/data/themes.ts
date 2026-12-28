@@ -23,6 +23,7 @@ import {
 import {
   WALLPAPER_CATEGORIES,
   filterWallpapers,
+  getCharacterTransformations,
   getPacksInCollection,
   resolvePackGreeting,
   resolvePackQuote,
@@ -43,6 +44,7 @@ import {
   type WallpaperAspect,
   type WallpaperCategoryId,
   type WallpaperCategoryItem,
+  type WallpaperFilterOptions,
   type WallpaperImplementationStatus,
   type WallpaperItem,
   type WallpaperResolutionResult,
@@ -66,6 +68,7 @@ export type {
   WallpaperAspect,
   WallpaperCategoryId,
   WallpaperCategoryItem,
+  WallpaperFilterOptions,
   WallpaperImplementationStatus,
   WallpaperItem,
   WallpaperResolutionResult,
@@ -76,6 +79,7 @@ export type {
 export {
   WALLPAPER_CATEGORIES,
   filterWallpapers,
+  getCharacterTransformations,
   getPacksInCollection,
   resolvePackGreeting,
   resolvePackQuote,
@@ -116,7 +120,8 @@ export const APP_IDENTITY = {
   name: 'SHINOBI LAUNCHER',
   tagline: 'Your Home. Your Shinobi World.',
   heroSubtitle: 'Transform your Android experience with immersive anime launcher themes.',
-  version: '1.0.0',
+  version: '2.0.0',
+  versionCode: 2,
   edition: `Multi-Anime Platform · ${availableEditionSummary}`,
 } as const;
 

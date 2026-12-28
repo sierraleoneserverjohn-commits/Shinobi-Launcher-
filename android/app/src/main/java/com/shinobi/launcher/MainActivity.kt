@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val wallpaperApplyState by viewModel.wallpaperApplyState.collectAsStateWithLifecycle()
+            val updateState by viewModel.updateState.collectAsStateWithLifecycle()
 
             ShinobiComposeTheme(themePack = uiState.activeTheme) {
                 if (!uiState.isReady) {
@@ -114,6 +115,15 @@ class MainActivity : ComponentActivity() {
                         wallpaperApplyState = wallpaperApplyState,
                         onApplySystemWallpaper = viewModel::applySystemWallpaper,
                         onClearWallpaperApplyResult = viewModel::clearWallpaperApplyResult,
+                        onToggleFavoriteWallpaper = viewModel::toggleFavoriteWallpaper,
+                        onRecordWallpaperViewed = viewModel::recordWallpaperViewed,
+                        updateState = updateState,
+                        onCheckForUpdates = viewModel::checkForUpdates,
+                        onDownloadUpdate = viewModel::downloadUpdate,
+                        onCancelUpdateDownload = viewModel::cancelUpdateDownload,
+                        onInstallUpdate = viewModel::installDownloadedUpdate,
+                        onOpenInstallPermission = viewModel::openInstallPermissionSettings,
+                        onResetUpdateState = viewModel::resetUpdateState,
                         onRefreshCaches = viewModel::clearIconCache,
                         onClearFeedback = viewModel::clearFeedback
                     )
@@ -141,6 +151,7 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshDefaultHomeStatus()
         viewModel.refreshMusicCandidates()
         viewModel.refreshShortcuts()
+        viewModel.refreshInstallPermissionState()
     }
 
     override fun onDestroy() {

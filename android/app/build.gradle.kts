@@ -29,6 +29,20 @@ val hasReleaseSigning = releaseKeystoreFile != null &&
     !releaseKeyAlias.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank()
 
+val versionPropsFile = rootProject.file("version.properties")
+val versionProps = Properties().apply {
+    if (versionPropsFile.isFile) {
+        versionPropsFile.inputStream().use { load(it) }
+    }
+}
+val appVersionCode = versionProps.getProperty("VERSION_CODE")?.trim()?.toIntOrNull() ?: 2
+val appVersionName = versionProps.getProperty("VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "2.0.0"
+val rawUpdateRepo = (project.findProperty("UPDATE_REPO") as? String)?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?: System.getenv("UPDATE_REPO")?.trim()?.takeIf { it.isNotEmpty() }
+    ?: versionProps.getProperty("UPDATE_REPO")?.trim().orEmpty()
+val safeUpdateRepo = if (Regex("^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$").matches(rawUpdateRepo)) rawUpdateRepo else ""
+
 android {
     namespace = "com.shinobi.launcher"
     compileSdk = 35
@@ -38,8 +52,9 @@ android {
         // minSdk 26 ensures broad compatibility including TECNO Spark 20 (Android 13 / API 33).
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-sage-v1"
+        versionCode = appVersionCode
+        versionName = appVersionName
+        buildConfigField("String", "UPDATE_REPO", "\"$safeUpdateRepo\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

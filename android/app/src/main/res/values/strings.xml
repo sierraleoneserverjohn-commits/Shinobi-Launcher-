@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Shinobi Launcher</string>
+    <string name="wallpaper_naruto_sage_label">Sage Mode Live</string>
+    <string name="wallpaper_naruto_sage_desc">Natural-energy particles and subtle golden sage glow from Shinobi Launcher.</string>
+    <string name="wallpaper_naruto_kurama_label">Kurama Chakra Live</string>
+    <string name="wallpaper_naruto_kurama_desc">Pulsing crimson chakra veil and rising embers from Shinobi Launcher.</string>
+    <string name="wallpaper_itachi_label">Itachi Crows Live</string>
+    <string name="wallpaper_itachi_desc">Drifting dark crow silhouettes and crimson Sharingan haze from Shinobi Launcher.</string>
+    <string name="wallpaper_minato_label">Yellow Flash Live</string>
+    <string name="wallpaper_minato_desc">Golden chakra motes and subtle Yellow Flash streaks from Shinobi Launcher.</string>
+    <string name="wallpaper_sasuke_label">Shadow Chidori Live</string>
+    <string name="wallpaper_sasuke_desc">Controlled Chidori lightning filaments and violet aura from Shinobi Launcher.</string>
+    <string name="wallpaper_jiraiya_label">Toad Sage Mist Live</string>
+    <string name="wallpaper_jiraiya_desc">Warm sage energy motes and soft golden mist from Shinobi Launcher.</string>
+    <string name="wallpaper_kakashi_label">Raikiri Mist Live</string>
+    <string name="wallpaper_kakashi_desc">Electric-blue Raikiri arcs and cool silver mist from Shinobi Launcher.</string>
 </resources>

@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Required to apply bundled static wallpapers to Home Screen, Lock Screen, or Both via WallpaperManager. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Required on Android 8.0+ (API 26+) to launch the system package installer for user-confirmed in-app APK updates. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -58,6 +60,12 @@
         <intent>
             <action android:name="android.settings.SETTINGS" />
         </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.CHANGE_LIVE_WALLPAPER" />
+        </intent>
+        <intent>
+            <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />
+        </intent>
     </queries>
 
     <application
@@ -96,6 +104,109 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Scoped FileProvider used exclusively for user-confirmed in-app APK update installs. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_file_paths" />
+        </provider>
+
+        <!-- Native Android Live Wallpaper Services (7 character editions) -->
+        <service
+            android:name=".wallpaper.NarutoSageLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_naruto_sage_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_naruto_sage" />
+        </service>
+
+        <service
+            android:name=".wallpaper.NarutoKuramaLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_naruto_kurama_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_naruto_kurama" />
+        </service>
+
+        <service
+            android:name=".wallpaper.ItachiLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_itachi_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_itachi" />
+        </service>
+
+        <service
+            android:name=".wallpaper.MinatoLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_minato_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_minato" />
+        </service>
+
+        <service
+            android:name=".wallpaper.SasukeLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_sasuke_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_sasuke" />
+        </service>
+
+        <service
+            android:name=".wallpaper.JiraiyaLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_jiraiya_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_jiraiya" />
+        </service>
+
+        <service
+            android:name=".wallpaper.KakashiLiveWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_kakashi_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper_kakashi" />
+        </service>
 
     </application>
 

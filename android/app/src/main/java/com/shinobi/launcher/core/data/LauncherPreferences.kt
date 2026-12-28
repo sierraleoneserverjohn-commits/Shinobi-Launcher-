@@ -102,6 +102,8 @@ class LauncherPreferences(private val context: Context) {
         val KAKASHI_REDUCED_MOTION = booleanPreferencesKey("kakashi_reduced_motion")
         val SAVED_THEME_IDS = stringSetPreferencesKey("saved_theme_ids")
         val RECENTLY_VIEWED_CSV = stringPreferencesKey("recently_viewed_csv")
+        val FAVORITE_WALLPAPER_IDS = stringSetPreferencesKey("favorite_wallpaper_ids")
+        val RECENTLY_VIEWED_WALLPAPERS_CSV = stringPreferencesKey("recently_viewed_wallpapers_csv")
         val WIFI_ONLY_DOWNLOADS = booleanPreferencesKey("wifi_only_downloads")
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val NOTIFY_NEW_PACKS = booleanPreferencesKey("notify_new_packs")
@@ -296,6 +298,8 @@ class LauncherPreferences(private val context: Context) {
             prefs[Keys.KAKASHI_REDUCED_MOTION] = next.kakashiReducedMotion
             prefs[Keys.SAVED_THEME_IDS] = next.savedThemeIds
             prefs[Keys.RECENTLY_VIEWED_CSV] = next.recentlyViewedThemeIds.take(10).joinToString(",")
+            prefs[Keys.FAVORITE_WALLPAPER_IDS] = next.favoriteWallpaperIds
+            prefs[Keys.RECENTLY_VIEWED_WALLPAPERS_CSV] = next.recentlyViewedWallpaperIds.take(16).joinToString(",")
             prefs[Keys.WIFI_ONLY_DOWNLOADS] = next.wifiOnlyDownloads
             prefs[Keys.AUTO_CHECK_UPDATES] = next.autoCheckUpdates
             prefs[Keys.NOTIFY_NEW_PACKS] = next.notifyNewPacks
@@ -384,6 +388,12 @@ class LauncherPreferences(private val context: Context) {
             kakashiReducedMotion = this[Keys.KAKASHI_REDUCED_MOTION] ?: false,
             savedThemeIds = this[Keys.SAVED_THEME_IDS] ?: emptySet(),
             recentlyViewedThemeIds = recentList,
+            favoriteWallpaperIds = this[Keys.FAVORITE_WALLPAPER_IDS] ?: emptySet(),
+            recentlyViewedWallpaperIds = this[Keys.RECENTLY_VIEWED_WALLPAPERS_CSV]
+                .orEmpty()
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() },
             wifiOnlyDownloads = this[Keys.WIFI_ONLY_DOWNLOADS] ?: true,
             autoCheckUpdates = this[Keys.AUTO_CHECK_UPDATES] ?: false,
             notifyNewPacks = this[Keys.NOTIFY_NEW_PACKS] ?: true

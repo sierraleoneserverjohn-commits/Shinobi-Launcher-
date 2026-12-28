@@ -15,9 +15,12 @@ import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
+import com.shinobi.launcher.BuildConfig
 import com.shinobi.launcher.core.data.WallpaperRegistry
 import com.shinobi.launcher.core.model.WallpaperItem
 import com.shinobi.launcher.core.model.WallpaperTarget
+import com.shinobi.launcher.core.update.UpdateReleaseInfo
+import com.shinobi.launcher.core.update.UpdateUiState
 import com.shinobi.launcher.theme.ThemePackRegistry
 import com.shinobi.launcher.ui.home.HomeScreen
 import com.shinobi.launcher.ui.hub.MainHubScaffold
@@ -82,6 +85,15 @@ fun LauncherNavHost(
     wallpaperApplyState: WallpaperApplyUiState = WallpaperApplyUiState(),
     onApplySystemWallpaper: (WallpaperItem, WallpaperTarget) -> Unit = { _, _ -> },
     onClearWallpaperApplyResult: () -> Unit = {},
+    onToggleFavoriteWallpaper: (String) -> Unit = {},
+    onRecordWallpaperViewed: (String) -> Unit = {},
+    updateState: UpdateUiState = UpdateUiState(configuredRepo = BuildConfig.UPDATE_REPO),
+    onCheckForUpdates: () -> Unit = {},
+    onDownloadUpdate: (UpdateReleaseInfo) -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
+    onInstallUpdate: (UpdateReleaseInfo, String) -> Unit = { _, _ -> },
+    onOpenInstallPermission: () -> Unit = {},
+    onResetUpdateState: () -> Unit = {},
     onRefreshCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
@@ -148,9 +160,11 @@ fun LauncherNavHost(
                 },
                 onOpenWallpaperPreview = { wallpaper ->
                     activeWallpaperId = wallpaper.id
+                    onRecordWallpaperViewed(wallpaper.id)
                     onClearWallpaperApplyResult()
                     navController.navigate(Routes.WALLPAPER_PREVIEW)
                 },
+                onToggleFavoriteWallpaper = onToggleFavoriteWallpaper,
                 onToggleSave = onToggleSaveTheme,
                 onOpenHomeLauncher = {
                     onCompleteOnboarding()
@@ -166,6 +180,13 @@ fun LauncherNavHost(
                 onSetHomeGrid = onSetHomeGrid,
                 onSetPageTransitionStyle = onSetPageTransitionStyle,
                 onSelectDefaultMusicApp = onSelectDefaultMusicApp,
+                updateState = updateState,
+                onCheckForUpdates = onCheckForUpdates,
+                onDownloadUpdate = onDownloadUpdate,
+                onCancelUpdateDownload = onCancelUpdateDownload,
+                onInstallUpdate = onInstallUpdate,
+                onOpenInstallPermission = onOpenInstallPermission,
+                onResetUpdateState = onResetUpdateState,
                 onClearCaches = onRefreshCaches,
                 onClearFeedback = onClearFeedback
             )
@@ -219,8 +240,10 @@ fun LauncherNavHost(
             WallpaperPreviewScreen(
                 wallpaper = wallpaper,
                 activeThemeId = uiState.activeTheme.themeId,
+                isFavorite = wallpaper != null && uiState.settings.favoriteWallpaperIds.contains(wallpaper.id),
                 isApplying = wallpaperApplyState.isApplying,
                 applyResult = wallpaperApplyState.result,
+                onToggleFavorite = onToggleFavoriteWallpaper,
                 onClearResult = onClearWallpaperApplyResult,
                 onApplyStaticTarget = onApplySystemWallpaper,
                 onActivateThemeBackdrop = { item ->
@@ -290,6 +313,7 @@ fun LauncherNavHost(
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 uiState = uiState,
+                updateState = updateState,
                 onUpdateSettings = onUpdateSettings,
                 onAddHomePage = onAddHomePage,
                 onRemoveHomePage = onRemoveHomePage,
@@ -311,6 +335,12 @@ fun LauncherNavHost(
                     }
                 },
                 onSelectDefaultMusicApp = onSelectDefaultMusicApp,
+                onCheckForUpdates = onCheckForUpdates,
+                onDownloadUpdate = onDownloadUpdate,
+                onCancelUpdateDownload = onCancelUpdateDownload,
+                onInstallUpdate = onInstallUpdate,
+                onOpenInstallPermission = onOpenInstallPermission,
+                onResetUpdateState = onResetUpdateState,
                 onRefreshCaches = onRefreshCaches,
                 onBack = { navController.popBackStack() }
             )

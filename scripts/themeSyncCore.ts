@@ -135,6 +135,7 @@ export interface ParsedWallpaperItem {
   subtitle: string;
   characterKey: string;
   characterName: string;
+  transformation: string;
   collectionId: string;
   themeId: string;
   type: 'static' | 'live';
@@ -147,6 +148,9 @@ export interface ParsedWallpaperItem {
   implementationStatus: 'bundled_static' | 'in_app_animated_backdrop' | 'system_live_wallpaper';
   supportedTargets: Array<'home' | 'lock' | 'both'>;
   motionSummary: string | null;
+  liveServiceClassName: string | null;
+  isFeatured: boolean;
+  isRecentlyAdded: boolean;
   accentHex: string;
 }
 
@@ -1101,12 +1105,18 @@ function parseWallpaperRegistryKotlin(
         ? evalKotlinStringExpr(args.motionSummary, {})
         : null;
 
+    const liveServiceClassName =
+      args.liveServiceClassName && args.liveServiceClassName.trim() !== 'null'
+        ? evalKotlinStringExpr(args.liveServiceClassName, {})
+        : null;
+
     items.push({
       id,
       title: evalKotlinStringExpr(args.title ?? '""', {}),
       subtitle: evalKotlinStringExpr(args.subtitle ?? '""', {}),
       characterKey: evalKotlinStringExpr(args.characterKey ?? '""', {}),
       characterName: evalKotlinStringExpr(args.characterName ?? '""', {}),
+      transformation: evalKotlinStringExpr(args.transformation ?? '""', {}),
       collectionId: evalKotlinStringExpr(args.collectionId ?? '""', {}),
       themeId: evalKotlinStringExpr(args.themeId ?? '""', {}),
       type,
@@ -1119,6 +1129,9 @@ function parseWallpaperRegistryKotlin(
       implementationStatus,
       supportedTargets: ['home', 'lock', 'both'],
       motionSummary,
+      liveServiceClassName,
+      isFeatured: parseBoolValue(args.isFeatured, false),
+      isRecentlyAdded: parseBoolValue(args.isRecentlyAdded, false),
       accentHex: kotlinColorToCss(args.accentHex ?? '0xFFE85A24'),
     });
   }

@@ -19,6 +19,7 @@ import {
 import {
   WALLPAPER_CATEGORIES,
   filterWallpapers,
+  getCharacterTransformations,
   getPacksInCollection,
   resolvePackGreeting,
   resolvePackQuote,
@@ -402,13 +403,13 @@ describe('Single-source Shinobi theme registry synchronization', () => {
     }
   });
 
-  it('syncs all 30 central WallpaperRegistry entries (23 static + 7 in-app live) with zero duplicates and honest live status', () => {
+  it('syncs all 48 central WallpaperRegistry entries (41 static + 7 system live services) with zero duplicates', () => {
     const assetsRoot = path.resolve(process.cwd(), DEFAULT_ANDROID_ASSETS_DIR);
     const staticWallpapers = GENERATED_WALLPAPERS.filter((w) => w.type === 'static');
     const liveWallpapers = GENERATED_WALLPAPERS.filter((w) => w.type === 'live');
 
-    assert.equal(GENERATED_WALLPAPERS.length, 30);
-    assert.equal(staticWallpapers.length, 23);
+    assert.equal(GENERATED_WALLPAPERS.length, 48);
+    assert.equal(staticWallpapers.length, 41);
     assert.equal(liveWallpapers.length, 7);
 
     // Zero duplicate IDs and zero duplicate static paths
@@ -429,7 +430,11 @@ describe('Single-source Shinobi theme registry synchronization', () => {
       );
       assert.ok(item.assetUrl?.startsWith(`/android-theme-assets/themes/${item.themeId}/`));
       if (item.type === 'live') {
-        assert.equal(item.implementationStatus, 'in_app_animated_backdrop');
+        assert.equal(item.implementationStatus, 'system_live_wallpaper');
+        assert.ok(
+          item.liveServiceClassName?.startsWith('com.shinobi.launcher.wallpaper.'),
+          `${item.id} missing valid liveServiceClassName`
+        );
         assert.ok(item.motionSummary && item.motionSummary.length > 0);
       } else {
         assert.equal(item.implementationStatus, 'bundled_static');
@@ -446,17 +451,42 @@ describe('Single-source Shinobi theme registry synchronization', () => {
     const missing = resolveWallpaperStrict(GENERATED_WALLPAPERS, 'does_not_exist');
     assert.equal(missing.ok, false);
 
-    // All 9 categories filter cleanly
-    assert.equal(WALLPAPER_CATEGORIES.length, 9);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'all').length, 30);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'static').length, 23);
+    // All 13 categories filter cleanly
+    assert.equal(WALLPAPER_CATEGORIES.length, 13);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'all').length, 48);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'static').length, 41);
     assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'live').length, 7);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'naruto').length, 9);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'itachi').length, 4);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'minato').length, 5);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'sasuke').length, 4);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'jiraiya').length, 4);
-    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'kakashi').length, 4);
+    assert.ok(filterWallpapers(GENERATED_WALLPAPERS, 'featured').length > 0);
+    assert.ok(filterWallpapers(GENERATED_WALLPAPERS, 'recent_added').length >= 18);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'naruto').length, 12);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'itachi').length, 7);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'minato').length, 8);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'sasuke').length, 7);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'jiraiya').length, 7);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'kakashi').length, 7);
+
+    // Transformation helper & secondary filter
+    const narutoForms = getCharacterTransformations(GENERATED_WALLPAPERS, 'naruto');
+    assert.ok(narutoForms.length > 1, 'Expected multiple Naruto transformations');
+    const firstForm = narutoForms[0];
+    const formMatches = filterWallpapers(GENERATED_WALLPAPERS, 'naruto', '', {
+      transformation: firstForm,
+    });
+    assert.ok(formMatches.length > 0);
+    assert.ok(formMatches.every((w) => w.transformation === firstForm));
+
+    // Favourites & recently viewed order preservation
+    const favs = filterWallpapers(GENERATED_WALLPAPERS, 'favourites', '', {
+      favoriteIds: ['itachi_anbu_rooftop', 'kakashi_anbu_moon'],
+    });
+    assert.deepEqual(favs.map((w) => w.id).sort(), ['itachi_anbu_rooftop', 'kakashi_anbu_moon']);
+
+    const recentOrder = ['sasuke_rinnegan_night', 'minato_hokage_dawn'];
+    const recents = filterWallpapers(GENERATED_WALLPAPERS, 'recently_viewed', '', {
+      recentlyViewedIds: recentOrder,
+    });
+    assert.deepEqual(recents.map((w) => w.id), recentOrder);
+
     assert.deepEqual(
       filterWallpapers(GENERATED_WALLPAPERS, 'minato', 'monument').map((w) => w.id),
       ['minato_bg_sky']

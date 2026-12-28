@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronRight, ImageOff } from 'lucide-react';
+import { ArrowLeft, Bookmark, ChevronRight, ImageOff } from 'lucide-react';
 import {
   resolveWallpaperStrict,
   type WallpaperItem,
@@ -17,16 +17,20 @@ export default function WallpaperPreviewScreen({
   wallpaperId,
   activeThemeId,
   allowMotion,
+  isFavorite,
+  onToggleFavorite,
   onApplyStaticTarget,
-  onActivateThemeBackdrop,
+  onSetLiveWallpaper,
   onBack,
 }: {
   wallpapers: WallpaperItem[];
   wallpaperId: string;
   activeThemeId: string;
   allowMotion: boolean;
+  isFavorite: boolean;
+  onToggleFavorite: (id: string) => void;
   onApplyStaticTarget: (item: WallpaperItem, target: WallpaperTarget) => void;
-  onActivateThemeBackdrop: (item: WallpaperItem) => void;
+  onSetLiveWallpaper: (item: WallpaperItem) => void;
   onBack: () => void;
 }) {
   const resolution = resolveWallpaperStrict(wallpapers, wallpaperId);
@@ -52,15 +56,20 @@ export default function WallpaperPreviewScreen({
   }
 
   const wallpaper = resolution.item;
-  const isLiveBackdrop = wallpaper.type === 'live';
-  const isThemeAlreadyActive = wallpaper.themeId === activeThemeId;
+  const isLiveWallpaper = wallpaper.type === 'live';
+  const isSystemLive = wallpaper.implementationStatus === 'system_live_wallpaper';
+  const isThemeActive = wallpaper.themeId === activeThemeId;
   const hasImage = Boolean(wallpaper.assetUrl) && !imgFailed;
   const statusText =
     wallpaper.implementationStatus === 'bundled_static'
-      ? 'Static Wallpaper'
-      : wallpaper.implementationStatus === 'in_app_animated_backdrop'
-        ? 'In-App Animated Backdrop'
-        : 'System Live Wallpaper';
+      ? 'Static'
+      : isSystemLive
+        ? 'Live Wallpaper Service'
+        : 'In-App Animated Backdrop';
+
+  const subtitleHeader = wallpaper.transformation
+    ? `${wallpaper.characterName} · ${wallpaper.transformation} · ${statusText}`
+    : `${wallpaper.characterName} · ${statusText}`;
 
   return (
     <div
@@ -75,7 +84,7 @@ export default function WallpaperPreviewScreen({
       {hasImage ? (
         <div
           className={`absolute inset-0 transition-transform duration-700 ${
-            isLiveBackdrop && allowMotion && !useFitMode ? 'animate-kurama-breath' : ''
+            isLiveWallpaper && allowMotion && !useFitMode ? 'animate-kurama-breath' : ''
           }`}
         >
           <img
@@ -85,7 +94,7 @@ export default function WallpaperPreviewScreen({
             onError={() => setImgFailed(true)}
             className={`w-full h-full ${useFitMode ? 'object-contain' : 'object-cover'}`}
           />
-          {isLiveBackdrop && allowMotion && (
+          {isLiveWallpaper && allowMotion && (
             <div
               className="pointer-events-none absolute inset-0"
               style={{
@@ -116,14 +125,14 @@ export default function WallpaperPreviewScreen({
         }`}
         style={{
           background:
-            'linear-gradient(180deg, rgba(9,10,13,0.78) 0%, rgba(9,10,13,0) 24%, rgba(9,10,13,0) 62%, rgba(9,10,13,0.82) 84%, rgba(9,10,13,0.96) 100%)',
+            'linear-gradient(180deg, rgba(9,10,13,0.82) 0%, rgba(9,10,13,0) 24%, rgba(9,10,13,0) 62%, rgba(9,10,13,0.84) 84%, rgba(9,10,13,0.96) 100%)',
         }}
       />
 
       {/* Top Header Bar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`absolute top-0 inset-x-0 z-10 px-4 pt-11 pb-3 flex items-center gap-3 transition-opacity duration-200 ${
+        className={`absolute top-0 inset-x-0 z-10 px-4 pt-11 pb-3 flex items-center gap-2 transition-opacity duration-200 ${
           chromeVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -137,22 +146,36 @@ export default function WallpaperPreviewScreen({
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-bold text-[#F5EFE3] truncate leading-tight">
+          <p className="text-[14px] font-bold text-[#F5EFE3] truncate leading-tight">
             {wallpaper.title}
           </p>
           <p
-            className={`text-[10.5px] truncate leading-tight mt-0.5 ${
-              isLiveBackdrop ? 'text-[#D9A648]' : 'text-[#C7BFB0]'
+            className={`text-[10px] truncate leading-tight mt-0.5 ${
+              isLiveWallpaper ? 'text-[#D9A648]' : 'text-[#C7BFB0]'
             }`}
           >
-            {wallpaper.characterName} · {statusText}
+            {subtitleHeader}
           </p>
         </div>
 
         <button
           type="button"
+          onClick={() => onToggleFavorite(wallpaper.id)}
+          aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+          aria-pressed={isFavorite}
+          className={`w-[44px] h-[44px] shrink-0 rounded-full border flex items-center justify-center cursor-pointer transition-colors ${
+            isFavorite
+              ? 'bg-[#090A0D]/80 border-[#D9A648]/60 text-[#D9A648]'
+              : 'bg-[#090A0D]/70 border-[rgba(245,239,227,0.16)] text-[#F5EFE3] hover:bg-[#151820]'
+          }`}
+        >
+          <Bookmark className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} />
+        </button>
+
+        <button
+          type="button"
           onClick={() => setUseFitMode((prev) => !prev)}
-          className="min-h-[36px] px-3 rounded-[10px] bg-[#090A0D]/70 border border-[rgba(245,239,227,0.16)] text-[11px] font-medium text-[#F5EFE3] shrink-0 cursor-pointer hover:bg-[#151820]"
+          className="min-h-[44px] px-3 rounded-[10px] bg-[#090A0D]/70 border border-[rgba(245,239,227,0.16)] text-[11px] font-medium text-[#F5EFE3] shrink-0 cursor-pointer hover:bg-[#151820]"
         >
           {useFitMode ? 'Fill' : 'Fit'}
         </button>
@@ -168,13 +191,13 @@ export default function WallpaperPreviewScreen({
         <div className="space-y-0.5">
           <p className="text-[12px] text-[#C7BFB0] leading-snug">{wallpaper.subtitle}</p>
           <p className="text-[10px] text-[#888277] leading-snug break-all">
-            {isLiveBackdrop
-              ? (wallpaper.motionSummary ?? 'In-app animated launcher backdrop.')
+            {isLiveWallpaper
+              ? `${wallpaper.motionSummary ?? 'Native Android live wallpaper service.'}${isThemeActive ? ' · Matches active theme.' : ''}`
               : `${wallpaper.dimensionsLabel} · ${wallpaper.aspect === 'portrait' ? 'Portrait' : 'Widescreen'} · ${wallpaper.assetPath}`}
           </p>
         </div>
 
-        {isLiveBackdrop ? (
+        {isLiveWallpaper ? (
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -187,10 +210,10 @@ export default function WallpaperPreviewScreen({
             <button
               type="button"
               disabled={!hasImage}
-              onClick={() => onActivateThemeBackdrop(wallpaper)}
+              onClick={() => onSetLiveWallpaper(wallpaper)}
               className="min-h-[44px] px-3 rounded-[12px] bg-[#E85A24] text-[12px] font-semibold text-[#F5EFE3] cursor-pointer disabled:opacity-45 hover:bg-[#d64f1c] transition-colors"
             >
-              {isThemeAlreadyActive ? 'Backdrop Active' : 'Activate Theme'}
+              {isSystemLive ? 'Set Live Wallpaper' : 'Activate Theme'}
             </button>
           </div>
         ) : (

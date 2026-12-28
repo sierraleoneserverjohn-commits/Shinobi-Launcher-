@@ -256,6 +256,10 @@ export type WallpaperCategoryId =
   | 'all'
   | 'static'
   | 'live'
+  | 'featured'
+  | 'recent_added'
+  | 'favourites'
+  | 'recently_viewed'
   | 'naruto'
   | 'itachi'
   | 'minato'
@@ -269,6 +273,7 @@ export interface WallpaperItem {
   subtitle: string;
   characterKey: string;
   characterName: string;
+  transformation: string;
   collectionId: string;
   themeId: string;
   type: WallpaperType;
@@ -281,6 +286,9 @@ export interface WallpaperItem {
   implementationStatus: WallpaperImplementationStatus;
   supportedTargets: WallpaperTarget[];
   motionSummary: string | null;
+  liveServiceClassName: string | null;
+  isFeatured: boolean;
+  isRecentlyAdded: boolean;
   accentHex: string;
 }
 
@@ -290,9 +298,13 @@ export interface WallpaperCategoryItem {
 }
 
 export const WALLPAPER_CATEGORIES: WallpaperCategoryItem[] = [
-  { id: 'all', label: 'All Wallpapers' },
-  { id: 'static', label: 'Static Wallpapers' },
-  { id: 'live', label: 'Live Wallpapers' },
+  { id: 'all', label: 'All' },
+  { id: 'static', label: 'Static' },
+  { id: 'live', label: 'Live' },
+  { id: 'featured', label: 'Featured' },
+  { id: 'recent_added', label: 'Recently Added' },
+  { id: 'favourites', label: 'Favourites' },
+  { id: 'recently_viewed', label: 'Recently Viewed' },
   { id: 'naruto', label: 'Naruto' },
   { id: 'itachi', label: 'Itachi' },
   { id: 'minato', label: 'Minato' },
@@ -325,27 +337,73 @@ export function resolveWallpaperStrict(
   return { ok: true, item: found };
 }
 
+/** Returns sorted unique transformation labels available for a given character key. */
+export function getCharacterTransformations(
+  wallpapers: WallpaperItem[],
+  characterKey: string
+): string[] {
+  const target = characterKey.trim().toLowerCase();
+  const unique = new Set<string>();
+  for (const item of wallpapers) {
+    if (item.characterKey.toLowerCase() === target && item.transformation.trim().length > 0) {
+      unique.add(item.transformation);
+    }
+  }
+  return Array.from(unique);
+}
+
+export interface WallpaperFilterOptions {
+  transformation?: string | null;
+  favoriteIds?: string[];
+  recentlyViewedIds?: string[];
+}
+
 export function filterWallpapers(
   wallpapers: WallpaperItem[],
   category: WallpaperCategoryId,
-  query: string = ''
+  query: string = '',
+  options: WallpaperFilterOptions = {}
 ): WallpaperItem[] {
   const q = query.trim().toLowerCase();
-  return wallpapers.filter((item) => {
-    const matchesCategory =
-      category === 'all'
-        ? true
-        : category === 'static'
-          ? item.type === 'static'
-          : category === 'live'
-            ? item.type === 'live'
-            : item.characterKey.toLowerCase() === category;
-    if (!matchesCategory) return false;
+  const transformation = options.transformation?.trim() || null;
+  const favSet = new Set(options.favoriteIds ?? []);
+  const recentOrder = options.recentlyViewedIds ?? [];
+
+  let base: WallpaperItem[];
+  if (category === 'recently_viewed') {
+    const byId = new Map(wallpapers.map((w) => [w.id, w]));
+    base = recentOrder.map((id) => byId.get(id)).filter((w): w is WallpaperItem => Boolean(w));
+  } else {
+    base = wallpapers.filter((item) => {
+      switch (category) {
+        case 'all':
+          return true;
+        case 'static':
+          return item.type === 'static';
+        case 'live':
+          return item.type === 'live';
+        case 'featured':
+          return item.isFeatured;
+        case 'recent_added':
+          return item.isRecentlyAdded;
+        case 'favourites':
+          return favSet.has(item.id);
+        default:
+          return item.characterKey.toLowerCase() === category;
+      }
+    });
+  }
+
+  return base.filter((item) => {
+    if (transformation && item.transformation.toLowerCase() !== transformation.toLowerCase()) {
+      return false;
+    }
     if (!q) return true;
     return (
       item.title.toLowerCase().includes(q) ||
       item.subtitle.toLowerCase().includes(q) ||
       item.characterName.toLowerCase().includes(q) ||
+      item.transformation.toLowerCase().includes(q) ||
       item.themeId.toLowerCase().includes(q)
     );
   });

@@ -83,6 +83,8 @@ data class LauncherSettings(
     // Hub collection & preference state
     val savedThemeIds: Set<String> = emptySet(),
     val recentlyViewedThemeIds: List<String> = emptyList(),
+    val favoriteWallpaperIds: Set<String> = emptySet(),
+    val recentlyViewedWallpaperIds: List<String> = emptyList(),
     val wifiOnlyDownloads: Boolean = true,
     val autoCheckUpdates: Boolean = false,
     val notifyNewPacks: Boolean = true

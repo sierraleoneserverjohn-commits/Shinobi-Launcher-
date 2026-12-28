@@ -19,9 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.shinobi.launcher.BuildConfig
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.WallpaperItem
+import com.shinobi.launcher.core.update.UpdateReleaseInfo
+import com.shinobi.launcher.core.update.UpdateUiState
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.MainTab
 import com.shinobi.launcher.ui.designsystem.ShinobiBottomBar
@@ -39,6 +42,7 @@ fun MainHubScaffold(
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
     onPreviewTheme: (ShinobiThemePack) -> Unit,
     onOpenWallpaperPreview: (WallpaperItem) -> Unit = {},
+    onToggleFavoriteWallpaper: (String) -> Unit = {},
     onToggleSave: (String) -> Unit,
     onOpenHomeLauncher: () -> Unit,
     onRequestDefaultHome: () -> Unit,
@@ -51,6 +55,13 @@ fun MainHubScaffold(
     onSetHomeGrid: (Int, Int) -> Unit,
     onSetPageTransitionStyle: (PageTransitionStyle) -> Unit,
     onSelectDefaultMusicApp: (String?) -> Unit = {},
+    updateState: UpdateUiState = UpdateUiState(configuredRepo = BuildConfig.UPDATE_REPO),
+    onCheckForUpdates: () -> Unit = {},
+    onDownloadUpdate: (UpdateReleaseInfo) -> Unit = {},
+    onCancelUpdateDownload: () -> Unit = {},
+    onInstallUpdate: (UpdateReleaseInfo, String) -> Unit = { _, _ -> },
+    onOpenInstallPermission: () -> Unit = {},
+    onResetUpdateState: () -> Unit = {},
     onClearCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
@@ -120,6 +131,9 @@ fun MainHubScaffold(
 
                     MainTab.WALLPAPERS -> WallpaperCenterScreen(
                         activeThemeId = uiState.activeTheme.themeId,
+                        favoriteIds = uiState.settings.favoriteWallpaperIds,
+                        recentlyViewedIds = uiState.settings.recentlyViewedWallpaperIds,
+                        onToggleFavorite = onToggleFavoriteWallpaper,
                         onOpenWallpaperPreview = onOpenWallpaperPreview
                     )
 
@@ -132,6 +146,7 @@ fun MainHubScaffold(
 
                     MainTab.SETTINGS -> SettingsHubScreen(
                         uiState = uiState,
+                        updateState = updateState,
                         onUpdateSettings = onUpdateSettings,
                         onAddHomePage = onAddHomePage,
                         onRemoveHomePage = onRemoveHomePage,
@@ -143,7 +158,14 @@ fun MainHubScaffold(
                         onOpenHomeSettings = onOpenHomeSettings,
                         onOpenHomeLauncher = onOpenHomeLauncher,
                         onOpenThemes = { activeTab = MainTab.THEMES },
+                        onOpenWallpapers = { activeTab = MainTab.WALLPAPERS },
                         onSelectDefaultMusicApp = onSelectDefaultMusicApp,
+                        onCheckForUpdates = onCheckForUpdates,
+                        onDownloadUpdate = onDownloadUpdate,
+                        onCancelUpdateDownload = onCancelUpdateDownload,
+                        onInstallUpdate = onInstallUpdate,
+                        onOpenInstallPermission = onOpenInstallPermission,
+                        onResetUpdateState = onResetUpdateState,
                         onClearCaches = onClearCaches
                     )
                 }

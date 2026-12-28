@@ -21,10 +21,10 @@ import type {
 export const GENERATED_REGISTRY_META = {
   "schemaVersion": 1,
   "sourceRoot": "android/app/src/main/java/com/shinobi/launcher/theme",
-  "registryHash": "787110b64a18",
+  "registryHash": "445f17cdce3a",
   "packCount": 7,
   "collectionCount": 4,
-  "wallpaperCount": 30
+  "wallpaperCount": 48
 } as const;
 
 export const GENERATED_DEFAULT_PACK_ID: string = "naruto_sage_mode";
@@ -1590,11 +1590,68 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
 
 export const GENERATED_WALLPAPERS: WallpaperItem[] = [
   {
+    "id": "naruto_young_bridge",
+    "title": "Young Naruto Sunrise",
+    "subtitle": "Childhood Konoha bridge edition",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "transformation": "Young Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_sage_mode/naruto_young_bridge.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_young_bridge.jpg?v=my7wh8gp",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_young_bridge.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_young_bridge.jpg?v=my7wh8gp",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#F59E0B"
+  },
+  {
+    "id": "naruto_shippuden_rooftop",
+    "title": "Shippuden Dusk Watch",
+    "subtitle": "Village rooftop sunset edition",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "transformation": "Shippuden",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_sage_mode/naruto_shippuden_rooftop.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_shippuden_rooftop.jpg?v=my7wh8gu",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_shippuden_rooftop.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_shippuden_rooftop.jpg?v=my7wh8gu",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#E85A24"
+  },
+  {
     "id": "naruto_sage_home",
     "title": "Sage Mode Home",
     "subtitle": "Mount Myoboku portrait edition",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Sage Mode",
     "collectionId": "naruto",
     "themeId": "naruto_sage_mode",
     "type": "static",
@@ -1611,6 +1668,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": false,
     "accentHex": "#E05226"
   },
   {
@@ -1619,6 +1679,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical senjutsu focus artwork",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Sage Mode",
     "collectionId": "naruto",
     "themeId": "naruto_sage_mode",
     "type": "static",
@@ -1635,6 +1696,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#F0B342"
   },
   {
@@ -1643,6 +1707,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen sage dusk scene",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Sage Mode",
     "collectionId": "naruto",
     "themeId": "naruto_sage_mode",
     "type": "static",
@@ -1659,6 +1724,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#E05226"
   },
   {
@@ -1667,6 +1735,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen edition showcase",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Sage Mode",
     "collectionId": "naruto",
     "themeId": "naruto_sage_mode",
     "type": "static",
@@ -1683,6 +1752,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#6B8E6E"
   },
   {
@@ -1691,6 +1763,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Nine-Tails portrait home edition",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Kurama",
     "collectionId": "naruto",
     "themeId": "naruto_kurama",
     "type": "static",
@@ -1707,6 +1780,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": false,
     "accentHex": "#E83A24"
   },
   {
@@ -1715,6 +1791,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical crimson chakra poster",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Kurama",
     "collectionId": "naruto",
     "themeId": "naruto_kurama",
     "type": "static",
@@ -1731,6 +1808,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#FFB020"
   },
   {
@@ -1739,6 +1819,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen fiery aura artwork",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Kurama",
     "collectionId": "naruto",
     "themeId": "naruto_kurama",
     "type": "static",
@@ -1755,7 +1836,122 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#E83A24"
+  },
+  {
+    "id": "naruto_six_paths",
+    "title": "Six Paths Starlight",
+    "subtitle": "Truth-seeking orbs & golden cloak",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "transformation": "Six Paths",
+    "collectionId": "naruto",
+    "themeId": "naruto_kurama",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_kurama/naruto_six_paths.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_kurama/naruto_six_paths.jpg?v=my7wh8gz",
+    "previewAssetPath": "themes/naruto_kurama/naruto_six_paths.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/naruto_six_paths.jpg?v=my7wh8gz",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#F5C542"
+  },
+  {
+    "id": "itachi_young_prodigy",
+    "title": "Young Itachi Shrine",
+    "subtitle": "Autumn torii twilight edition",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "transformation": "Young Itachi",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_young_prodigy.jpg",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_young_prodigy.jpg?v=my7wh8h7",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_young_prodigy.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_young_prodigy.jpg?v=my7wh8h7",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": true,
+    "accentHex": "#D92738"
+  },
+  {
+    "id": "itachi_anbu_rooftop",
+    "title": "Anbu Rain & Moon",
+    "subtitle": "Stealth rooftop porcelain mask",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "transformation": "Anbu",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_anbu_rooftop.jpg",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_anbu_rooftop.jpg?v=my7wh8h4",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_anbu_rooftop.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_anbu_rooftop.jpg?v=my7wh8h4",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#94A3B8"
+  },
+  {
+    "id": "itachi_susanoo_crimson",
+    "title": "Crimson Susanoo Rise",
+    "subtitle": "Volcanic spectral samurai aura",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "transformation": "Susanoo",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_susanoo_crimson.jpg",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_susanoo_crimson.jpg?v=my7wh8hc",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_susanoo_crimson.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_susanoo_crimson.jpg?v=my7wh8hc",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#EF4444"
   },
   {
     "id": "itachi_home",
@@ -1763,6 +1959,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Obsidian portrait home edition",
     "characterKey": "itachi",
     "characterName": "Itachi",
+    "transformation": "Akatsuki",
     "collectionId": "itachi",
     "themeId": "itachi_akatsuki",
     "type": "static",
@@ -1779,6 +1976,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#D92738"
   },
   {
@@ -1787,6 +1987,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical crimson silhouette",
     "characterKey": "itachi",
     "characterName": "Itachi",
+    "transformation": "Akatsuki",
     "collectionId": "itachi",
     "themeId": "itachi_akatsuki",
     "type": "static",
@@ -1803,6 +2004,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#B91C1C"
   },
   {
@@ -1811,6 +2015,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen Mangekyō banner",
     "characterKey": "itachi",
     "characterName": "Itachi",
+    "transformation": "Mangekyō",
     "collectionId": "itachi",
     "themeId": "itachi_akatsuki",
     "type": "static",
@@ -1827,7 +2032,94 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#D92738"
+  },
+  {
+    "id": "minato_hokage_dawn",
+    "title": "Fourth Hokage Dawn",
+    "subtitle": "White cloak above Konoha sunrise",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "transformation": "Hokage",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_hokage_dawn.jpg",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_hokage_dawn.jpg?v=my7wh8hg",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_hokage_dawn.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_hokage_dawn.jpg?v=my7wh8hg",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#F5B700"
+  },
+  {
+    "id": "minato_flying_thunder_god",
+    "title": "Flying Thunder God",
+    "subtitle": "Midnight golden lightning flash",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "transformation": "Flying Thunder God",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_flying_thunder_god.jpg",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_flying_thunder_god.jpg?v=my7wh8hk",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_flying_thunder_god.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_flying_thunder_god.jpg?v=my7wh8hk",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#FFD84D"
+  },
+  {
+    "id": "minato_kcm_golden",
+    "title": "Kurama Mode Minato",
+    "subtitle": "Radiant golden chakra flame cloak",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "transformation": "Kurama Mode",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_kcm_golden.jpg",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_kcm_golden.jpg?v=my7wh8hp",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_kcm_golden.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_kcm_golden.jpg?v=my7wh8hp",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": true,
+    "accentHex": "#F5C542"
   },
   {
     "id": "minato_home",
@@ -1835,6 +2127,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Fourth Hokage portrait edition",
     "characterKey": "minato",
     "characterName": "Minato",
+    "transformation": "Yellow Flash",
     "collectionId": "naruto",
     "themeId": "minato_yellow_flash",
     "type": "static",
@@ -1851,6 +2144,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#F5B700"
   },
   {
@@ -1859,6 +2155,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Clean night sky scenic variation",
     "characterKey": "minato",
     "characterName": "Minato",
+    "transformation": "Yellow Flash",
     "collectionId": "naruto",
     "themeId": "minato_yellow_flash",
     "type": "static",
@@ -1875,6 +2172,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#38BDF8"
   },
   {
@@ -1883,6 +2183,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical golden flash artwork",
     "characterKey": "minato",
     "characterName": "Minato",
+    "transformation": "Hokage",
     "collectionId": "naruto",
     "themeId": "minato_yellow_flash",
     "type": "static",
@@ -1899,6 +2200,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#F5B700"
   },
   {
@@ -1907,6 +2211,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen Konoha flash artwork",
     "characterKey": "minato",
     "characterName": "Minato",
+    "transformation": "Yellow Flash",
     "collectionId": "naruto",
     "themeId": "minato_yellow_flash",
     "type": "static",
@@ -1923,7 +2228,94 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#EAB308"
+  },
+  {
+    "id": "sasuke_young_valley",
+    "title": "Young Sasuke Storm",
+    "subtitle": "Rain-swept dusk lake edition",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "transformation": "Young Sasuke",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_young_valley.jpg",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_young_valley.jpg?v=my7wh8ht",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_young_valley.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_young_valley.jpg?v=my7wh8ht",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": true,
+    "accentHex": "#3B82F6"
+  },
+  {
+    "id": "sasuke_hebi_taka",
+    "title": "Hebi Twilight Canyon",
+    "subtitle": "White robe & purple aura stance",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "transformation": "Hebi / Taka",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_hebi_taka.jpg",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_hebi_taka.jpg?v=my7wh8i0",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_hebi_taka.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_hebi_taka.jpg?v=my7wh8i0",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#9333EA"
+  },
+  {
+    "id": "sasuke_rinnegan_night",
+    "title": "Rinnegan Shadow Storm",
+    "subtitle": "6-Tomoe violet eye & Chidori",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "transformation": "Rinnegan",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_rinnegan_night.jpg",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_rinnegan_night.jpg?v=my7whijd",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_rinnegan_night.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_rinnegan_night.jpg?v=my7whijd",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#7C3AED"
   },
   {
     "id": "sasuke_home",
@@ -1931,6 +2323,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Dark sky portrait home edition",
     "characterKey": "sasuke",
     "characterName": "Sasuke",
+    "transformation": "Eternal Mangekyō",
     "collectionId": "naruto",
     "themeId": "sasuke_ultimate_shadow",
     "type": "static",
@@ -1947,6 +2340,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#9333EA"
   },
   {
@@ -1955,6 +2351,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical lightning & violet portrait",
     "characterKey": "sasuke",
     "characterName": "Sasuke",
+    "transformation": "Eternal Mangekyō",
     "collectionId": "naruto",
     "themeId": "sasuke_ultimate_shadow",
     "type": "static",
@@ -1971,6 +2368,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#38BDF8"
   },
   {
@@ -1979,6 +2379,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen Susanoo & Chidori",
     "characterKey": "sasuke",
     "characterName": "Sasuke",
+    "transformation": "Susanoo",
     "collectionId": "naruto",
     "themeId": "sasuke_ultimate_shadow",
     "type": "static",
@@ -1995,7 +2396,94 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#7C3AED"
+  },
+  {
+    "id": "jiraiya_young_training",
+    "title": "Young Jiraiya Bamboo",
+    "subtitle": "Sunlit forest training edition",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "transformation": "Young Jiraiya",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_young_training.jpg",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_young_training.jpg?v=my7wh8i5",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_young_training.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_young_training.jpg?v=my7wh8i5",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": true,
+    "accentHex": "#5FA36E"
+  },
+  {
+    "id": "jiraiya_sannin_rain",
+    "title": "Sannin Hidden Rain",
+    "subtitle": "Storm tower watch & giant scroll",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "transformation": "Legendary Sannin",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_sannin_rain.jpg",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sannin_rain.jpg?v=my7wh8ia",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_sannin_rain.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sannin_rain.jpg?v=my7wh8ia",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#DC2626"
+  },
+  {
+    "id": "jiraiya_rasengan_forge",
+    "title": "Sage Rasengan Canyon",
+    "subtitle": "Cyan vortex lighting dark stone",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "transformation": "Rasengan",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_rasengan_forge.jpg",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_rasengan_forge.jpg?v=my7whijj",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_rasengan_forge.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_rasengan_forge.jpg?v=my7whijj",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#06B6D4"
   },
   {
     "id": "jiraiya_home",
@@ -2003,6 +2491,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Legendary Toad Sage home edition",
     "characterKey": "jiraiya",
     "characterName": "Jiraiya",
+    "transformation": "Toad Sage",
     "collectionId": "naruto",
     "themeId": "jiraiya_legendary_toad_sage",
     "type": "static",
@@ -2019,6 +2508,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#EA580C"
   },
   {
@@ -2027,6 +2519,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical stone-toad showcase",
     "characterKey": "jiraiya",
     "characterName": "Jiraiya",
+    "transformation": "Mount Myoboku",
     "collectionId": "naruto",
     "themeId": "jiraiya_legendary_toad_sage",
     "type": "static",
@@ -2043,6 +2536,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#F59E0B"
   },
   {
@@ -2051,6 +2547,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen scroll & sage banner",
     "characterKey": "jiraiya",
     "characterName": "Jiraiya",
+    "transformation": "Toad Sage",
     "collectionId": "naruto",
     "themeId": "jiraiya_legendary_toad_sage",
     "type": "static",
@@ -2067,7 +2564,94 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#DC2626"
+  },
+  {
+    "id": "kakashi_young_lightning",
+    "title": "Young Kakashi Dusk",
+    "subtitle": "Cedar forest lightning prodigy",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "transformation": "Young Kakashi",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_young_lightning.jpg",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_young_lightning.jpg?v=my7wh8ij",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_young_lightning.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_young_lightning.jpg?v=my7wh8ij",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": true,
+    "accentHex": "#38BDF8"
+  },
+  {
+    "id": "kakashi_anbu_moon",
+    "title": "Anbu Silver Mist",
+    "subtitle": "Moonlit cedar stealth edition",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "transformation": "Anbu",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_anbu_moon.jpg",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_anbu_moon.jpg?v=my7wh8ie",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_anbu_moon.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_anbu_moon.jpg?v=my7wh8ie",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#94A3B8"
+  },
+  {
+    "id": "kakashi_double_ms_susanoo",
+    "title": "Double MS Susanoo",
+    "subtitle": "Cerulean-violet samurai & arcs",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "transformation": "Double Mangekyō",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_double_ms_susanoo.jpg",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_double_ms_susanoo.jpg?v=my7wh8io",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_double_ms_susanoo.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_double_ms_susanoo.jpg?v=my7wh8io",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": true,
+    "isRecentlyAdded": true,
+    "accentHex": "#0EA5E9"
   },
   {
     "id": "kakashi_home",
@@ -2075,6 +2659,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Atmospheric portrait home edition",
     "characterKey": "kakashi",
     "characterName": "Kakashi",
+    "transformation": "Copy Ninja",
     "collectionId": "naruto",
     "themeId": "kakashi_copy_ninja",
     "type": "static",
@@ -2091,6 +2676,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#0EA5E9"
   },
   {
@@ -2099,6 +2687,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Vertical lightning blade showcase",
     "characterKey": "kakashi",
     "characterName": "Kakashi",
+    "transformation": "Sharingan",
     "collectionId": "naruto",
     "themeId": "kakashi_copy_ninja",
     "type": "static",
@@ -2115,6 +2704,9 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#7C3AED"
   },
   {
@@ -2123,6 +2715,7 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "subtitle": "Widescreen Sharingan & Raikiri",
     "characterKey": "kakashi",
     "characterName": "Kakashi",
+    "transformation": "Copy Ninja",
     "collectionId": "naruto",
     "themeId": "kakashi_copy_ninja",
     "type": "static",
@@ -2139,14 +2732,18 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
       "both"
     ],
     "motionSummary": null,
+    "liveServiceClassName": null,
+    "isFeatured": false,
+    "isRecentlyAdded": false,
     "accentHex": "#38BDF8"
   },
   {
     "id": "live_naruto_sage_mode",
-    "title": "Sage Mode Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Sage Mode Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Sage Mode",
     "collectionId": "naruto",
     "themeId": "naruto_sage_mode",
     "type": "live",
@@ -2155,22 +2752,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
     "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Natural-energy particles & subtle dusk glow inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Natural-energy particles, subtle golden sage glow & gentle parallax drift. Runs natively via Android WallpaperService and pauses when hidden or in Battery Saver.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.NarutoSageLiveWallpaperService",
+    "isFeatured": true,
+    "isRecentlyAdded": true,
     "accentHex": "#E05226"
   },
   {
     "id": "live_naruto_kurama",
-    "title": "Kurama Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Kurama Chakra Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "naruto",
     "characterName": "Naruto",
+    "transformation": "Kurama",
     "collectionId": "naruto",
     "themeId": "naruto_kurama",
     "type": "live",
@@ -2179,22 +2780,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
     "previewAssetPath": "themes/naruto_kurama/kurama_home.jpg",
     "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Rising embers, breathing zoom & fiery chakra lighting inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Pulsing crimson chakra veil, rising embers & controlled warmth. Runs natively via Android WallpaperService and scales down in Battery Saver.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.NarutoKuramaLiveWallpaperService",
+    "isFeatured": true,
+    "isRecentlyAdded": true,
     "accentHex": "#E83A24"
   },
   {
     "id": "live_itachi_akatsuki",
-    "title": "Itachi Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Itachi Crows Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "itachi",
     "characterName": "Itachi",
+    "transformation": "Akatsuki",
     "collectionId": "itachi",
     "themeId": "itachi_akatsuki",
     "type": "live",
@@ -2203,22 +2808,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
     "previewAssetPath": "themes/itachi_akatsuki/itachi_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Animated crows, screen-blended Susanoo aura & crimson embers inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Drifting dark crow silhouettes, subtle crimson haze & Sharingan ring pulse. Native Android WallpaperService with automatic pause when hidden.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.ItachiLiveWallpaperService",
+    "isFeatured": true,
+    "isRecentlyAdded": true,
     "accentHex": "#D92738"
   },
   {
     "id": "live_minato_yellow_flash",
-    "title": "Yellow Flash Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Yellow Flash Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "minato",
     "characterName": "Minato",
+    "transformation": "Yellow Flash",
     "collectionId": "naruto",
     "themeId": "minato_yellow_flash",
     "type": "live",
@@ -2227,22 +2836,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
     "previewAssetPath": "themes/minato_yellow_flash/minato_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Teleportation flash, Flying Raijin seals & golden chakra motes inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Golden chakra motes, restrained yellow flash streaks & subtle horizon shimmer. Native Android WallpaperService tuned for low battery use.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.MinatoLiveWallpaperService",
+    "isFeatured": true,
+    "isRecentlyAdded": true,
     "accentHex": "#F5B700"
   },
   {
     "id": "live_sasuke_ultimate_shadow",
-    "title": "Ultimate Shadow Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Shadow Chidori Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "sasuke",
     "characterName": "Sasuke",
+    "transformation": "Rinnegan",
     "collectionId": "naruto",
     "themeId": "sasuke_ultimate_shadow",
     "type": "live",
@@ -2251,22 +2864,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
     "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Breathing purple Susanoo, Chidori plasma & branching lightning inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Controlled Chidori lightning filaments, violet shadow aura & slow drifting sparks. Native Android WallpaperService.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.SasukeLiveWallpaperService",
+    "isFeatured": false,
+    "isRecentlyAdded": true,
     "accentHex": "#9333EA"
   },
   {
     "id": "live_jiraiya_legendary_toad_sage",
-    "title": "Toad Sage Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Toad Sage Mist Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "jiraiya",
     "characterName": "Jiraiya",
+    "transformation": "Toad Sage",
     "collectionId": "naruto",
     "themeId": "jiraiya_legendary_toad_sage",
     "type": "live",
@@ -2275,22 +2892,26 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
     "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Gamabunta summoning mist, Fukasaku & Shima float & golden motes inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Warm sage energy motes, soft golden mist & atmospheric depth. Native Android WallpaperService with Battery Saver throttling.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.JiraiyaLiveWallpaperService",
+    "isFeatured": false,
+    "isRecentlyAdded": true,
     "accentHex": "#EA580C"
   },
   {
     "id": "live_kakashi_copy_ninja",
-    "title": "Copy Ninja Live Backdrop",
-    "subtitle": "In-app animated launcher backdrop",
+    "title": "Raikiri Mist Live",
+    "subtitle": "Android WallpaperService live wallpaper",
     "characterKey": "kakashi",
     "characterName": "Kakashi",
+    "transformation": "Copy Ninja",
     "collectionId": "naruto",
     "themeId": "kakashi_copy_ninja",
     "type": "live",
@@ -2299,14 +2920,17 @@ export const GENERATED_WALLPAPERS: WallpaperItem[] = [
     "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
     "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_home.webp",
     "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
-    "dimensionsLabel": "In-App Motion",
-    "implementationStatus": "in_app_animated_backdrop",
+    "dimensionsLabel": "Live Service",
+    "implementationStatus": "system_live_wallpaper",
     "supportedTargets": [
       "home",
       "lock",
       "both"
     ],
-    "motionSummary": "Raikiri lightning, Kamui vortex & Double Mangekyō Susanoo inside Shinobi Launcher. Not a system WallpaperService.",
+    "motionSummary": "Restrained electric-blue lightning arcs, cool mist & subtle silver sheen. Native Android WallpaperService.",
+    "liveServiceClassName": "com.shinobi.launcher.wallpaper.KakashiLiveWallpaperService",
+    "isFeatured": false,
+    "isRecentlyAdded": true,
     "accentHex": "#0EA5E9"
   }
 ];

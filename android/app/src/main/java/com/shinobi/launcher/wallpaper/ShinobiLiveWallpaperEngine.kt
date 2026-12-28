@@ -68,12 +68,11 @@ abstract class ShinobiLiveWallpaperService(
     private val spec: LiveWallpaperSpec
 ) : WallpaperService() {
 
-    override fun onCreateEngine(): Engine = ShinobiCanvasEngine(this, spec)
+    override fun onCreateEngine(): Engine = ShinobiCanvasEngine(spec)
 
-    private class ShinobiCanvasEngine(
-        private val service: WallpaperService,
+    private inner class ShinobiCanvasEngine(
         private val spec: LiveWallpaperSpec
-    ) : WallpaperService.Engine() {
+    ) : Engine() {
 
         companion object {
             private const val FRAME_INTERVAL_NORMAL_MS = 33L   // ~30 FPS
@@ -104,7 +103,7 @@ abstract class ShinobiLiveWallpaperService(
 
         private val handler = Handler(Looper.getMainLooper())
         private val random = Random(spec.wallpaperId.hashCode())
-        private val powerManager = service.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        private val powerManager = this@ShinobiLiveWallpaperService.getSystemService(Context.POWER_SERVICE) as? PowerManager
 
         private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private val effectPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -179,7 +178,7 @@ abstract class ShinobiLiveWallpaperService(
             isVisibleEngine = false
             handler.removeCallbacks(drawRunnable)
             if (receiverRegistered) {
-                runCatching { service.unregisterReceiver(powerSaveReceiver) }
+                runCatching { this@ShinobiLiveWallpaperService.unregisterReceiver(powerSaveReceiver) }
                 receiverRegistered = false
             }
             val bmp = baseBitmap
@@ -195,9 +194,9 @@ abstract class ShinobiLiveWallpaperService(
             val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    service.registerReceiver(powerSaveReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                    this@ShinobiLiveWallpaperService.registerReceiver(powerSaveReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
                 } else {
-                    service.registerReceiver(powerSaveReceiver, filter)
+                    this@ShinobiLiveWallpaperService.registerReceiver(powerSaveReceiver, filter)
                 }
                 receiverRegistered = true
             }
@@ -205,10 +204,10 @@ abstract class ShinobiLiveWallpaperService(
 
         private fun loadArtwork() {
             runCatching {
-                val resolved = AssetPresenceChecker.resolveAssetOrWebp(service, spec.assetPath)
+                val resolved = AssetPresenceChecker.resolveAssetOrWebp(this@ShinobiLiveWallpaperService, spec.assetPath)
                     ?: spec.assetPath
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                service.assets.open(resolved).use { BitmapFactory.decodeStream(it, null, bounds) }
+                this@ShinobiLiveWallpaperService.assets.open(resolved).use { BitmapFactory.decodeStream(it, null, bounds) }
                 val largest = maxOf(bounds.outWidth, bounds.outHeight)
                 if (largest <= 0) return@runCatching
                 var sample = 1
@@ -219,7 +218,7 @@ abstract class ShinobiLiveWallpaperService(
                     inSampleSize = sample
                     inPreferredConfig = Bitmap.Config.ARGB_8888
                 }
-                baseBitmap = service.assets.open(resolved).use {
+                baseBitmap = this@ShinobiLiveWallpaperService.assets.open(resolved).use {
                     BitmapFactory.decodeStream(it, null, opts)
                 }
             }

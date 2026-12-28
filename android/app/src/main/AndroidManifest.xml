@@ -3,6 +3,8 @@
 
     <!-- Optional: only needed if you later wire a live weather provider. Not used to transmit data in V1. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required by UpdateManager connectivity checks (getActiveNetwork / getNetworkCapabilities). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Required to apply bundled static wallpapers to Home Screen, Lock Screen, or Both via WallpaperManager. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Required on Android 8.0+ (API 26+) to launch the system package installer for user-confirmed in-app APK updates. -->

@@ -53,6 +53,31 @@ data class LiveWallpaperSpec(
     val effect: LiveWallpaperEffect
 )
 
+private const val FRAME_INTERVAL_NORMAL_MS = 33L   // ~30 FPS
+private const val FRAME_INTERVAL_SAVER_MS = 84L    // ~12 FPS
+private const val MAX_PARTICLES = 28
+private const val SAVER_PARTICLES = 10
+private const val MAX_BITMAP_SIDE_PX = 1800
+
+private data class Particle(
+    var x: Float,
+    var y: Float,
+    var speedY: Float,
+    var speedX: Float,
+    var radius: Float,
+    var alpha: Float,
+    var phase: Float
+)
+
+private data class Streak(
+    var x: Float,
+    var y: Float,
+    var length: Float,
+    var angleRad: Float,
+    var speed: Float,
+    var life: Float
+)
+
 /**
  * Reusable, battery-conscious native Android [WallpaperService] base class.
  *
@@ -73,33 +98,6 @@ abstract class ShinobiLiveWallpaperService(
     private inner class ShinobiCanvasEngine(
         private val spec: LiveWallpaperSpec
     ) : Engine() {
-
-        companion object {
-            private const val FRAME_INTERVAL_NORMAL_MS = 33L   // ~30 FPS
-            private const val FRAME_INTERVAL_SAVER_MS = 84L    // ~12 FPS
-            private const val MAX_PARTICLES = 28
-            private const val SAVER_PARTICLES = 10
-            private const val MAX_BITMAP_SIDE_PX = 1800
-        }
-
-        private data class Particle(
-            var x: Float,
-            var y: Float,
-            var speedY: Float,
-            var speedX: Float,
-            var radius: Float,
-            var alpha: Float,
-            var phase: Float
-        )
-
-        private data class Streak(
-            var x: Float,
-            var y: Float,
-            var length: Float,
-            var angleRad: Float,
-            var speed: Float,
-            var life: Float
-        )
 
         private val handler = Handler(Looper.getMainLooper())
         private val random = Random(spec.wallpaperId.hashCode())

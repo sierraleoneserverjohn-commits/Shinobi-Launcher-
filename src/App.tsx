@@ -4,6 +4,7 @@ import {
   Compass,
   Grid,
   Home,
+  Image,
   Palette,
   RotateCcw,
   Settings,
@@ -19,6 +20,7 @@ import {
   ANIME_COLLECTIONS,
   DEFAULT_PACK_ID,
   DEFAULT_SETTINGS,
+  WALLPAPER_REGISTRY,
   resolveThemePackStrict,
   type ClockStyle,
   type DemoAppEntry,
@@ -36,6 +38,8 @@ import SplashScreen from './components/SplashScreen';
 import ThemeMissingState from './components/ThemeMissingState';
 import DiscoverScreen from './screens/DiscoverScreen';
 import ThemesScreen from './screens/ThemesScreen';
+import WallpaperCenterScreen from './screens/WallpaperCenterScreen';
+import WallpaperPreviewScreen from './screens/WallpaperPreviewScreen';
 import SavedScreen from './screens/SavedScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import ThemeDetailScreen from './screens/ThemeDetailScreen';
@@ -45,7 +49,8 @@ type ViewMode =
   | { kind: 'splash' }
   | { kind: 'home'; previewOverlay: boolean }
   | { kind: 'hub'; tab: NavTab }
-  | { kind: 'detail'; packId: string };
+  | { kind: 'detail'; packId: string }
+  | { kind: 'wallpaper_preview'; wallpaperId: string };
 
 const STORAGE_KEYS = {
   settings: 'shinobi_preview_v2_settings',
@@ -270,7 +275,8 @@ export default function App() {
     showToast('Reset preview preferences to defaults');
   }, [showToast]);
 
-  const isStatusBarTransparent = view.kind === 'home' || view.kind === 'detail';
+  const isStatusBarTransparent =
+    view.kind === 'home' || view.kind === 'detail' || view.kind === 'wallpaper_preview';
 
   const ControlsPanel = (
     <div className="space-y-5">
@@ -361,6 +367,12 @@ export default function App() {
                 icon: Palette,
                 active: view.kind === 'hub' && view.tab === 'themes',
                 onClick: () => openHub('themes'),
+              },
+              {
+                label: 'Hub: Wallpapers',
+                icon: Image,
+                active: (view.kind === 'hub' && view.tab === 'wallpapers') || view.kind === 'wallpaper_preview',
+                onClick: () => openHub('wallpapers'),
               },
               {
                 label: 'Hub: Saved',
@@ -684,6 +696,15 @@ export default function App() {
                   onToggleSave={toggleSave}
                 />
               )}
+              {view.tab === 'wallpapers' && (
+                <WallpaperCenterScreen
+                  wallpapers={WALLPAPER_REGISTRY}
+                  activeThemeId={activePackId}
+                  onOpenWallpaperPreview={(item) =>
+                    setView({ kind: 'wallpaper_preview', wallpaperId: item.id })
+                  }
+                />
+              )}
               {view.tab === 'saved' && (
                 <SavedScreen
                   packs={ACTIVE_THEME_PACKS}
@@ -771,6 +792,41 @@ export default function App() {
                 />
               );
             })()}
+
+          {view.kind === 'wallpaper_preview' && (
+            <WallpaperPreviewScreen
+              wallpapers={WALLPAPER_REGISTRY}
+              wallpaperId={view.wallpaperId}
+              activeThemeId={activePackId}
+              allowMotion={
+                !settings.batterySaver &&
+                !settings.reducedMotion &&
+                settings.animationIntensity !== 'off'
+              }
+              onApplyStaticTarget={(item, target) => {
+                if (item.assetUrl) {
+                  setCustomWallpaperUrl(item.assetUrl);
+                  const targetLabel =
+                    target === 'home'
+                      ? 'Home Screen'
+                      : target === 'lock'
+                        ? 'Lock Screen'
+                        : 'Both Screens';
+                  showToast(
+                    `Preview applied (${targetLabel}): ${item.title}`
+                  );
+                } else {
+                  showToast('Wallpaper asset unavailable in preview');
+                }
+              }}
+              onActivateThemeBackdrop={(item) => {
+                setCustomWallpaperUrl(null);
+                applyThemeWithSnapshot(item.themeId);
+                openHome(false, false);
+              }}
+              onBack={() => openHub('wallpapers')}
+            />
+          )}
 
           {/* In-phone Toast Feedback */}
           {toast && (

@@ -18,12 +18,16 @@ import {
   GENERATED_REGISTRY_META,
   GENERATED_SYNC_DIAGNOSTICS,
   GENERATED_THEME_PACKS,
+  GENERATED_WALLPAPERS,
 } from './generatedThemes';
 import {
+  WALLPAPER_CATEGORIES,
+  filterWallpapers,
   getPacksInCollection,
   resolvePackGreeting,
   resolvePackQuote,
   resolveThemePackStrict,
+  resolveWallpaperStrict,
   type AccentRole,
   type AnimeCollection,
   type EmblemKey,
@@ -36,6 +40,14 @@ import {
   type ThemePaletteTokens,
   type ThemeResolutionResult,
   type ThemeSyncDiagnostic,
+  type WallpaperAspect,
+  type WallpaperCategoryId,
+  type WallpaperCategoryItem,
+  type WallpaperImplementationStatus,
+  type WallpaperItem,
+  type WallpaperResolutionResult,
+  type WallpaperTarget,
+  type WallpaperType,
 } from './themeTypes';
 
 export type {
@@ -51,9 +63,25 @@ export type {
   ThemePaletteTokens,
   ThemeResolutionResult,
   ThemeSyncDiagnostic,
+  WallpaperAspect,
+  WallpaperCategoryId,
+  WallpaperCategoryItem,
+  WallpaperImplementationStatus,
+  WallpaperItem,
+  WallpaperResolutionResult,
+  WallpaperTarget,
+  WallpaperType,
 };
 
-export { getPacksInCollection, resolvePackGreeting, resolvePackQuote, resolveThemePackStrict };
+export {
+  WALLPAPER_CATEGORIES,
+  filterWallpapers,
+  getPacksInCollection,
+  resolvePackGreeting,
+  resolvePackQuote,
+  resolveThemePackStrict,
+  resolveWallpaperStrict,
+};
 
 export const SHINOBI_TOKENS = {
   bgObsidian: '#090A0D',
@@ -80,6 +108,7 @@ export const DEFAULT_PACK_ID = GENERATED_DEFAULT_PACK_ID;
 export const SYNC_DIAGNOSTICS: ThemeSyncDiagnostic[] = GENERATED_SYNC_DIAGNOSTICS;
 export const ANIME_COLLECTIONS: AnimeCollection[] = GENERATED_ANIME_COLLECTIONS;
 export const ACTIVE_THEME_PACKS: ThemePackItem[] = GENERATED_THEME_PACKS;
+export const WALLPAPER_REGISTRY: WallpaperItem[] = GENERATED_WALLPAPERS;
 
 const availableEditionSummary = ACTIVE_THEME_PACKS.map((p) => p.transformation).join(' · ');
 

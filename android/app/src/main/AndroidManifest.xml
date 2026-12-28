@@ -3,6 +3,8 @@
 
     <!-- Optional: only needed if you later wire a live weather provider. Not used to transmit data in V1. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required to apply bundled static wallpapers to Home Screen, Lock Screen, or Both via WallpaperManager. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <queries>
         <intent>

@@ -1,11 +1,12 @@
-import { Bookmark, Compass, Palette, Settings } from 'lucide-react';
+import { Bookmark, Compass, Image, Palette, Settings } from 'lucide-react';
 
-/** Mirrors `ShinobiComponents.kt` — 4-tab Hub Bottom Navigation (Downloads removed in Phase 2). */
-export type NavTab = 'discover' | 'themes' | 'saved' | 'settings';
+/** Mirrors `ShinobiComponents.kt` — 5-tab Hub Bottom Navigation with central Wallpaper Center. */
+export type NavTab = 'discover' | 'themes' | 'wallpapers' | 'saved' | 'settings';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof Compass }> = [
   { id: 'discover', label: 'Discover', icon: Compass },
   { id: 'themes', label: 'Themes', icon: Palette },
+  { id: 'wallpapers', label: 'Wallpapers', icon: Image },
   { id: 'saved', label: 'Saved', icon: Bookmark },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -24,7 +25,7 @@ export default function BottomNav({
       aria-label="Primary navigation"
       className="relative z-30 border-t border-white/10 bg-[#090A0D]/95 backdrop-blur-xl shrink-0"
     >
-      <div className="grid grid-cols-4 h-[60px] px-1">
+      <div className="grid grid-cols-5 h-[60px] px-0.5">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
           return (

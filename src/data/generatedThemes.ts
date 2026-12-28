@@ -5,6 +5,7 @@
  * Single source of truth generated directly from:
  *   - android/app/src/main/java/com/shinobi/launcher/theme/ThemePackRegistry.kt
  *   - android/app/src/main/java/com/shinobi/launcher/theme/packs/*.kt
+ *   - android/app/src/main/java/com/shinobi/launcher/core/data/WallpaperRegistry.kt
  *   - android/app/src/main/assets/themes/**
  *
  * Regenerated automatically by Vite (dev & build) and `npm run sync:themes`.
@@ -14,14 +15,16 @@ import type {
   AnimeCollection,
   ThemePackItem,
   ThemeSyncDiagnostic,
+  WallpaperItem,
 } from './themeTypes';
 
 export const GENERATED_REGISTRY_META = {
   "schemaVersion": 1,
   "sourceRoot": "android/app/src/main/java/com/shinobi/launcher/theme",
-  "registryHash": "3796b05feb2a",
+  "registryHash": "787110b64a18",
   "packCount": 7,
-  "collectionCount": 4
+  "collectionCount": 4,
+  "wallpaperCount": 30
 } as const;
 
 export const GENERATED_DEFAULT_PACK_ID: string = "naruto_sage_mode";
@@ -37,7 +40,7 @@ export const GENERATED_ANIME_COLLECTIONS: AnimeCollection[] = [
     "packCount": 6,
     "accent": "#E85A24",
     "previewAssetPath": "themes/naruto_kurama/kurama_banner.jpg",
-    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v"
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa"
   },
   {
     "id": "itachi",
@@ -47,7 +50,7 @@ export const GENERATED_ANIME_COLLECTIONS: AnimeCollection[] = [
     "packCount": 1,
     "accent": "#D92738",
     "previewAssetPath": "themes/itachi_akatsuki/itachi_banner.webp",
-    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i"
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl"
   },
   {
     "id": "other_anime",
@@ -190,13 +193,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_sage_eye",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c",
-      "coverPortrait": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=mxyt428a",
-      "detailHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c",
-      "homeWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=mxyt4260",
-      "characterCutout": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=mxyt428a",
-      "previewWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_hero.webp?v=mxyt429b",
-      "iconsShowcase": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=mxyt423c"
+      "discoverHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=my7w0eta",
+      "coverPortrait": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=my7w0erq",
+      "detailHero": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=my7w0eta",
+      "homeWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
+      "characterCutout": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=my7w0erq",
+      "previewWallpaper": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_hero.webp?v=my7w0ew1",
+      "iconsShowcase": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=my7w0eta"
     },
     "expectedAssets": {
       "discoverHero": "themes/naruto_sage_mode/naruto_sage_banner.webp",
@@ -277,7 +280,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/naruto_sage_mode/shortcuts/art_settings_seal.png"
       }
     ],
-    "contentHash": "f1a67d76c4d1"
+    "contentHash": "d1b29cb093aa"
   },
   {
     "objectName": "NarutoKuramaPack",
@@ -397,13 +400,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_flame",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v",
-      "coverPortrait": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=mxyt428c",
-      "detailHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v",
-      "homeWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=mxyt422y",
-      "characterCutout": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=mxyt428c",
-      "previewWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=mxyt422y",
-      "iconsShowcase": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=mxyt425v"
+      "discoverHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa",
+      "coverPortrait": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=my7w0eul",
+      "detailHero": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa",
+      "homeWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+      "characterCutout": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=my7w0eul",
+      "previewWallpaper": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+      "iconsShowcase": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa"
     },
     "expectedAssets": {
       "discoverHero": "themes/naruto_kurama/kurama_banner.jpg",
@@ -483,7 +486,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/naruto_kurama/kurama_portrait.jpg"
       }
     ],
-    "contentHash": "2f13253e24d3"
+    "contentHash": "f9a128b23f40"
   },
   {
     "objectName": "MinatoYellowFlashPack",
@@ -603,13 +606,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_flying_raijin",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277",
-      "coverPortrait": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x",
-      "detailHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277",
-      "homeWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=mxyt425h",
-      "characterCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x",
-      "previewWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=mxyt425h",
-      "iconsShowcase": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=mxyt4277"
+      "discoverHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=my7w0ets",
+      "coverPortrait": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=my7w0erh",
+      "detailHero": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=my7w0ets",
+      "homeWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+      "characterCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=my7w0erh",
+      "previewWallpaper": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+      "iconsShowcase": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=my7w0ets"
     },
     "expectedAssets": {
       "discoverHero": "themes/minato_yellow_flash/minato_banner.webp",
@@ -621,8 +624,8 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
       "iconsShowcase": "themes/minato_yellow_flash/minato_banner.webp"
     },
     "extraAssets": {
-      "bgSkyLayer": "/android-theme-assets/themes/minato_yellow_flash/minato_bg_sky.webp?v=mxyt4250",
-      "foregroundCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=mxyt429x"
+      "bgSkyLayer": "/android-theme-assets/themes/minato_yellow_flash/minato_bg_sky.webp?v=my7w0exd",
+      "foregroundCutout": "/android-theme-assets/themes/minato_yellow_flash/minato_cutout.webp?v=my7w0erh"
     },
     "expectedExtraAssets": {
       "bgSkyLayer": "themes/minato_yellow_flash/minato_bg_sky.webp",
@@ -696,7 +699,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/minato_yellow_flash/minato_portrait.webp"
       }
     ],
-    "contentHash": "345111758d24"
+    "contentHash": "bd3fb190316f"
   },
   {
     "objectName": "SasukeUltimateShadowPack",
@@ -816,13 +819,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_eternal_mangekyo",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=mxytsgaf",
-      "coverPortrait": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=mxytsg51",
-      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=mxytsgaf",
-      "homeWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=mxytsfzs",
-      "characterCutout": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=mxytsg51",
-      "previewWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=mxytsgff",
-      "iconsShowcase": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=mxytt4v2"
+      "discoverHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=my7w0eur",
+      "coverPortrait": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=my7w0evo",
+      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=my7w0eur",
+      "homeWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
+      "characterCutout": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_cutout.webp?v=my7w0evo",
+      "previewWallpaper": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=my7w0eq0",
+      "iconsShowcase": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=my7w0exr"
     },
     "expectedAssets": {
       "discoverHero": "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
@@ -834,11 +837,11 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
       "iconsShowcase": "themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp"
     },
     "extraAssets": {
-      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=mxytsgff",
-      "susanooLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_susanoo.webp?v=mxytsgk2",
-      "chidoriLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_chidori.webp?v=mxytsgo6",
-      "mangekyoEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=mxytt4v2",
-      "rinneganEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp?v=mxytvf0u"
+      "detailHero": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=my7w0eq0",
+      "susanooLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_susanoo.webp?v=my7w0evg",
+      "chidoriLayer": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_chidori.webp?v=my7w0evj",
+      "mangekyoEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_mangekyo.webp?v=my7w0exr",
+      "rinneganEye": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_rinnegan.webp?v=my7w0ewe"
     },
     "expectedExtraAssets": {
       "detailHero": "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
@@ -919,7 +922,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/sasuke_ultimate_shadow/sasuke_cutout.webp"
       }
     ],
-    "contentHash": "7f6081b6cac2"
+    "contentHash": "16a0a38023df"
   },
   {
     "objectName": "JiraiyaLegendaryToadSagePack",
@@ -1039,13 +1042,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_toad_sage_eye",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=mxyu5lli",
-      "coverPortrait": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=mxyu5ldc",
-      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=mxyu5lli",
-      "homeWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=mxyu7vo0",
-      "characterCutout": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=mxyu5ldc",
-      "previewWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=mxyu5lvd",
-      "iconsShowcase": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=mxyu6dwj"
+      "discoverHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=my7w0e88",
+      "coverPortrait": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=my7w0eb3",
+      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=my7w0e88",
+      "homeWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
+      "characterCutout": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp?v=my7w0eb3",
+      "previewWallpaper": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=my7w0ebh",
+      "iconsShowcase": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=my7w0e8m"
     },
     "expectedAssets": {
       "discoverHero": "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
@@ -1057,11 +1060,11 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
       "iconsShowcase": "themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp"
     },
     "extraAssets": {
-      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=mxyu5lvd",
-      "fukasakuShima": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp?v=mxyu5njs",
-      "gamabuntaLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp?v=mxyu5nsg",
-      "rasenganLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp?v=mxyu654q",
-      "sageEye": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=mxyu6dwj"
+      "detailHero": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=my7w0ebh",
+      "fukasakuShima": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_fukasaku_shima.webp?v=my7w0eax",
+      "gamabuntaLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_gamabunta.webp?v=my7w0ebj",
+      "rasenganLayer": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_rasengan.webp?v=my7w0e9e",
+      "sageEye": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_sage_eye.webp?v=my7w0e8m"
     },
     "expectedExtraAssets": {
       "detailHero": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
@@ -1142,7 +1145,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_cutout.webp"
       }
     ],
-    "contentHash": "b41aad157e74"
+    "contentHash": "24f6c12895d6"
   },
   {
     "objectName": "KakashiCopyNinjaPack",
@@ -1263,13 +1266,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_kakashi_sharingan",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=mxyuq12x",
-      "coverPortrait": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=mxyuq0rs",
-      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=mxyuq12x",
-      "homeWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=mxyupxp4",
-      "characterCutout": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=mxyuq0rs",
-      "previewWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=mxyuq1g9",
-      "iconsShowcase": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=mxyuqar4"
+      "discoverHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=my7w0e9a",
+      "coverPortrait": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=my7w0e91",
+      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=my7w0e9a",
+      "homeWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
+      "characterCutout": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_cutout.webp?v=my7w0e91",
+      "previewWallpaper": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=my7w0eb0",
+      "iconsShowcase": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=my7w0e81"
     },
     "expectedAssets": {
       "discoverHero": "themes/kakashi_copy_ninja/kakashi_banner.webp",
@@ -1281,12 +1284,12 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
       "iconsShowcase": "themes/kakashi_copy_ninja/kakashi_sharingan.webp"
     },
     "extraAssets": {
-      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=mxyuq1g9",
-      "susanooLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_susanoo.webp?v=mxyuq1q2",
-      "raikiriLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_raikiri.webp?v=mxyuq1x5",
-      "sharinganEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=mxyuqar4",
-      "mangekyoEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp?v=mxyuqblc",
-      "kamuiVortex": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp?v=mxyuqdvm"
+      "detailHero": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=my7w0eb0",
+      "susanooLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_susanoo.webp?v=my7w0e8a",
+      "raikiriLayer": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_raikiri.webp?v=my7w0e8k",
+      "sharinganEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_sharingan.webp?v=my7w0e81",
+      "mangekyoEye": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp?v=my7w0eb1",
+      "kamuiVortex": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_kamui_vortex.webp?v=my7w0eba"
     },
     "expectedExtraAssets": {
       "detailHero": "themes/kakashi_copy_ninja/kakashi_detail.webp",
@@ -1369,7 +1372,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/kakashi_copy_ninja/kakashi_kamui_mangekyo.webp"
       }
     ],
-    "contentHash": "ee0fe71ca022"
+    "contentHash": "df73e7e3979d"
   },
   {
     "objectName": "ItachiUchihaPack",
@@ -1490,13 +1493,13 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
     },
     "brandEmblemDrawable": "ic_emblem_sharingan",
     "artworkUrls": {
-      "discoverHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i",
-      "coverPortrait": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=mxyt424y",
-      "detailHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i",
-      "homeWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=mxyt4233",
-      "characterCutout": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=mxyt424y",
-      "previewWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=mxyt4233",
-      "iconsShowcase": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=mxyt425i"
+      "discoverHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl",
+      "coverPortrait": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=my7w0eve",
+      "detailHero": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl",
+      "homeWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+      "characterCutout": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=my7w0eve",
+      "previewWallpaper": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+      "iconsShowcase": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl"
     },
     "expectedAssets": {
       "discoverHero": "themes/itachi_akatsuki/itachi_banner.webp",
@@ -1508,7 +1511,7 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
       "iconsShowcase": "themes/itachi_akatsuki/itachi_banner.webp"
     },
     "extraAssets": {
-      "susanooLayer": "/android-theme-assets/themes/itachi_akatsuki/itachi_susanoo.webp?v=mxyt429i"
+      "susanooLayer": "/android-theme-assets/themes/itachi_akatsuki/itachi_susanoo.webp?v=my7w0et2"
     },
     "expectedExtraAssets": {
       "susanooLayer": "themes/itachi_akatsuki/itachi_susanoo.webp"
@@ -1581,6 +1584,729 @@ export const GENERATED_THEME_PACKS: ThemePackItem[] = [
         "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp"
       }
     ],
-    "contentHash": "8631c5883dad"
+    "contentHash": "2df33b2b3151"
+  }
+];
+
+export const GENERATED_WALLPAPERS: WallpaperItem[] = [
+  {
+    "id": "naruto_sage_home",
+    "title": "Sage Mode Home",
+    "subtitle": "Mount Myoboku portrait edition",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_sage_mode/naruto_sage_home.webp",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
+    "dimensionsLabel": "1080 × 1920",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#E05226"
+  },
+  {
+    "id": "naruto_sage_portrait",
+    "title": "Sage Mode Portrait",
+    "subtitle": "Vertical senjutsu focus artwork",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_sage_mode/naruto_sage_portrait.webp",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=my7w0erq",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_portrait.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_portrait.webp?v=my7w0erq",
+    "dimensionsLabel": "900 × 1200",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#F0B342"
+  },
+  {
+    "id": "naruto_sage_hero",
+    "title": "Sage Mode Horizon",
+    "subtitle": "Widescreen sage dusk scene",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/naruto_sage_mode/naruto_sage_hero.webp",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_hero.webp?v=my7w0ew1",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_hero.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_hero.webp?v=my7w0ew1",
+    "dimensionsLabel": "1280 × 720",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#E05226"
+  },
+  {
+    "id": "naruto_sage_banner",
+    "title": "Sage Mode Banner",
+    "subtitle": "Widescreen edition showcase",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/naruto_sage_mode/naruto_sage_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=my7w0eta",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_banner.webp?v=my7w0eta",
+    "dimensionsLabel": "1280 × 720",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#6B8E6E"
+  },
+  {
+    "id": "naruto_kurama_home",
+    "title": "Kurama Awakened",
+    "subtitle": "Nine-Tails portrait home edition",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_kurama",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_kurama/kurama_home.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+    "previewAssetPath": "themes/naruto_kurama/kurama_home.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#E83A24"
+  },
+  {
+    "id": "naruto_kurama_portrait",
+    "title": "Kurama Portrait",
+    "subtitle": "Vertical crimson chakra poster",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_kurama",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_kurama/kurama_portrait.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=my7w0eul",
+    "previewAssetPath": "themes/naruto_kurama/kurama_portrait.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_portrait.jpg?v=my7w0eul",
+    "dimensionsLabel": "896 × 1200",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#FFB020"
+  },
+  {
+    "id": "naruto_kurama_banner",
+    "title": "Kurama Unleashed",
+    "subtitle": "Widescreen fiery aura artwork",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_kurama",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/naruto_kurama/kurama_banner.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa",
+    "previewAssetPath": "themes/naruto_kurama/kurama_banner.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_banner.jpg?v=my7w0esa",
+    "dimensionsLabel": "1376 × 768",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#E83A24"
+  },
+  {
+    "id": "itachi_home",
+    "title": "Itachi Nightfall",
+    "subtitle": "Obsidian portrait home edition",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_home.webp",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#D92738"
+  },
+  {
+    "id": "itachi_portrait",
+    "title": "Itachi Akatsuki",
+    "subtitle": "Vertical crimson silhouette",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_portrait.webp",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=my7w0eve",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_portrait.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_portrait.webp?v=my7w0eve",
+    "dimensionsLabel": "896 × 1200",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#B91C1C"
+  },
+  {
+    "id": "itachi_banner",
+    "title": "Itachi Crimson Moon",
+    "subtitle": "Widescreen Mangekyō banner",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/itachi_akatsuki/itachi_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_banner.webp?v=my7w0etl",
+    "dimensionsLabel": "1280 × 714",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#D92738"
+  },
+  {
+    "id": "minato_home",
+    "title": "Yellow Flash Home",
+    "subtitle": "Fourth Hokage portrait edition",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_home.webp",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#F5B700"
+  },
+  {
+    "id": "minato_bg_sky",
+    "title": "Hokage Monument Sky",
+    "subtitle": "Clean night sky scenic variation",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_bg_sky.webp",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_bg_sky.webp?v=my7w0exd",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_bg_sky.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_bg_sky.webp?v=my7w0exd",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#38BDF8"
+  },
+  {
+    "id": "minato_portrait",
+    "title": "Fourth Hokage Portrait",
+    "subtitle": "Vertical golden flash artwork",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_portrait.webp",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_portrait.webp?v=my7w0ey3",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_portrait.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_portrait.webp?v=my7w0ey3",
+    "dimensionsLabel": "896 × 1200",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#F5B700"
+  },
+  {
+    "id": "minato_banner",
+    "title": "Yellow Flash Banner",
+    "subtitle": "Widescreen Konoha flash artwork",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/minato_yellow_flash/minato_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=my7w0ets",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_banner.webp?v=my7w0ets",
+    "dimensionsLabel": "1280 × 714",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#EAB308"
+  },
+  {
+    "id": "sasuke_home",
+    "title": "Ultimate Shadow Home",
+    "subtitle": "Dark sky portrait home edition",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#9333EA"
+  },
+  {
+    "id": "sasuke_detail",
+    "title": "Shadow Awakening",
+    "subtitle": "Vertical lightning & violet portrait",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=my7w0eq0",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_detail.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_detail.webp?v=my7w0eq0",
+    "dimensionsLabel": "768 × 1024",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#38BDF8"
+  },
+  {
+    "id": "sasuke_banner",
+    "title": "Ultimate Shadow Banner",
+    "subtitle": "Widescreen Susanoo & Chidori",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=my7w0eur",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_banner.webp?v=my7w0eur",
+    "dimensionsLabel": "1280 × 714",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#7C3AED"
+  },
+  {
+    "id": "jiraiya_home",
+    "title": "Mount Myoboku Twilight",
+    "subtitle": "Legendary Toad Sage home edition",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#EA580C"
+  },
+  {
+    "id": "jiraiya_detail",
+    "title": "Toad Sage Sunset",
+    "subtitle": "Vertical stone-toad showcase",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=my7w0ebh",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_detail.webp?v=my7w0ebh",
+    "dimensionsLabel": "768 × 1024",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#F59E0B"
+  },
+  {
+    "id": "jiraiya_banner",
+    "title": "Legendary Toad Sage",
+    "subtitle": "Widescreen scroll & sage banner",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=my7w0e88",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_banner.webp?v=my7w0e88",
+    "dimensionsLabel": "1280 × 714",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#DC2626"
+  },
+  {
+    "id": "kakashi_home",
+    "title": "Copy Ninja Obsidian",
+    "subtitle": "Atmospheric portrait home edition",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_home.webp",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
+    "dimensionsLabel": "768 × 1376",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#0EA5E9"
+  },
+  {
+    "id": "kakashi_detail",
+    "title": "Raikiri & Susanoo",
+    "subtitle": "Vertical lightning blade showcase",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_detail.webp",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=my7w0eb0",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_detail.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_detail.webp?v=my7w0eb0",
+    "dimensionsLabel": "768 × 1024",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#7C3AED"
+  },
+  {
+    "id": "kakashi_banner",
+    "title": "Copy Ninja Banner",
+    "subtitle": "Widescreen Sharingan & Raikiri",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "static",
+    "aspect": "widescreen",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_banner.webp",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=my7w0e9a",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_banner.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_banner.webp?v=my7w0e9a",
+    "dimensionsLabel": "1280 × 714",
+    "implementationStatus": "bundled_static",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": null,
+    "accentHex": "#38BDF8"
+  },
+  {
+    "id": "live_naruto_sage_mode",
+    "title": "Sage Mode Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_sage_mode",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_sage_mode/naruto_sage_home.webp",
+    "assetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
+    "previewAssetPath": "themes/naruto_sage_mode/naruto_sage_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_sage_mode/naruto_sage_home.webp?v=my7w0ety",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Natural-energy particles & subtle dusk glow inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#E05226"
+  },
+  {
+    "id": "live_naruto_kurama",
+    "title": "Kurama Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "naruto",
+    "characterName": "Naruto",
+    "collectionId": "naruto",
+    "themeId": "naruto_kurama",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/naruto_kurama/kurama_home.jpg",
+    "assetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+    "previewAssetPath": "themes/naruto_kurama/kurama_home.jpg",
+    "previewAssetUrl": "/android-theme-assets/themes/naruto_kurama/kurama_home.jpg?v=my7w0ewn",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Rising embers, breathing zoom & fiery chakra lighting inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#E83A24"
+  },
+  {
+    "id": "live_itachi_akatsuki",
+    "title": "Itachi Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "itachi",
+    "characterName": "Itachi",
+    "collectionId": "itachi",
+    "themeId": "itachi_akatsuki",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/itachi_akatsuki/itachi_home.webp",
+    "assetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+    "previewAssetPath": "themes/itachi_akatsuki/itachi_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/itachi_akatsuki/itachi_home.webp?v=my7w0ew9",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Animated crows, screen-blended Susanoo aura & crimson embers inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#D92738"
+  },
+  {
+    "id": "live_minato_yellow_flash",
+    "title": "Yellow Flash Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "minato",
+    "characterName": "Minato",
+    "collectionId": "naruto",
+    "themeId": "minato_yellow_flash",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/minato_yellow_flash/minato_home.webp",
+    "assetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+    "previewAssetPath": "themes/minato_yellow_flash/minato_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/minato_yellow_flash/minato_home.webp?v=my7w0exo",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Teleportation flash, Flying Raijin seals & golden chakra motes inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#F5B700"
+  },
+  {
+    "id": "live_sasuke_ultimate_shadow",
+    "title": "Ultimate Shadow Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "sasuke",
+    "characterName": "Sasuke",
+    "collectionId": "naruto",
+    "themeId": "sasuke_ultimate_shadow",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+    "assetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
+    "previewAssetPath": "themes/sasuke_ultimate_shadow/sasuke_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/sasuke_ultimate_shadow/sasuke_home.webp?v=my7w0ewd",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Breathing purple Susanoo, Chidori plasma & branching lightning inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#9333EA"
+  },
+  {
+    "id": "live_jiraiya_legendary_toad_sage",
+    "title": "Toad Sage Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "jiraiya",
+    "characterName": "Jiraiya",
+    "collectionId": "naruto",
+    "themeId": "jiraiya_legendary_toad_sage",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+    "assetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
+    "previewAssetPath": "themes/jiraiya_legendary_toad_sage/jiraiya_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/jiraiya_legendary_toad_sage/jiraiya_home.webp?v=my7w0e7n",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Gamabunta summoning mist, Fukasaku & Shima float & golden motes inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#EA580C"
+  },
+  {
+    "id": "live_kakashi_copy_ninja",
+    "title": "Copy Ninja Live Backdrop",
+    "subtitle": "In-app animated launcher backdrop",
+    "characterKey": "kakashi",
+    "characterName": "Kakashi",
+    "collectionId": "naruto",
+    "themeId": "kakashi_copy_ninja",
+    "type": "live",
+    "aspect": "portrait",
+    "assetPath": "themes/kakashi_copy_ninja/kakashi_home.webp",
+    "assetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
+    "previewAssetPath": "themes/kakashi_copy_ninja/kakashi_home.webp",
+    "previewAssetUrl": "/android-theme-assets/themes/kakashi_copy_ninja/kakashi_home.webp?v=my7w0ebi",
+    "dimensionsLabel": "In-App Motion",
+    "implementationStatus": "in_app_animated_backdrop",
+    "supportedTargets": [
+      "home",
+      "lock",
+      "both"
+    ],
+    "motionSummary": "Raikiri lightning, Kamui vortex & Double Mangekyō Susanoo inside Shinobi Launcher. Not a system WallpaperService.",
+    "accentHex": "#0EA5E9"
   }
 ];

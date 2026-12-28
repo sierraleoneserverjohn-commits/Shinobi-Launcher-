@@ -14,12 +14,16 @@ import {
   GENERATED_DEFAULT_PACK_ID,
   GENERATED_SYNC_DIAGNOSTICS,
   GENERATED_THEME_PACKS,
+  GENERATED_WALLPAPERS,
 } from '../src/data/generatedThemes.ts';
 import {
+  WALLPAPER_CATEGORIES,
+  filterWallpapers,
   getPacksInCollection,
   resolvePackGreeting,
   resolvePackQuote,
   resolveThemePackStrict,
+  resolveWallpaperStrict,
 } from '../src/data/themeTypes.ts';
 
 function writeTempFixture(options: {
@@ -397,4 +401,66 @@ describe('Single-source Shinobi theme registry synchronization', () => {
       fs.rmSync(rootB, { recursive: true, force: true });
     }
   });
+
+  it('syncs all 30 central WallpaperRegistry entries (23 static + 7 in-app live) with zero duplicates and honest live status', () => {
+    const assetsRoot = path.resolve(process.cwd(), DEFAULT_ANDROID_ASSETS_DIR);
+    const staticWallpapers = GENERATED_WALLPAPERS.filter((w) => w.type === 'static');
+    const liveWallpapers = GENERATED_WALLPAPERS.filter((w) => w.type === 'live');
+
+    assert.equal(GENERATED_WALLPAPERS.length, 30);
+    assert.equal(staticWallpapers.length, 23);
+    assert.equal(liveWallpapers.length, 7);
+
+    // Zero duplicate IDs and zero duplicate static paths
+    const ids = new Set(GENERATED_WALLPAPERS.map((w) => w.id));
+    assert.equal(ids.size, GENERATED_WALLPAPERS.length);
+    const staticPaths = new Set(staticWallpapers.map((w) => w.assetPath));
+    assert.equal(staticPaths.size, staticWallpapers.length);
+
+    // Every wallpaper points to a real file inside its own theme folder
+    for (const item of GENERATED_WALLPAPERS) {
+      assert.ok(
+        item.assetPath.startsWith(`themes/${item.themeId}/`),
+        `${item.id} escaped its theme folder: ${item.assetPath}`
+      );
+      assert.ok(
+        fs.existsSync(path.join(assetsRoot, item.assetPath)),
+        `${item.id} file missing on disk: ${item.assetPath}`
+      );
+      assert.ok(item.assetUrl?.startsWith(`/android-theme-assets/themes/${item.themeId}/`));
+      if (item.type === 'live') {
+        assert.equal(item.implementationStatus, 'in_app_animated_backdrop');
+        assert.ok(item.motionSummary && item.motionSummary.length > 0);
+      } else {
+        assert.equal(item.implementationStatus, 'bundled_static');
+        assert.deepEqual(item.supportedTargets, ['home', 'lock', 'both']);
+      }
+    }
+
+    // Strict lookup never falls back to another character
+    const found = resolveWallpaperStrict(GENERATED_WALLPAPERS, 'minato_bg_sky');
+    assert.equal(found.ok, true);
+    if (found.ok) {
+      assert.equal(found.item.characterKey, 'minato');
+    }
+    const missing = resolveWallpaperStrict(GENERATED_WALLPAPERS, 'does_not_exist');
+    assert.equal(missing.ok, false);
+
+    // All 9 categories filter cleanly
+    assert.equal(WALLPAPER_CATEGORIES.length, 9);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'all').length, 30);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'static').length, 23);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'live').length, 7);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'naruto').length, 9);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'itachi').length, 4);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'minato').length, 5);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'sasuke').length, 4);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'jiraiya').length, 4);
+    assert.equal(filterWallpapers(GENERATED_WALLPAPERS, 'kakashi').length, 4);
+    assert.deepEqual(
+      filterWallpapers(GENERATED_WALLPAPERS, 'minato', 'monument').map((w) => w.id),
+      ['minato_bg_sky']
+    );
+  });
 });
+

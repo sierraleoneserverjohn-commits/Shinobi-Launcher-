@@ -15,6 +15,9 @@ import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
+import com.shinobi.launcher.core.data.WallpaperRegistry
+import com.shinobi.launcher.core.model.WallpaperItem
+import com.shinobi.launcher.core.model.WallpaperTarget
 import com.shinobi.launcher.theme.ThemePackRegistry
 import com.shinobi.launcher.ui.home.HomeScreen
 import com.shinobi.launcher.ui.hub.MainHubScaffold
@@ -24,12 +27,15 @@ import com.shinobi.launcher.ui.preview.ThemePreviewScreen
 import com.shinobi.launcher.ui.settings.SettingsScreen
 import com.shinobi.launcher.ui.splash.SplashScreen
 import com.shinobi.launcher.ui.state.LauncherUiState
+import com.shinobi.launcher.ui.state.WallpaperApplyUiState
+import com.shinobi.launcher.ui.wallpapers.WallpaperPreviewScreen
 
 private object Routes {
     const val SPLASH = "splash"
     const val HUB = "hub"
     const val THEME_DETAIL = "theme_detail"
     const val THEME_PREVIEW = "theme_preview"
+    const val WALLPAPER_PREVIEW = "wallpaper_preview"
     const val DEFAULT_HOME_PROMPT = "default_home_prompt"
     const val HOME = "home"
     const val SETTINGS = "settings"
@@ -73,11 +79,15 @@ fun LauncherNavHost(
     onOpenAppInfo: (String) -> Unit,
     onSearchChange: (String) -> Unit,
     onClearSearch: () -> Unit,
+    wallpaperApplyState: WallpaperApplyUiState = WallpaperApplyUiState(),
+    onApplySystemWallpaper: (WallpaperItem, WallpaperTarget) -> Unit = { _, _ -> },
+    onClearWallpaperApplyResult: () -> Unit = {},
     onRefreshCaches: () -> Unit,
     onClearFeedback: () -> Unit
 ) {
     val navController = rememberNavController()
     var activeDetailThemeId by remember { mutableStateOf(uiState.activeTheme.themeId) }
+    var activeWallpaperId by remember { mutableStateOf<String?>(null) }
 
     // System HOME button skips splash immediately so returning home stays instant.
     val startDestination = when {
@@ -135,6 +145,11 @@ fun LauncherNavHost(
                     activeDetailThemeId = pack.themeId
                     onRecordThemeViewed(pack.themeId)
                     navController.navigate(Routes.THEME_PREVIEW)
+                },
+                onOpenWallpaperPreview = { wallpaper ->
+                    activeWallpaperId = wallpaper.id
+                    onClearWallpaperApplyResult()
+                    navController.navigate(Routes.WALLPAPER_PREVIEW)
                 },
                 onToggleSave = onToggleSaveTheme,
                 onOpenHomeLauncher = {
@@ -195,6 +210,29 @@ fun LauncherNavHost(
                     } else {
                         navController.navigate(Routes.HOME)
                     }
+                }
+            )
+        }
+
+        composable(Routes.WALLPAPER_PREVIEW) {
+            val wallpaper = WallpaperRegistry.findStrict(activeWallpaperId)
+            WallpaperPreviewScreen(
+                wallpaper = wallpaper,
+                activeThemeId = uiState.activeTheme.themeId,
+                isApplying = wallpaperApplyState.isApplying,
+                applyResult = wallpaperApplyState.result,
+                onClearResult = onClearWallpaperApplyResult,
+                onApplyStaticTarget = onApplySystemWallpaper,
+                onActivateThemeBackdrop = { item ->
+                    onApplyTheme(item.themeId)
+                    onCompleteOnboarding()
+                    navController.navigate(Routes.HOME) {
+                        launchSingleTop = true
+                    }
+                },
+                onBack = {
+                    onClearWallpaperApplyResult()
+                    navController.popBackStack()
                 }
             )
         }

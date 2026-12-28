@@ -240,3 +240,114 @@ export function getPacksInCollection(
   if (collectionId === 'all') return packs;
   return packs.filter((p) => p.collectionId.toLowerCase() === collectionId.toLowerCase());
 }
+
+// ---------------------------------------------------------------------------
+// Central Wallpaper Registry — mirrored from Android `WallpaperRegistry.kt`
+// ---------------------------------------------------------------------------
+
+export type WallpaperType = 'static' | 'live';
+export type WallpaperAspect = 'portrait' | 'widescreen';
+export type WallpaperImplementationStatus =
+  | 'bundled_static'
+  | 'in_app_animated_backdrop'
+  | 'system_live_wallpaper';
+export type WallpaperTarget = 'home' | 'lock' | 'both';
+export type WallpaperCategoryId =
+  | 'all'
+  | 'static'
+  | 'live'
+  | 'naruto'
+  | 'itachi'
+  | 'minato'
+  | 'sasuke'
+  | 'jiraiya'
+  | 'kakashi';
+
+export interface WallpaperItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  characterKey: string;
+  characterName: string;
+  collectionId: string;
+  themeId: string;
+  type: WallpaperType;
+  aspect: WallpaperAspect;
+  assetPath: string;
+  assetUrl: string | null;
+  previewAssetPath: string;
+  previewAssetUrl: string | null;
+  dimensionsLabel: string;
+  implementationStatus: WallpaperImplementationStatus;
+  supportedTargets: WallpaperTarget[];
+  motionSummary: string | null;
+  accentHex: string;
+}
+
+export interface WallpaperCategoryItem {
+  id: WallpaperCategoryId;
+  label: string;
+}
+
+export const WALLPAPER_CATEGORIES: WallpaperCategoryItem[] = [
+  { id: 'all', label: 'All Wallpapers' },
+  { id: 'static', label: 'Static Wallpapers' },
+  { id: 'live', label: 'Live Wallpapers' },
+  { id: 'naruto', label: 'Naruto' },
+  { id: 'itachi', label: 'Itachi' },
+  { id: 'minato', label: 'Minato' },
+  { id: 'sasuke', label: 'Sasuke' },
+  { id: 'jiraiya', label: 'Jiraiya' },
+  { id: 'kakashi', label: 'Kakashi' },
+];
+
+export type WallpaperResolutionResult =
+  | { ok: true; item: WallpaperItem }
+  | { ok: false; requestedId: string; reason: string };
+
+/** Strictly resolves a wallpaper ID without ever substituting another character's artwork. */
+export function resolveWallpaperStrict(
+  wallpapers: WallpaperItem[],
+  wallpaperId: string | null | undefined
+): WallpaperResolutionResult {
+  const requestedId = (wallpaperId ?? '').trim();
+  if (!requestedId) {
+    return { ok: false, requestedId: '(empty)', reason: 'No wallpaper ID was specified.' };
+  }
+  const found = wallpapers.find((w) => w.id === requestedId);
+  if (!found) {
+    return {
+      ok: false,
+      requestedId,
+      reason: `Wallpaper "${requestedId}" is not registered in WallpaperRegistry.kt.`,
+    };
+  }
+  return { ok: true, item: found };
+}
+
+export function filterWallpapers(
+  wallpapers: WallpaperItem[],
+  category: WallpaperCategoryId,
+  query: string = ''
+): WallpaperItem[] {
+  const q = query.trim().toLowerCase();
+  return wallpapers.filter((item) => {
+    const matchesCategory =
+      category === 'all'
+        ? true
+        : category === 'static'
+          ? item.type === 'static'
+          : category === 'live'
+            ? item.type === 'live'
+            : item.characterKey.toLowerCase() === category;
+    if (!matchesCategory) return false;
+    if (!q) return true;
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.subtitle.toLowerCase().includes(q) ||
+      item.characterName.toLowerCase().includes(q) ||
+      item.themeId.toLowerCase().includes(q)
+    );
+  });
+}
+

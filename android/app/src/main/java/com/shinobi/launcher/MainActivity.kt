@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val wallpaperApplyState by viewModel.wallpaperApplyState.collectAsStateWithLifecycle()
 
             ShinobiComposeTheme(themePack = uiState.activeTheme) {
                 if (!uiState.isReady) {
@@ -110,6 +111,9 @@ class MainActivity : ComponentActivity() {
                         onOpenAppInfo = viewModel::openAppInfo,
                         onSearchChange = viewModel::updateSearchQuery,
                         onClearSearch = viewModel::clearSearchQuery,
+                        wallpaperApplyState = wallpaperApplyState,
+                        onApplySystemWallpaper = viewModel::applySystemWallpaper,
+                        onClearWallpaperApplyResult = viewModel::clearWallpaperApplyResult,
                         onRefreshCaches = viewModel::clearIconCache,
                         onClearFeedback = viewModel::clearFeedback
                     )

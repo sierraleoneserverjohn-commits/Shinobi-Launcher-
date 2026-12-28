@@ -15,7 +15,11 @@ import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.OrbitSlotId
 import com.shinobi.launcher.core.model.PageTransitionStyle
 import com.shinobi.launcher.core.model.ResolvedShortcut
+import com.shinobi.launcher.core.model.WallpaperApplyResult
+import com.shinobi.launcher.core.model.WallpaperItem
+import com.shinobi.launcher.core.model.WallpaperTarget
 import com.shinobi.launcher.core.system.HomeRoleManager
+import com.shinobi.launcher.core.system.WallpaperApplier
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.theme.ThemePackRegistry
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +32,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+data class WallpaperApplyUiState(
+    val isApplying: Boolean = false,
+    val result: WallpaperApplyResult? = null
+)
 
 data class LauncherUiState(
     val isReady: Boolean = false,
@@ -67,6 +76,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _feedbackMessage = MutableStateFlow<String?>(null)
     private val _isReady = MutableStateFlow(false)
     private val _assetStatus = MutableStateFlow(Triple(false, false, 0))
+    private val _wallpaperApplyState = MutableStateFlow(WallpaperApplyUiState())
+    val wallpaperApplyState: StateFlow<WallpaperApplyUiState> = _wallpaperApplyState
 
     private val _settings = preferences.settingsFlow.stateIn(
         scope = viewModelScope,
@@ -655,6 +666,23 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 current.copy(kuramaOrbitSlots = updatedSlots)
             }
         }
+    }
+
+    fun applySystemWallpaper(wallpaper: WallpaperItem, target: WallpaperTarget) {
+        if (_wallpaperApplyState.value.isApplying) return
+        viewModelScope.launch {
+            _wallpaperApplyState.value = WallpaperApplyUiState(isApplying = true, result = null)
+            val result = WallpaperApplier.applyWallpaper(app, wallpaper, target)
+            _wallpaperApplyState.value = WallpaperApplyUiState(isApplying = false, result = result)
+            _feedbackMessage.value = when (result) {
+                is WallpaperApplyResult.Success -> result.message
+                is WallpaperApplyResult.Failure -> result.message
+            }
+        }
+    }
+
+    fun clearWallpaperApplyResult() {
+        _wallpaperApplyState.value = _wallpaperApplyState.value.copy(result = null)
     }
 
     fun clearFeedback() {

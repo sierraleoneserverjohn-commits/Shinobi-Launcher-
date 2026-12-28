@@ -60,7 +60,7 @@ import com.shinobi.launcher.core.data.AssetPresenceChecker
 import com.shinobi.launcher.theme.ShinobiThemePack
 
 /**
- * The 4 official persistent bottom navigation destinations.
+ * The 5 official persistent bottom navigation destinations.
  */
 enum class MainTab(
     val route: String,
@@ -70,6 +70,7 @@ enum class MainTab(
 ) {
     DISCOVER("hub_discover", "Discover", R.drawable.ic_ui_explore_filled, R.drawable.ic_ui_explore),
     THEMES("hub_themes", "Themes", R.drawable.ic_ui_palette_filled, R.drawable.ic_ui_palette),
+    WALLPAPERS("hub_wallpapers", "Wallpapers", R.drawable.ic_ui_wallpaper, R.drawable.ic_ui_wallpaper),
     SAVED("hub_saved", "Saved", R.drawable.ic_ui_bookmark_filled, R.drawable.ic_ui_bookmark_border),
     SETTINGS("hub_settings", "Settings", R.drawable.ic_ui_settings_filled, R.drawable.ic_ui_settings)
 }

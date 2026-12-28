@@ -21,21 +21,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.shinobi.launcher.core.model.LauncherSettings
 import com.shinobi.launcher.core.model.PageTransitionStyle
+import com.shinobi.launcher.core.model.WallpaperItem
 import com.shinobi.launcher.theme.ShinobiThemePack
 import com.shinobi.launcher.ui.designsystem.MainTab
 import com.shinobi.launcher.ui.designsystem.ShinobiBottomBar
 import com.shinobi.launcher.ui.designsystem.ShinobiTokens
 import com.shinobi.launcher.ui.state.LauncherUiState
+import com.shinobi.launcher.ui.wallpapers.WallpaperCenterScreen
 
 /**
- * Persistent 4-destination hub shell hosting:
- * Discover · Themes · Saved · Settings
+ * Persistent 5-destination hub shell hosting:
+ * Discover · Themes · Wallpapers · Saved · Settings
  */
 @Composable
 fun MainHubScaffold(
     uiState: LauncherUiState,
     onOpenThemeDetail: (ShinobiThemePack) -> Unit,
     onPreviewTheme: (ShinobiThemePack) -> Unit,
+    onOpenWallpaperPreview: (WallpaperItem) -> Unit = {},
     onToggleSave: (String) -> Unit,
     onOpenHomeLauncher: () -> Unit,
     onRequestDefaultHome: () -> Unit,
@@ -113,6 +116,11 @@ fun MainHubScaffold(
                         onOpenThemeDetail = onOpenThemeDetail,
                         onPreviewTheme = onPreviewTheme,
                         onToggleSave = onToggleSave
+                    )
+
+                    MainTab.WALLPAPERS -> WallpaperCenterScreen(
+                        activeThemeId = uiState.activeTheme.themeId,
+                        onOpenWallpaperPreview = onOpenWallpaperPreview
                     )
 
                     MainTab.SAVED -> SavedScreen(

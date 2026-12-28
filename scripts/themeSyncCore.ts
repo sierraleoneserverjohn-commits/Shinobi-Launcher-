@@ -129,6 +129,27 @@ export interface SyncDiagnostic {
   assetPath?: string;
 }
 
+export interface ParsedWallpaperItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  characterKey: string;
+  characterName: string;
+  collectionId: string;
+  themeId: string;
+  type: 'static' | 'live';
+  aspect: 'portrait' | 'widescreen';
+  assetPath: string;
+  assetUrl: string | null;
+  previewAssetPath: string;
+  previewAssetUrl: string | null;
+  dimensionsLabel: string;
+  implementationStatus: 'bundled_static' | 'in_app_animated_backdrop' | 'system_live_wallpaper';
+  supportedTargets: Array<'home' | 'lock' | 'both'>;
+  motionSummary: string | null;
+  accentHex: string;
+}
+
 export interface SyncedThemeRegistry {
   schemaVersion: number;
   sourceRoot: string;
@@ -136,12 +157,15 @@ export interface SyncedThemeRegistry {
   defaultPackId: string;
   collections: ParsedAnimeCollection[];
   packs: ParsedThemePack[];
+  wallpapers: ParsedWallpaperItem[];
   diagnostics: SyncDiagnostic[];
 }
 
 export const ASSET_URL_PREFIX = '/android-theme-assets';
 export const DEFAULT_ANDROID_THEME_DIR = 'android/app/src/main/java/com/shinobi/launcher/theme';
 export const DEFAULT_ANDROID_ASSETS_DIR = 'android/app/src/main/assets';
+export const DEFAULT_ANDROID_WALLPAPER_REGISTRY =
+  'android/app/src/main/java/com/shinobi/launcher/core/data/WallpaperRegistry.kt';
 
 function normalizeSlash(value: string): string {
   return value.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -950,9 +974,16 @@ export function buildSyncedThemeRegistry(options?: {
     }
   }
 
+  // Parse central WallpaperRegistry.kt (if present) so AI Studio preview stays in lockstep
+  const wallpapers = parseWallpaperRegistryKotlin(
+    path.resolve(workspaceRoot, DEFAULT_ANDROID_WALLPAPER_REGISTRY),
+    assetsRoot,
+    diagnostics
+  );
+
   const registryHash = crypto
     .createHash('sha256')
-    .update(JSON.stringify({ defaultPackId, collections, packs, diagnostics }))
+    .update(JSON.stringify({ defaultPackId, collections, packs, wallpapers, diagnostics }))
     .digest('hex')
     .slice(0, 12);
 
@@ -963,8 +994,136 @@ export function buildSyncedThemeRegistry(options?: {
     defaultPackId,
     collections,
     packs,
+    wallpapers,
     diagnostics,
   };
+}
+
+function parseWallpaperRegistryKotlin(
+  wallpaperRegistryPath: string,
+  assetsRoot: string,
+  diagnostics: SyncDiagnostic[]
+): ParsedWallpaperItem[] {
+  if (!fs.existsSync(wallpaperRegistryPath)) {
+    return [];
+  }
+  const source = stripComments(fs.readFileSync(wallpaperRegistryPath, 'utf8'));
+  const listMatch = source.match(/val\s+allWallpapers[\s\S]*?listOf\s*\(/);
+  if (!listMatch || listMatch.index === undefined) {
+    diagnostics.push({
+      level: 'warning',
+      code: 'WALLPAPER_REGISTRY_EMPTY',
+      message: `Could not locate val allWallpapers = listOf(...) in ${wallpaperRegistryPath}`,
+    });
+    return [];
+  }
+
+  const openIdx = source.indexOf('(', listMatch.index);
+  const closeIdx = findMatchingParen(source, openIdx);
+  if (closeIdx === -1) return [];
+
+  const body = source.slice(openIdx + 1, closeIdx);
+  const items: ParsedWallpaperItem[] = [];
+  const seenIds = new Set<string>();
+  const seenStaticPaths = new Set<string>();
+  const itemRe = /WallpaperItem\s*\(/g;
+  let m: RegExpExecArray | null;
+
+  while ((m = itemRe.exec(body)) !== null) {
+    const iOpen = body.indexOf('(', m.index);
+    const iClose = findMatchingParen(body, iOpen);
+    if (iClose === -1) continue;
+    const args = extractNamedArgMap(body.slice(iOpen + 1, iClose));
+
+    const id = evalKotlinStringExpr(args.id ?? '""', {});
+    if (!id) continue;
+    if (seenIds.has(id)) {
+      diagnostics.push({
+        level: 'error',
+        code: 'DUPLICATE_WALLPAPER_ID',
+        message: `Duplicate wallpaper ID "${id}" in WallpaperRegistry.kt`,
+      });
+      continue;
+    }
+    seenIds.add(id);
+
+    const rawType = (args.type ?? 'WallpaperType.STATIC').trim();
+    const type: 'static' | 'live' = rawType.endsWith('LIVE') ? 'live' : 'static';
+
+    const rawAspect = (args.aspect ?? 'WallpaperAspect.PORTRAIT').trim();
+    const aspect: 'portrait' | 'widescreen' = rawAspect.endsWith('WIDESCREEN') ? 'widescreen' : 'portrait';
+
+    const rawStatus = (args.implementationStatus ?? 'WallpaperImplementationStatus.BUNDLED_STATIC').trim();
+    const implementationStatus: ParsedWallpaperItem['implementationStatus'] = rawStatus.endsWith(
+      'SYSTEM_LIVE_WALLPAPER'
+    )
+      ? 'system_live_wallpaper'
+      : rawStatus.endsWith('IN_APP_ANIMATED_BACKDROP')
+        ? 'in_app_animated_backdrop'
+        : 'bundled_static';
+
+    const assetPath = normalizeSlash(evalKotlinStringExpr(args.assetPath ?? '""', {}));
+    const previewAssetPath = normalizeSlash(evalKotlinStringExpr(args.previewAssetPath ?? args.assetPath ?? '""', {}));
+
+    if (type === 'static' && assetPath) {
+      if (seenStaticPaths.has(assetPath)) {
+        diagnostics.push({
+          level: 'error',
+          code: 'DUPLICATE_STATIC_WALLPAPER_ASSET',
+          assetPath,
+          message: `Static wallpaper "${id}" duplicates asset path "${assetPath}"`,
+        });
+      }
+      seenStaticPaths.add(assetPath);
+    }
+
+    const resolveUrl = (rel: string): string | null => {
+      if (!rel) return null;
+      const full = path.join(assetsRoot, rel);
+      if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+        diagnostics.push({
+          level: 'error',
+          code: 'MISSING_WALLPAPER_ASSET',
+          assetPath: rel,
+          message: `Wallpaper "${id}" references missing file "${rel}"`,
+        });
+        return null;
+      }
+      const stamp = Math.floor(fs.statSync(full).mtimeMs).toString(36);
+      return `${ASSET_URL_PREFIX}/${rel}?v=${stamp}`;
+    };
+
+    const assetUrl = resolveUrl(assetPath);
+    const previewAssetUrl = previewAssetPath === assetPath ? assetUrl : resolveUrl(previewAssetPath);
+
+    const motionSummary =
+      args.motionSummary && args.motionSummary.trim() !== 'null'
+        ? evalKotlinStringExpr(args.motionSummary, {})
+        : null;
+
+    items.push({
+      id,
+      title: evalKotlinStringExpr(args.title ?? '""', {}),
+      subtitle: evalKotlinStringExpr(args.subtitle ?? '""', {}),
+      characterKey: evalKotlinStringExpr(args.characterKey ?? '""', {}),
+      characterName: evalKotlinStringExpr(args.characterName ?? '""', {}),
+      collectionId: evalKotlinStringExpr(args.collectionId ?? '""', {}),
+      themeId: evalKotlinStringExpr(args.themeId ?? '""', {}),
+      type,
+      aspect,
+      assetPath,
+      assetUrl,
+      previewAssetPath,
+      previewAssetUrl,
+      dimensionsLabel: evalKotlinStringExpr(args.dimensionsLabel ?? '""', {}),
+      implementationStatus,
+      supportedTargets: ['home', 'lock', 'both'],
+      motionSummary,
+      accentHex: kotlinColorToCss(args.accentHex ?? '0xFFE85A24'),
+    });
+  }
+
+  return items;
 }
 
 export function renderGeneratedThemesModule(registry: SyncedThemeRegistry): string {
@@ -976,6 +1135,7 @@ export function renderGeneratedThemesModule(registry: SyncedThemeRegistry): stri
  * Single source of truth generated directly from:
  *   - android/app/src/main/java/com/shinobi/launcher/theme/ThemePackRegistry.kt
  *   - android/app/src/main/java/com/shinobi/launcher/theme/packs/*.kt
+ *   - android/app/src/main/java/com/shinobi/launcher/core/data/WallpaperRegistry.kt
  *   - android/app/src/main/assets/themes/**
  *
  * Regenerated automatically by Vite (dev & build) and \`npm run sync:themes\`.
@@ -985,6 +1145,7 @@ import type {
   AnimeCollection,
   ThemePackItem,
   ThemeSyncDiagnostic,
+  WallpaperItem,
 } from './themeTypes';
 
 export const GENERATED_REGISTRY_META = ${json({
@@ -993,6 +1154,7 @@ export const GENERATED_REGISTRY_META = ${json({
     registryHash: registry.registryHash,
     packCount: registry.packs.length,
     collectionCount: registry.collections.length,
+    wallpaperCount: registry.wallpapers.length,
   })} as const;
 
 export const GENERATED_DEFAULT_PACK_ID: string = ${json(registry.defaultPackId)};
@@ -1002,6 +1164,8 @@ export const GENERATED_SYNC_DIAGNOSTICS: ThemeSyncDiagnostic[] = ${json(registry
 export const GENERATED_ANIME_COLLECTIONS: AnimeCollection[] = ${json(registry.collections)};
 
 export const GENERATED_THEME_PACKS: ThemePackItem[] = ${json(registry.packs)};
+
+export const GENERATED_WALLPAPERS: WallpaperItem[] = ${json(registry.wallpapers)};
 `;
 }
 

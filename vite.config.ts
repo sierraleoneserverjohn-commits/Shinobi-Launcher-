@@ -87,12 +87,17 @@ function shinobiThemeSyncPlugin(workspaceRoot: string): Plugin {
     configureServer(server) {
       server.middlewares.use(createAndroidAssetsMiddleware(workspaceRoot));
       if (process.env.DISABLE_HMR !== 'true') {
-        server.watcher.add([themeDir, assetsThemesDir]);
+        server.watcher.add([
+          themeDir,
+          assetsThemesDir,
+          path.resolve(workspaceRoot, 'android/app/src/main/java/com/shinobi/launcher/core/data/WallpaperRegistry.kt'),
+        ]);
         const onChange = (changedPath: string) => {
           const normalized = changedPath.replace(/\\/g, '/');
           if (
             normalized.includes('/theme/') ||
-            normalized.includes('/assets/themes/')
+            normalized.includes('/assets/themes/') ||
+            normalized.endsWith('/WallpaperRegistry.kt')
           ) {
             const {changed} = runSync('watch');
             if (changed) {
